@@ -1,0 +1,72 @@
+/*
+VOICE   quiet, gallery-plain: the icons are the only colour on the page
+IDEA    a shop shelf of tiny clay objects you collect, browsed like a minimal product grid
+PICTURE the icons themselves, turning slightly toward the cursor
+COLOUR  white (night: near-black), ink grey text, no accents beyond the clay
+TYPE    one small grotesque at 11-13px, lowercase; detail title at 28px
+LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one full-screen object
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#ececec,#262626);--cell:clamp(104px,12vw,168px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.name{font-size:13px}
+.layouts{display:flex;gap:18px}
+.layouts a{color:var(--mute);padding:10px 0}
+.layouts a[aria-current]{color:var(--ink)}
+.proto{margin:0;padding:0 max(3vw,16px) 28px;color:var(--mute);font-size:11px}
+
+/* ---------- grid ---------- */
+#view{padding:2vh max(3vw,16px) 64px}
+.sec+.sec{margin-top:clamp(48px,8vh,96px)}
+.sec h2{font-size:12px;font-weight:400;margin:0 0 6px;display:flex;gap:10px}
+.sec h2 span{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));gap:clamp(8px,2vw,28px) clamp(8px,1.6vw,24px)}
+.tile{position:relative;display:block;width:100%;text-align:center;padding:0}
+.icon{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;transition:scale .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.icon.flat{background-size:contain;background-position:center}
+.tile .lbl{display:block;height:2.9em;color:var(--ink);opacity:0;transition:opacity .2s}
+.tile .lbl i{display:block;font-style:normal;color:var(--mute)}
+.tile:hover .lbl,.tile:focus-visible .lbl,.show-labels .tile .lbl{opacity:1}
+.tile:hover .icon{scale:1.07}
+@media (hover:none){.tile .lbl{opacity:1}}
+
+/* ---------- atlas ---------- */
+.atlas{position:relative;height:max(560px,calc(100vh - 200px));margin-top:12px}
+.atlas .tile{position:absolute;width:calc(var(--cell) * .82);translate:-50% -60%}
+.atlas svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.atlas .tile .lbl i{white-space:nowrap}
+@media(max-width:700px){.atlas .tile{width:min(46vw,170px)}}
+.atlas .route{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:2 5;opacity:.6}
+.atlas .city{position:absolute;color:var(--mute);translate:-50% 0;white-space:nowrap}
+.shelf{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+.shelf .grid{--cell:clamp(84px,9vw,128px)}
+
+/* ---------- detail ---------- */
+.detail{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;animation:fade .25s ease}
+.detail[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.d-stage{position:relative;height:100vh;cursor:grab}
+.d-stage:active{cursor:grabbing}
+.d-stage canvas,.d-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.d-loading{position:absolute;inset:auto 0 50%;text-align:center;color:var(--mute);margin:0}
+.d-info{padding:0 max(4vw,20px) 0 0;max-width:420px}
+.d-info h2{font-size:28px;font-weight:400;line-height:1.05;margin:4px 0 12px;letter-spacing:-.01em}
+.d-kind,.d-meta,.d-sample{color:var(--mute);margin:0}
+.d-line{font-size:14px;margin:14px 0}
+.d-nav{display:flex;gap:20px;margin-top:28px}
+.d-nav button,.d-close{padding:12px 0;min-height:44px;color:var(--mute)}
+.d-nav button:hover,.d-close:hover{color:var(--ink)}
+.d-close{position:absolute;top:8px;right:max(3vw,16px);z-index:2}
+@media(max-width:700px){
+  .detail{grid-template-columns:1fr;grid-template-rows:62vh auto;align-items:start}
+  .d-stage{height:62vh}
+  .d-info{padding:0 20px 24px}
+}
+@media (prefers-reduced-motion:reduce){.icon{transition:none}.detail{animation:none}}

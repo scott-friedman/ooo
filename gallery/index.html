@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scott friedman</title>
+<meta name="claude:search" content="A plain white gallery of small clay-style 3D icons, browsed like a minimal product grid. Icons turn gently toward the cursor and open into a spinning 3D detail view. Three layout prototypes: separate sections, one mixed grid, and an atlas that places visited spots by location.">
+<link rel="stylesheet" href="gallery.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#sections">scott friedman</a>
+  <nav class="layouts" aria-label="Layout prototypes">
+    <a href="#sections" data-l="sections">sections</a>
+    <a href="#mixed" data-l="mixed">mixed</a>
+    <a href="#atlas" data-l="atlas">atlas</a>
+  </nav>
+</header>
+
+<main id="view" aria-live="polite"></main>
+
+<p class="proto">layout prototype. gristlemaster is real; the other icons and place data are placeholders.</p>
+
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-name">
+  <button class="d-close" id="d-close" aria-label="Close">close</button>
+  <div class="d-stage" id="d-stage"><p class="d-loading" id="d-loading">loading model</p></div>
+  <div class="d-info">
+    <p class="d-kind" id="d-kind"></p>
+    <h2 id="d-name"></h2>
+    <p class="d-meta" id="d-meta"></p>
+    <p class="d-line" id="d-line"></p>
+    <p class="d-sample" id="d-sample">placeholder icon</p>
+    <p class="d-nav"><button id="d-prev" aria-label="Previous">prev</button><button id="d-next" aria-label="Next">next</button></p>
+  </div>
+</div>
+
+<script type="module" src="gallery.js"></script>
+</body>
+</html>

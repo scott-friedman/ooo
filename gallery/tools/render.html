@@ -1,0 +1,30 @@
+<!doctype html><html><head><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><script type="module">
+// Renders an item's hover sprite: N frames turning across +-SPAN degrees.
+// Driven by tools/render-sprites.mjs (headless Chrome).
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeKit, normalize, makeStage } from '../models.js';
+import { ITEMS } from '../items.js';
+const q = new URLSearchParams(location.search);
+const it = ITEMS.find(i => i.id === q.get('id'));
+const S = +q.get('size') || 320, N = +q.get('frames') || 15, SPAN = +q.get('span') || 40;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(S, S); document.body.appendChild(renderer.domElement);
+const { scene, camera } = makeStage(THREE, RoomEnvironment, renderer);
+const kit = makeKit(THREE, RoundedBoxGeometry);
+let obj;
+if (it.glb) { const g = await new GLTFLoader().loadAsync('../' + it.glb); obj = g.scene; if (it.pose) obj.rotation.set(...it.pose); }
+else obj = kit.builders[it.model]();
+const icon = normalize(THREE, obj, it.scale); scene.add(icon);
+const out = [];
+for (let i = 0; i < N; i++) {
+  icon.rotation.y = THREE.MathUtils.degToRad(-SPAN + (2 * SPAN * i) / (N - 1));
+  renderer.render(scene, camera);
+  out.push(renderer.domElement.toDataURL('image/png'));
+}
+window.__frames = out;
+</script></body></html>
