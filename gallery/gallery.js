@@ -4,6 +4,9 @@
 import { ITEMS } from './items.js';
 {
 const FRAMES = 15, MID = (FRAMES - 1) / 2;
+// angle shots differ a lot frame to frame, so hold each one and only blend briefly
+// between neighbours; a long crossfade shows two ghosted objects
+const snap = t => { const u = Math.min(1, Math.max(0, (t - 0.38) / 0.24)); return u * u * (3 - 2 * u); };
 const $ = s => document.querySelector(s);
 const view = $('#view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -132,7 +135,7 @@ function tick() {
     if (el.classList.contains('views')) {
       // several real renders of the object at different angles: crossfade the two nearest
       const imgs = el.children, n = imgs.length, pos = (s.f / (FRAMES - 1)) * (n - 1);
-      const a = Math.floor(pos), t = pos - a;
+      const a = Math.floor(pos), t = snap(pos - a);
       for (let k = 0; k < n; k++) imgs[k].style.opacity = k === a ? 1 - t : k === a + 1 ? t : 0;
       el.style.transform = `translate(${(s.f - MID) / MID * 3}px, ${s.ty * 3}px) perspective(600px) rotateX(${-s.ty * 4}deg)`;
     } else if (el.classList.contains('flat')) {
@@ -201,7 +204,7 @@ function detailTick() {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.12;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v) { const imgs = v.children, n = imgs.length, pos = dAngle * (n - 1), a = Math.floor(pos), t = pos - a;
+    if (v) { const imgs = v.children, n = imgs.length, pos = dAngle * (n - 1), a = Math.floor(pos), t = snap(pos - a);
       for (let k = 0; k < n; k++) imgs[k].style.opacity = k === a ? 1 - t : k === a + 1 ? t : 0; }
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;

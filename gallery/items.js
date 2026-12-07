@@ -6,10 +6,10 @@
 //   model: a procedural placeholder from models.js, pre-rendered to sprites/<id>.webp
 // date sorts places; when shows the visit as text. sample: true marks placeholder content.
 export const ITEMS = [
-  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a reverend gristlemaster, white with a maple neck.', png: 'icons/gristlemaster-gemini.webp' },
+  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a reverend gristlemaster, white with a maple neck.', views: ['icons/gristlemaster-gemini-a0.webp', 'icons/gristlemaster-gemini-a1.webp', 'icons/gristlemaster-gemini-a2.webp', 'icons/gristlemaster-gemini-a3.webp', 'icons/gristlemaster-gemini-a4.webp'] },
   { id: 'mandolin', kind: 'me', name: '1916 gibson a-4', line: 'a hundred-year-old teardrop mandolin that still gets played.', png: 'icons/mandolin.webp' },
   { id: 'kef', kind: 'me', name: 'kef ls50 wireless ii', line: 'the speakers that play the phish and king gizzard archive.', png: 'icons/kef-ls50w2.webp' },
-  { id: 'tesla', kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', png: 'icons/model3-gemini.webp' },
+  { id: 'tesla', kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', views: ['icons/model3-gemini-a0.webp', 'icons/model3-gemini-a1.webp', 'icons/model3-gemini-a2.webp', 'icons/model3-gemini-a3.webp', 'icons/model3-gemini-a4.webp'] },
   { id: 'remarkable', kind: 'me', name: 'remarkable 2', line: 'the paper tablet where notes, sketches and the morning paper land.', png: 'icons/remarkable.webp' },
   { id: 'forerunner', kind: 'me', name: 'forerunner 165', line: 'the watch that feeds every workout into the wiki.', png: 'icons/forerunner165.webp' },
   { id: 'foobos', kind: 'me', name: 'foobos', line: 'the live music guide built on the side.', png: 'icons/foobos.webp' },
