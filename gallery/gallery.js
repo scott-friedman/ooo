@@ -1,5 +1,6 @@
-// Gallery prototype: three layouts over one item list, sprite icons that turn
-// toward the cursor, and a detail view with a live, draggable 3D model.
+// Gallery prototype: several layouts over one item list. Icons turn toward the cursor
+// by crossfading angle shots (or stepping a placeholder sprite strip); clicking one
+// opens it big, where dragging turns it.
 import { ITEMS } from './items.js';
 {
 const FRAMES = 15, MID = (FRAMES - 1) / 2;
@@ -148,7 +149,7 @@ if (reduce) setInterval(tick, 500); else requestAnimationFrame(tick);
 
 // ---------- detail view ----------
 const det = $('#detail'), stage = $('#d-stage');
-let order = [], idx = 0, three = null, lastFocus = null;
+let order = [], idx = 0, lastFocus = null;
 view.addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (c) { filterKind = c.dataset.f; render(); return; }
@@ -166,9 +167,9 @@ function open(i) {
   $('#d-sample').hidden = !it.sample;
   det.hidden = false; document.body.style.overflow = 'hidden';
   $('#d-close').focus();
-  show3d(it);
+  showDetail(it);
 }
-function close() { det.hidden = true; document.body.style.overflow = ''; three?.stop(); lastFocus?.focus(); }
+function close() { det.hidden = true; document.body.style.overflow = ''; lastFocus?.focus(); }
 $('#d-close').onclick = close;
 $('#d-prev').onclick = () => open(idx - 1);
 $('#d-next').onclick = () => open(idx + 1);
@@ -179,73 +180,35 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') open(idx + 1);
 });
 
-async function show3d(it) {
-  stage.querySelectorAll('img').forEach(n => n.remove());
-  const loading = $('#d-loading');
-  if ((it.png || it.views) && !it.glb) { three?.stop(); three?.hide(); loading.hidden = true; stage.insertAdjacentHTML('beforeend', `<img alt="" src="${esc(it.png || it.views[(it.views.length - 1) / 2 | 0])}">`); return; }
-  loading.hidden = false; loading.textContent = 'loading model';
-  try {
-    three ||= await makeViewer();
-    await three.show(it);
-    loading.hidden = true;
-  } catch (err) { loading.textContent = 'model could not load: ' + (err && err.message || err); console.error(err); }
+// The detail view is the same icon, big. With angle shots, it turns as you drag across
+// it or move the cursor; a placeholder sprite strip turns the same way. No 3D models.
+let detailItem = null, dragX = null, dAngle = 0.5, dTarget = 0.5;
+function showDetail(it) {
+  detailItem = it; dAngle = dTarget = 0.5;
+  stage.innerHTML = it.views
+    ? `<div class="d-views">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</div>`
+    : it.png ? `<img alt="" src="${esc(it.png)}">`
+    : `<div class="d-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></div>`;
 }
-
-// Fetch the model ourselves and parse it in memory. The artifact preview can't serve
-// .glb, so there it ships as base64 text (.b64.txt). Textures go through plain <img>
-// blob: URLs instead of fetch(), which strict content-security policies refuse.
-async function loadGLB(loader, url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(`model ${r.status}`);
-  let buf;
-  if (url.endsWith('.b64.txt')) { const bin = atob((await r.text()).trim()); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); buf = u.buffer; }
-  else buf = await r.arrayBuffer();
-  const cib = window.createImageBitmap;
-  try { window.createImageBitmap = undefined; return await loader.parseAsync(buf, ''); }
-  finally { window.createImageBitmap = cib; }
+stage.addEventListener('pointerdown', e => { dragX = e.clientX; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointerup', () => { dragX = null; });
+stage.addEventListener('pointermove', e => {
+  if (dragX === null) return;
+  dTarget = Math.max(0, Math.min(1, dTarget + (e.clientX - dragX) / stage.clientWidth)); dragX = e.clientX;
+});
+function detailTick() {
+  if (!det.hidden && detailItem) {
+    if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
+    dAngle += (dTarget - dAngle) * 0.12;
+    const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
+    if (v) { const imgs = v.children, n = imgs.length, pos = dAngle * (n - 1), a = Math.floor(pos), t = pos - a;
+      for (let k = 0; k < n; k++) imgs[k].style.opacity = k === a ? 1 - t : k === a + 1 ? t : 0; }
+    if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
+    if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
+  }
+  requestAnimationFrame(detailTick);
 }
-
-async function makeViewer() {
-  const THREE = await import('three');
-  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
-  const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-  const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
-  const { makeKit, normalize, makeStage } = await import('./models.js');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  stage.prepend(renderer.domElement);
-  const { scene, camera } = makeStage(THREE, RoomEnvironment, renderer);
-  camera.position.set(0, 2.6, 7.2); const target = new THREE.Vector3(0, 0.9, 0);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  Object.assign(controls, { enableZoom: false, enablePan: false, enableDamping: true, dampingFactor: 0.08, autoRotate: !reduce, autoRotateSpeed: 1.4, minPolarAngle: 0.5, maxPolarAngle: 1.45 });
-  controls.target.copy(target); controls.update();
-  const kit = makeKit(THREE, RoundedBoxGeometry);
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); const glbCache = {};
-  let icon = null, run = false, tilt = 0;
-  const size = () => { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); };
-  const sizeRO = new ResizeObserver(size); sizeRO.observe(stage);
-  const loop = () => {
-    if (!run) return;
-    // subtle lean toward the cursor on top of the slow spin
-    const ny = (py / innerHeight - 0.5); tilt += (ny * 0.25 - tilt) * 0.05;
-    if (icon) icon.rotation.x = tilt;
-    controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
-  };
-  return {
-    async show(it) {
-      if (icon) scene.remove(icon);
-      let obj;
-      if (it.glb) { glbCache[it.glb] ||= await loadGLB(loader, it.glb); obj = glbCache[it.glb].scene.clone(); if (it.pose) obj.rotation.set(...it.pose); }
-      else obj = kit.builders[it.model]();
-      icon = normalize(THREE, obj, it.scale); scene.add(icon);
-      renderer.domElement.hidden = false; size();
-      if (!run) { run = true; loop(); }
-    },
-    stop() { run = false; },
-    hide() { renderer.domElement.hidden = true; },
-  };
-}
+requestAnimationFrame(detailTick);
 
 addEventListener('hashchange', render);
 render();

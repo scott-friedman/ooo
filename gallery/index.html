@@ -4,9 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>scott friedman</title>
-<meta name="claude:search" content="A plain white gallery of small clay-style 3D icons, browsed like a minimal product grid. Icons turn gently toward the cursor and open into a spinning 3D detail view. Five layout prototypes: separate sections, one mixed grid, a filtered grid, swipeable shelves, and an atlas that places visited spots by location.">
+<meta name="claude:search" content="A plain white gallery of small clay-style 3D icons, browsed like a minimal product grid. Icons turn gently toward the cursor and open into a large view that turns as you drag. Five layout prototypes: separate sections, one mixed grid, a filtered grid, swipeable shelves, and an atlas that places visited spots by location.">
 <link rel="stylesheet" href="gallery.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header class="top">
@@ -26,7 +25,7 @@
 
 <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-name">
   <button class="d-close" id="d-close" aria-label="Close">close</button>
-  <div class="d-stage" id="d-stage"><p class="d-loading" id="d-loading">loading model</p></div>
+  <div class="d-stage" id="d-stage"></div>
   <div class="d-info">
     <p class="d-kind" id="d-kind"></p>
     <h2 id="d-name"></h2>

@@ -3,16 +3,15 @@
 //   png:   a 2D clay icon render on white (what the grid shows; sharpest)
 //   views: renders of the same object at evenly spaced angles, left to right; the grid
 //          crossfades between them as the cursor moves
-//   glb:   a 3D model for the click-to-spin view (image-to-3D, or hand built)
-//   model: a procedural placeholder from models.js (rendered to sprites/<id>.webp)
+//   model: a procedural placeholder from models.js, pre-rendered to sprites/<id>.webp
 // date sorts places; when shows the visit as text. sample: true marks placeholder content.
 export const ITEMS = [
-  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a reverend gristlemaster, white with a maple neck.', png: 'icons/gristlemaster-gemini.webp', glb: 'models/gristlemaster-gemini.glb', pose: [0.45, 0.7, 0], scale: 1.25 },
-  { id: 'mandolin', kind: 'me', name: '1916 gibson a-4', line: 'a hundred-year-old teardrop mandolin that still gets played.', png: 'icons/mandolin.webp', glb: 'models/mandolin.glb', pose: [0.45, -0.8, 0], scale: 1.2 },
+  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a reverend gristlemaster, white with a maple neck.', png: 'icons/gristlemaster-gemini.webp' },
+  { id: 'mandolin', kind: 'me', name: '1916 gibson a-4', line: 'a hundred-year-old teardrop mandolin that still gets played.', png: 'icons/mandolin.webp' },
   { id: 'kef', kind: 'me', name: 'kef ls50 wireless ii', line: 'the speakers that play the phish and king gizzard archive.', png: 'icons/kef-ls50w2.webp' },
-  { id: 'tesla', kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', png: 'icons/model3-gemini.webp', glb: 'models/model3-gemini.glb', pose: [0, 2.4, 0], scale: 1.3 },
-  { id: 'remarkable', kind: 'me', name: 'remarkable 2', line: 'the paper tablet where notes, sketches and the morning paper land.', png: 'icons/remarkable.webp', glb: 'models/remarkable.glb', pose: [0.25, -0.3, 0] },
-  { id: 'forerunner', kind: 'me', name: 'forerunner 165', line: 'the watch that feeds every workout into the wiki.', png: 'icons/forerunner165.webp', glb: 'models/forerunner165.glb' },
+  { id: 'tesla', kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', png: 'icons/model3-gemini.webp' },
+  { id: 'remarkable', kind: 'me', name: 'remarkable 2', line: 'the paper tablet where notes, sketches and the morning paper land.', png: 'icons/remarkable.webp' },
+  { id: 'forerunner', kind: 'me', name: 'forerunner 165', line: 'the watch that feeds every workout into the wiki.', png: 'icons/forerunner165.webp' },
   { id: 'foobos', kind: 'me', name: 'foobos', line: 'the live music guide built on the side.', png: 'icons/foobos.webp' },
   { id: 'turntable', kind: 'me', name: 'records', line: 'spins records.', model: 'turntable', sample: true },
   { id: 'tot', kind: 'me', name: 'tot', line: 'the cat. has a litter robot with its own dashboard.', model: 'cat', sample: true },
