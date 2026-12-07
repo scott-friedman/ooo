@@ -189,6 +189,7 @@ async function makeViewer() {
   const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
   const { makeKit, normalize, makeStage } = await import('./models.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -199,7 +200,7 @@ async function makeViewer() {
   Object.assign(controls, { enableZoom: false, enablePan: false, enableDamping: true, dampingFactor: 0.08, autoRotate: !reduce, autoRotateSpeed: 1.4, minPolarAngle: 0.5, maxPolarAngle: 1.45 });
   controls.target.copy(target); controls.update();
   const kit = makeKit(THREE, RoundedBoxGeometry);
-  const loader = new GLTFLoader(); const glbCache = {};
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); const glbCache = {};
   let icon = null, run = false, tilt = 0;
   const size = () => { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); };
   const sizeRO = new ResizeObserver(size); sizeRO.observe(stage);
