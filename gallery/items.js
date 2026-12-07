@@ -23,6 +23,6 @@ export const ITEMS = [
   { id: 'union-station', kind: 'place', name: 'union station', where: 'denver, co', date: '2026-12-05', when: 'dec 2026', line: 'the front door of the new home city.', png: 'icons/union-station.webp', ll: [39.7527, -105.0003], group: 'denver' },
   { id: 'num-pang', kind: 'place', name: 'num pang', where: 'boston, ma', date: '2026-07-10', line: 'the cambodian sandwich worth a drive.', png: 'icons/num-pang.webp', ll: [42.3555, -71.0605], group: 'boston' },
   { id: 'shinola', kind: 'place', name: 'shinola', where: 'boston, ma', date: '2026-05-27', line: 'a watch-and-leather shop stop on boston drives.', png: 'icons/shinola.webp', ll: [42.3497, -71.0815], group: 'boston' },
-  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas, nv', date: '2026-05-01', when: 'may 1–2', line: 'two nights of phish inside the giant screen.', png: 'icons/sphere.webp', ll: [36.1209, -115.1622], group: 'las vegas' },
+  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas, nv', date: '2026-05-01', when: 'may 1–2', line: 'two nights of phish inside the giant screen.', png: 'icons/sphere.webp', anim: { frames: [0, 1, 2, 1, 0, 3, 3, 0, 4, 4, 0].map(k => `icons/sphere-anim-${k}.webp`), mode: 'build', hold: 0, fps: 7 }, ll: [36.1209, -115.1622], group: 'las vegas' },
   { id: 'prudential', kind: 'place', name: 'prudential center', where: 'boston, ma', date: '2025-11-25', line: 'the most-driven-to landmark in the tesla’s boston years.', png: 'icons/prudential.webp', ll: [42.3471, -71.0825], group: 'boston' },
 ];
