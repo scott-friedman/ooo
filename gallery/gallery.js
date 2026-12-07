@@ -183,6 +183,19 @@ async function show3d(it) {
   } catch (err) { loading.textContent = 'model could not load'; console.error(err); }
 }
 
+// Fetch the model ourselves and parse it in memory. The artifact preview can't serve
+// .glb, so there it ships as base64 text (.b64.txt). Textures go through plain <img>
+// blob: URLs instead of fetch(), which strict content-security policies refuse.
+async function loadGLB(loader, url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(`model ${r.status}`);
+  let buf;
+  if (url.endsWith('.b64.txt')) { const bin = atob((await r.text()).trim()); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); buf = u.buffer; }
+  else buf = await r.arrayBuffer();
+  const cib = window.createImageBitmap;
+  try { window.createImageBitmap = undefined; return await loader.parseAsync(buf, ''); }
+  finally { window.createImageBitmap = cib; }
+}
+
 async function makeViewer() {
   const THREE = await import('three');
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
@@ -215,7 +228,7 @@ async function makeViewer() {
     async show(it) {
       if (icon) scene.remove(icon);
       let obj;
-      if (it.glb) { glbCache[it.glb] ||= await loader.loadAsync(it.glb); obj = glbCache[it.glb].scene.clone(); if (it.pose) obj.rotation.set(...it.pose); }
+      if (it.glb) { glbCache[it.glb] ||= await loadGLB(loader, it.glb); obj = glbCache[it.glb].scene.clone(); if (it.pose) obj.rotation.set(...it.pose); }
       else obj = kit.builders[it.model]();
       icon = normalize(THREE, obj, it.scale); scene.add(icon);
       renderer.domElement.hidden = false; size();
