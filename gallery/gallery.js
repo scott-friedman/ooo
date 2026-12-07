@@ -180,7 +180,7 @@ async function show3d(it) {
     three ||= await makeViewer();
     await three.show(it);
     loading.hidden = true;
-  } catch (err) { loading.textContent = 'model could not load'; console.error(err); }
+  } catch (err) { loading.textContent = 'model could not load: ' + (err && err.message || err); console.error(err); }
 }
 
 // Fetch the model ourselves and parse it in memory. The artifact preview can't serve
