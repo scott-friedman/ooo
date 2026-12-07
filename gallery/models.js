@@ -176,7 +176,8 @@ export function normalize(THREE, obj, scale = 1) {
   const s = b.getSize(new THREE.Vector3()); const c = b.getCenter(new THREE.Vector3());
   const k = size / Math.max(s.x, s.y, s.z);
   const wrap = new THREE.Group(); obj.position.sub(c); wrap.add(obj); wrap.scale.setScalar(k);
-  obj.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
+  // image-to-3D exports often come out shiny or metallic; force everything matte, like clay
+  obj.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; for (const mt of [].concat(m.material)) if (mt && 'metalness' in mt && !mt.sheen) { mt.metalness = 0; mt.roughness = Math.max(mt.roughness ?? 1, 0.75); } } });
   const outer = new THREE.Group(); outer.add(wrap); wrap.position.y = (s.y * k) / 2; return outer;
 }
 

@@ -4,7 +4,7 @@
 // the png and the detail view shows the live model.
 // sample: true marks placeholder content to be replaced by real data.
 export const ITEMS = [
-  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a white tele-style build with a maple neck.', png: 'icons/gristlemaster-gemini.webp', glb: 'models/gristlemaster.glb', pose: [-1.3, 0, 0.55], scale: 1.5 },
+  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a white tele-style build with a maple neck.', glb: 'models/gristlemaster-gemini.glb', pose: [0.45, 0.7, 0], scale: 1.25 },
   { id: 'turntable', kind: 'me', name: 'records', line: 'spins records.', model: 'turntable', sample: true },
   { id: 'tot', kind: 'me', name: 'tot', line: 'the cat. has a litter robot with its own dashboard.', model: 'cat', sample: true },
   { id: 'tesla', kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', png: 'icons/model3-gemini.webp' },
