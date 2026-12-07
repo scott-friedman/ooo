@@ -1,24 +1,27 @@
 // Gallery content. kind: "me" (things that make up Scott) or "place" (collected).
-// model: a builder name from models.js, or glb: a path to a real model.
-// views: renders of the same object at evenly spaced angles, left to right; the grid
-// crossfades between them as the cursor moves (sharpest option).
-// png: a flat 2D icon render (white background). With glb too, the grid shows
-// the png and the detail view shows the live model.
-// sample: true marks placeholder content to be replaced by real data.
+// Each item can have:
+//   png:   a 2D clay icon render on white (what the grid shows; sharpest)
+//   views: renders of the same object at evenly spaced angles, left to right; the grid
+//          crossfades between them as the cursor moves
+//   glb:   a 3D model for the click-to-spin view (image-to-3D, or hand built)
+//   model: a procedural placeholder from models.js (rendered to sprites/<id>.webp)
+// date sorts places; when shows the visit as text. sample: true marks placeholder content.
 export const ITEMS = [
-  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a white tele-style build with a maple neck.', glb: 'models/gristlemaster-gemini.glb', pose: [0.45, 0.7, 0], scale: 1.25 },
+  { id: 'gristlemaster', kind: 'me', name: 'gristlemaster', line: 'the guitar. a reverend gristlemaster, white with a maple neck.', png: 'icons/gristlemaster-gemini.webp', glb: 'models/gristlemaster-gemini.glb', pose: [0.45, 0.7, 0], scale: 1.25 },
+  { id: 'mandolin', kind: 'me', name: '1916 gibson a-4', line: 'a hundred-year-old teardrop mandolin that still gets played.', png: 'icons/mandolin.webp', glb: 'models/mandolin.glb', pose: [0.45, -0.8, 0], scale: 1.2 },
+  { id: 'kef', kind: 'me', name: 'kef ls50 wireless ii', line: 'the speakers that play the phish and king gizzard archive.', png: 'icons/kef-ls50w2.webp' },
+  { id: 'tesla', kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', png: 'icons/model3-gemini.webp', glb: 'models/model3-gemini.glb', pose: [0, 2.4, 0], scale: 1.3 },
+  { id: 'remarkable', kind: 'me', name: 'remarkable 2', line: 'the paper tablet where notes, sketches and the morning paper land.', png: 'icons/remarkable.webp', glb: 'models/remarkable.glb', pose: [0.25, -0.3, 0] },
+  { id: 'forerunner', kind: 'me', name: 'forerunner 165', line: 'the watch that feeds every workout into the wiki.', png: 'icons/forerunner165.webp', glb: 'models/forerunner165.glb' },
+  { id: 'foobos', kind: 'me', name: 'foobos', line: 'the live music guide built on the side.', png: 'icons/foobos.webp' },
   { id: 'turntable', kind: 'me', name: 'records', line: 'spins records.', model: 'turntable', sample: true },
   { id: 'tot', kind: 'me', name: 'tot', line: 'the cat. has a litter robot with its own dashboard.', model: 'cat', sample: true },
-  { id: 'tesla', kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', png: 'icons/model3-gemini.webp' },
   { id: 'lifting', kind: 'me', name: 'lifting', line: 'push, pull, legs. plus ~30 minute runs.', model: 'dumbbell', sample: true },
-  { id: 'remarkable', kind: 'me', name: 'writing', line: 'writes occasionally, mostly on a remarkable.', model: 'tablet', sample: true },
   { id: 'inky', kind: 'me', name: 'e-ink frame', line: 'a pi-driven e-ink display that takes messages.', model: 'frame', sample: true },
 
-  { id: 'denver', kind: 'place', name: 'denver', where: 'denver, co', date: '2026-12-05', line: 'moved here.', model: 'peaks', ll: [39.74, -104.99], group: 'denver', sample: true },
-  { id: 'redrocks', kind: 'place', name: 'red rocks', where: 'morrison, co', date: '2026-12-06', line: 'first show out west.', model: 'amphitheater', ll: [39.665, -105.205], group: 'denver', sample: true },
-  { id: 'union', kind: 'place', name: 'union station', where: 'denver, co', date: '2026-12-04', line: 'coffee before the keys came.', model: 'station', ll: [39.753, -105.0], group: 'denver', sample: true },
-  { id: 'taqueria', kind: 'place', name: 'taqueria', where: 'denver, co', date: '2026-12-03', line: 'first meal in the new place.', model: 'taco', ll: [39.76, -104.98], group: 'denver', sample: true },
-  { id: 'watertower', kind: 'place', name: 'water tower', where: 'ogallala, ne', date: '2026-12-01', line: 'road trip, day three.', model: 'watertower', ll: [41.13, -101.72], group: 'the drive', sample: true },
-  { id: 'cafe', kind: 'place', name: 'roadside cafe', where: 'iowa city, ia', date: '2026-11-30', line: 'road trip, day two.', model: 'cup', ll: [41.66, -91.53], group: 'the drive', sample: true },
-  { id: 'brownstone', kind: 'place', name: 'the old place', where: 'boston, ma', date: '2026-11-28', line: 'last morning in boston.', model: 'brownstone', ll: [42.35, -71.08], group: 'boston', sample: true },
+  { id: 'union-station', kind: 'place', name: 'union station', where: 'denver, co', date: '2026-12-05', when: 'dec 2026', line: 'the front door of the new home city.', png: 'icons/union-station.webp', ll: [39.7527, -105.0003], group: 'denver' },
+  { id: 'num-pang', kind: 'place', name: 'num pang', where: 'boston, ma', date: '2026-07-10', line: 'the cambodian sandwich worth a drive.', png: 'icons/num-pang.webp', ll: [42.3555, -71.0605], group: 'boston' },
+  { id: 'shinola', kind: 'place', name: 'shinola', where: 'boston, ma', date: '2026-05-27', line: 'a watch-and-leather shop stop on boston drives.', png: 'icons/shinola.webp', ll: [42.3497, -71.0815], group: 'boston' },
+  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas, nv', date: '2026-05-01', when: 'may 1–2', line: 'two nights of phish inside the giant screen.', png: 'icons/sphere.webp', ll: [36.1209, -115.1622], group: 'las vegas' },
+  { id: 'prudential', kind: 'place', name: 'prudential center', where: 'boston, ma', date: '2025-11-25', line: 'the most-driven-to landmark in the tesla’s boston years.', png: 'icons/prudential.webp', ll: [42.3471, -71.0825], group: 'boston' },
 ];

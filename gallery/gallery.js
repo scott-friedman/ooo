@@ -6,13 +6,13 @@ const FRAMES = 15, MID = (FRAMES - 1) / 2;
 const $ = s => document.querySelector(s);
 const view = $('#view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase(); };
+const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(y !== new Date().getFullYear() && { year: 'numeric' }) }).toLowerCase(); };
 const me = ITEMS.filter(i => i.kind === 'me');
 const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.localeCompare(a.date));
 
 // ---------- tiles ----------
 const tile = (it, opts = {}) => {
-  const sub = it.kind === 'place' ? `${fmtDate(it.date)} · ${it.where}` : '';
+  const sub = it.kind === 'place' ? `${it.when || fmtDate(it.date)} · ${it.where}` : '';
   const art = it.views
     ? `<span class="icon views" data-n="${it.views.length}">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</span>`
     : it.png
@@ -161,7 +161,7 @@ function open(i) {
   const it = ITEMS.find(x => x.id === order[idx]);
   $('#d-kind').textContent = it.kind === 'place' ? 'place' : 'me';
   $('#d-name').textContent = it.name;
-  $('#d-meta').textContent = it.kind === 'place' ? `collected ${fmtDate(it.date)} · ${it.where}` : '';
+  $('#d-meta').textContent = it.kind === 'place' ? `collected ${it.when || fmtDate(it.date)} · ${it.where}` : '';
   $('#d-line').textContent = it.line || '';
   $('#d-sample').hidden = !it.sample;
   det.hidden = false; document.body.style.overflow = 'hidden';
