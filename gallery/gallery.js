@@ -4,9 +4,12 @@
 import { ITEMS } from './items.js';
 {
 const FRAMES = 15, MID = (FRAMES - 1) / 2;
-// angle shots differ a lot frame to frame, so hold each one and only blend briefly
-// between neighbours; a long crossfade shows two ghosted objects
-const snap = t => { const u = Math.min(1, Math.max(0, (t - 0.38) / 0.24)); return u * u * (3 - 2 * u); };
+// Angle shots step like stop motion (Scott's pick): show only the nearest shot, no
+// crossfade. The cursor value is still smoothed, so steps come at an even pace.
+function setViews(imgs, pos) {
+  const k0 = Math.round(Math.max(0, Math.min(imgs.length - 1, pos)));
+  for (let k = 0; k < imgs.length; k++) imgs[k].style.opacity = k === k0 ? 1 : 0;
+}
 const $ = s => document.querySelector(s);
 const view = $('#view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -130,13 +133,11 @@ function tick() {
     let nx, ny;
     if (coarse) { nx = (cy / innerHeight - 0.5) * 1.6; ny = 0; } // phones: icons turn as they scroll past
     else { nx = Math.max(-1, Math.min(1, (px - cx) / (innerWidth * 0.45))); ny = Math.max(-1, Math.min(1, (py - cy) / (innerHeight * 0.6))); }
-    s.f += ((MID + nx * MID) - s.f) * 0.12;
+    s.f += ((MID + nx * MID) - s.f) * 0.07;
     s.ty += (ny - s.ty) * 0.12;
     if (el.classList.contains('views')) {
       // several real renders of the object at different angles: crossfade the two nearest
-      const imgs = el.children, n = imgs.length, pos = (s.f / (FRAMES - 1)) * (n - 1);
-      const a = Math.floor(pos), t = snap(pos - a);
-      for (let k = 0; k < n; k++) imgs[k].style.opacity = k === a ? 1 - t : k === a + 1 ? t : 0;
+      setViews(el.children, (s.f / (FRAMES - 1)) * (el.children.length - 1));
       el.style.transform = `translate(${(s.f - MID) / MID * 3}px, ${s.ty * 3}px) perspective(600px) rotateX(${-s.ty * 4}deg)`;
     } else if (el.classList.contains('flat')) {
       el.style.transform = `perspective(600px) rotateY(${(s.f - MID) / MID * 14}deg) rotateX(${-s.ty * 8}deg)`;
@@ -202,10 +203,9 @@ stage.addEventListener('pointermove', e => {
 function detailTick() {
   if (!det.hidden && detailItem) {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
-    dAngle += (dTarget - dAngle) * 0.12;
+    dAngle += (dTarget - dAngle) * 0.08;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v) { const imgs = v.children, n = imgs.length, pos = dAngle * (n - 1), a = Math.floor(pos), t = snap(pos - a);
-      for (let k = 0; k < n; k++) imgs[k].style.opacity = k === a ? 1 - t : k === a + 1 ? t : 0; }
+    if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
   }
