@@ -13,7 +13,9 @@ const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.local
 // ---------- tiles ----------
 const tile = (it, opts = {}) => {
   const sub = it.kind === 'place' ? `${fmtDate(it.date)} · ${it.where}` : '';
-  const art = it.png
+  const art = it.views
+    ? `<span class="icon views" data-n="${it.views.length}">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</span>`
+    : it.png
     ? `<span class="icon flat" style="background-image:url('${esc(it.png)}')"></span>`
     : `<span class="icon" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></span>`;
   return `<button class="tile" data-id="${esc(it.id)}"${opts.style ? ` style="${opts.style}"` : ''}>${art}<span class="lbl">${esc(it.name)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></button>`;
@@ -126,7 +128,13 @@ function tick() {
     else { nx = Math.max(-1, Math.min(1, (px - cx) / (innerWidth * 0.45))); ny = Math.max(-1, Math.min(1, (py - cy) / (innerHeight * 0.6))); }
     s.f += ((MID + nx * MID) - s.f) * 0.12;
     s.ty += (ny - s.ty) * 0.12;
-    if (el.classList.contains('flat')) {
+    if (el.classList.contains('views')) {
+      // several real renders of the object at different angles: crossfade the two nearest
+      const imgs = el.children, n = imgs.length, pos = (s.f / (FRAMES - 1)) * (n - 1);
+      const a = Math.floor(pos), t = pos - a;
+      for (let k = 0; k < n; k++) imgs[k].style.opacity = k === a ? 1 - t : k === a + 1 ? t : 0;
+      el.style.transform = `translate(${(s.f - MID) / MID * 3}px, ${s.ty * 3}px) perspective(600px) rotateX(${-s.ty * 4}deg)`;
+    } else if (el.classList.contains('flat')) {
       el.style.transform = `perspective(600px) rotateY(${(s.f - MID) / MID * 14}deg) rotateX(${-s.ty * 8}deg)`;
     } else {
       const fr = Math.round(s.f);
@@ -174,7 +182,7 @@ addEventListener('keydown', e => {
 async function show3d(it) {
   stage.querySelectorAll('img').forEach(n => n.remove());
   const loading = $('#d-loading');
-  if (it.png && !it.glb) { three?.stop(); three?.hide(); loading.hidden = true; stage.insertAdjacentHTML('beforeend', `<img alt="" src="${esc(it.png)}">`); return; }
+  if ((it.png || it.views) && !it.glb) { three?.stop(); three?.hide(); loading.hidden = true; stage.insertAdjacentHTML('beforeend', `<img alt="" src="${esc(it.png || it.views[(it.views.length - 1) / 2 | 0])}">`); return; }
   loading.hidden = false; loading.textContent = 'loading model';
   try {
     three ||= await makeViewer();

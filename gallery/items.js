@@ -1,5 +1,7 @@
 // Gallery content. kind: "me" (things that make up Scott) or "place" (collected).
 // model: a builder name from models.js, or glb: a path to a real model.
+// views: renders of the same object at evenly spaced angles, left to right; the grid
+// crossfades between them as the cursor moves (sharpest option).
 // png: a flat 2D icon render (white background). With glb too, the grid shows
 // the png and the detail view shows the live model.
 // sample: true marks placeholder content to be replaced by real data.

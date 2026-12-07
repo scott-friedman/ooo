@@ -30,6 +30,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));gap:clamp(8px,2vw,28px) clamp(8px,1.6vw,24px)}
 .tile{position:relative;display:block;width:100%;text-align:center;padding:0}
 .icon{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;transition:scale .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.icon.views{position:relative;mix-blend-mode:multiply}
+.icon.views img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
 .icon.flat{background-size:88%;background-position:center;mix-blend-mode:multiply}
 .tile .lbl{display:block;height:2.9em;color:var(--ink);opacity:0;transition:opacity .2s}
 .tile .lbl i{display:block;font-style:normal;color:var(--mute)}
