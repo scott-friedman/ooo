@@ -1,6 +1,6 @@
 // Gallery content. kind: "me" (things that make up Scott) or "place" (collected).
 // Each item can have:
-//   anim:  { frames: [...], fps } a stop-motion loop (frame 0 = the resting icon); plays
+//   anim:  { frames: [...], fps, mode: 'pingpong' | 'build', hold } a stop-motion loop (frame 0 = the resting icon); plays
 //          on hover in the grid and on repeat in the detail view
 //   png:   a 2D clay icon render on white (what the grid shows; sharpest)
 //   views: renders of the same object at evenly spaced angles, left to right; the grid

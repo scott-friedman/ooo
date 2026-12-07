@@ -159,10 +159,17 @@ if (reduce) setInterval(tick, 500); else requestAnimationFrame(tick);
 // An item with anim plays its frames at anim.fps (default 8): once through and back
 // on hover in the grid (or when it scrolls into view on a phone), and on repeat in
 // the detail view.
+// mode "pingpong" (default) plays 0..n-1..0, for actions that undo themselves (a blink,
+// a woofer pump); "build" plays 0..n-1, holds the last frame, then resets (a pen
+// writing, windows lighting up). hold = extra beats on the last frame.
+const animSeq = a => {
+  const n = a.frames.length, up = [...Array(n).keys()], hold = Array(a.hold ?? (a.mode === 'build' ? 3 : 0)).fill(n - 1);
+  return a.mode === 'build' ? [...up, ...hold] : [...up, ...hold, ...up.slice(1, -1).reverse(), 0];
+};
 const playing = new WeakMap();
 function playOnce(el, it) {
   if (playing.get(el) || reduce) return;
-  const n = it.anim.frames.length, seq = [...Array(n).keys(), ...[...Array(n - 1).keys()].reverse()].slice(1);
+  const seq = animSeq(it.anim).slice(1);
   playing.set(el, true); let i = 0;
   const step = () => {
     setViews(el.children, seq[i]);
@@ -235,7 +242,7 @@ function detailTick() {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.08;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v && v.classList.contains('d-anim')) { const n = v.children.length, f = Math.floor(performance.now() / (1000 / (detailItem.anim.fps || 8))) % (2 * n - 2 || 1); setViews(v.children, f < n ? f : 2 * n - 2 - f); }
+    if (v && v.classList.contains('d-anim')) { const q = animSeq(detailItem.anim), f = Math.floor(performance.now() / (1000 / (detailItem.anim.fps || 8))) % q.length; setViews(v.children, q[f]); }
     else if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
