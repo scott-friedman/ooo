@@ -1,0 +1,104 @@
+{
+  "style": "clay icon, pure white background, 3/4 view from above, key light upper right, object centered with ~6% margin, 1024x1024 PNG",
+  "icons": [
+    {
+      "slug": "mandolin",
+      "file": "mandolin.png",
+      "title": "1916 Gibson A-4 mandolin",
+      "kind": "me",
+      "caption": "A hundred-year-old teardrop mandolin that still gets played.",
+      "generator": "gemini (agy)",
+      "reference": "refs/mandolin-gibson-a4.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "remarkable",
+      "file": "remarkable.png",
+      "title": "reMarkable 2",
+      "kind": "me",
+      "caption": "The paper tablet where notes, sketches and the morning paper land.",
+      "generator": "gemini (agy)",
+      "reference": "refs/remarkable2.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "forerunner165",
+      "file": "forerunner165.png",
+      "title": "Garmin Forerunner 165",
+      "kind": "me",
+      "caption": "The watch that feeds every workout into the wiki.",
+      "generator": "gemini (agy)",
+      "reference": "refs/forerunner165.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "kef-ls50w2",
+      "file": "kef-ls50w2.png",
+      "title": "KEF LS50 Wireless II",
+      "kind": "me",
+      "caption": "The speakers that play the Phish and King Gizzard archive.",
+      "generator": "gemini (agy)",
+      "reference": "refs/kef-ls50-wireless.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "foobos",
+      "file": "foobos.png",
+      "title": "foobos",
+      "kind": "me",
+      "caption": "The live music guide Scott builds on the side.",
+      "generator": "codex"
+    },
+    {
+      "slug": "sphere",
+      "file": "sphere.png",
+      "title": "Sphere",
+      "kind": "place",
+      "caption": "Two nights of Phish inside the giant screen.",
+      "city": "Las Vegas, NV",
+      "visit_date": "2026-05-01/2026-05-02",
+      "generator": "gemini (agy)",
+      "reference": "refs/sphere-las-vegas.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "union-station",
+      "file": "union-station.png",
+      "title": "Denver Union Station",
+      "kind": "place",
+      "caption": "The front door of the new home city.",
+      "city": "Denver, CO",
+      "visit_date": "2026-12",
+      "generator": "gemini (agy)",
+      "reference": "refs/denver-union-station.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "prudential",
+      "file": "prudential.png",
+      "title": "Prudential Center",
+      "kind": "place",
+      "caption": "The most-driven-to landmark in the Tesla's Boston years.",
+      "city": "Boston, MA",
+      "visit_date": "2025-11-25",
+      "generator": "gemini (agy)",
+      "reference": "refs/prudential-tower.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "shinola",
+      "file": "shinola.png",
+      "title": "Shinola",
+      "kind": "place",
+      "caption": "A watch-and-leather shop stop on Boston drives.",
+      "city": "Boston, MA",
+      "visit_date": "2026-05-27",
+      "generator": "codex",
+      "reference": "refs/shinola-store.jpg (Wikimedia Commons, CC)"
+    },
+    {
+      "slug": "num-pang",
+      "file": "num-pang.png",
+      "title": "Num Pang",
+      "kind": "place",
+      "caption": "The Cambodian sandwich worth a drive.",
+      "city": "Boston, MA",
+      "visit_date": "2026-07-10",
+      "generator": "codex",
+      "reference": "refs/num-pang-sandwich.jpg (Wikimedia Commons, CC)"
+    }
+  ]
+}
