@@ -2,12 +2,12 @@
 VOICE   quiet, gallery-plain: the icons are the only colour on the page
 IDEA    a shop shelf of tiny clay objects you collect, browsed like a minimal product grid
 PICTURE the icons themselves, turning slightly toward the cursor
-COLOUR  white (night: near-black), ink grey text, no accents beyond the clay
+COLOUR  white always (the renders are shot on white), ink grey text, no accents beyond the clay
 TYPE    one small grotesque at 11-13px, lowercase; detail title at 28px
 LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one full-screen object
 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#ececec,#262626);--cell:clamp(104px,12vw,168px)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;--cell:clamp(104px,12vw,168px)}
+/* light only on purpose: the icon renders are shot on white, like a product page */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));gap:clamp(8px,2vw,28px) clamp(8px,1.6vw,24px)}
 .tile{position:relative;display:block;width:100%;text-align:center;padding:0}
 .icon{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;transition:scale .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.icon.flat{background-size:contain;background-position:center}
+.icon.flat{background-size:88%;background-position:center;mix-blend-mode:multiply}
 .tile .lbl{display:block;height:2.9em;color:var(--ink);opacity:0;transition:opacity .2s}
 .tile .lbl i{display:block;font-style:normal;color:var(--mute)}
 .tile:hover .lbl,.tile:focus-visible .lbl,.show-labels .tile .lbl{opacity:1}
@@ -54,6 +54,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 @keyframes fade{from{opacity:0}}
 .d-stage{position:relative;height:100vh;cursor:grab}
 .d-stage:active{cursor:grabbing}
+.d-stage img{mix-blend-mode:multiply}
 .d-stage canvas,.d-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .d-loading{position:absolute;inset:auto 0 50%;text-align:center;color:var(--mute);margin:0}
 .d-info{padding:0 max(4vw,20px) 0 0;max-width:420px}
