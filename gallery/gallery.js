@@ -26,7 +26,7 @@ const L = {
     return `<section class="sec"><h2>me</h2>${grid(me)}</section>
       <section class="sec show-labels"><h2>places <span>${places.length} collected</span></h2>${grid(places)}</section>`;
   },
-  mixed() {
+  _mixedOrder() {
     // newest places first, with a "me" object every third slot so neither kind clumps
     const out = []; let m = 0, p = 0;
     while (m < me.length || p < places.length) {
@@ -34,7 +34,19 @@ const L = {
       if (p < places.length) out.push(places[p++]);
       if (m < me.length) out.push(me[m++]);
     }
-    return `<section class="sec">${grid(out)}</section>`;
+    return out;
+  },
+  mixed() { return `<section class="sec">${grid(L._mixedOrder())}</section>`; },
+  filter() {
+    // one mixed grid with an all / me / places switch; reuses the mixed order
+    const list = L._mixedOrder().filter(i => filterKind === 'all' || i.kind === filterKind);
+    const b = k => `<button class="chip" data-f="${k}" aria-pressed="${filterKind === k}">${k === 'place' ? 'places' : k}</button>`;
+    return `<div class="chips" role="group" aria-label="Filter">${b('all')}${b('me')}${b('place')}</div><section class="sec">${grid(list)}</section>`;
+  },
+  shelves() {
+    // horizontal rows you swipe through: me, then places grouped by stretch of life
+    const groups = [['me', me], ...Object.entries(places.reduce((o, p) => ((o[p.group || p.where] ||= []).push(p), o), {}))];
+    return groups.map(([name, list]) => `<section class="sec row"><h2>${esc(name)} <span>${list.length}</span></h2><div class="rail">${list.map(i => tile(i)).join('')}</div></section>`).join('');
   },
   atlas() {
     return `<div class="atlas" id="atlas-field"><svg aria-hidden="true"><path class="route" id="route"/></svg></div>
@@ -84,10 +96,10 @@ function layoutAtlas() {
   watchTiles();
 }
 
-let current = 'sections';
+let current = 'sections', filterKind = 'all';
 function render() {
   const h = location.hash.slice(1);
-  current = L[h] ? h : 'sections';
+  current = L[h] && h[0] !== '_' ? h : 'sections';
   document.querySelectorAll('.layouts a').forEach(a => a.toggleAttribute('aria-current', a.dataset.l === current));
   view.innerHTML = L[current]();
   if (current === 'atlas') layoutAtlas();
@@ -130,6 +142,8 @@ if (reduce) setInterval(tick, 500); else requestAnimationFrame(tick);
 const det = $('#detail'), stage = $('#d-stage');
 let order = [], idx = 0, three = null, lastFocus = null;
 view.addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (c) { filterKind = c.dataset.f; render(); return; }
   const t = e.target.closest('.tile'); if (!t) return;
   order = [...view.querySelectorAll('.tile')].map(x => x.dataset.id);
   lastFocus = t; open(order.indexOf(t.dataset.id));
