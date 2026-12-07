@@ -20,7 +20,9 @@ const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.local
 // ---------- tiles ----------
 const tile = (it, opts = {}) => {
   const sub = it.kind === 'place' ? `${it.when || fmtDate(it.date)} · ${it.where}` : '';
-  const art = it.views
+  const art = it.anim
+    ? `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</span>`
+    : it.views
     ? `<span class="icon views" data-n="${it.views.length}">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</span>`
     : it.png
     ? `<span class="icon flat" style="background-image:url('${esc(it.png)}')"></span>`
@@ -126,7 +128,7 @@ const live = new Map(); // element -> state
 const tileIO = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) live.set(e.target, live.get(e.target) || { f: MID, t: 0, ty: 0 }); else live.delete(e.target);
 }), { rootMargin: '100px' });
-function watchTiles() { live.clear(); tileIO.disconnect(); view.querySelectorAll('.tile .icon').forEach(el => tileIO.observe(el)); }
+function watchTiles() { live.clear(); tileIO.disconnect(); view.querySelectorAll('.tile .icon').forEach(el => tileIO.observe(el)); watchAnims(); }
 function tick() {
   for (const [el, s] of live) {
     const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -135,7 +137,9 @@ function tick() {
     else { nx = Math.max(-1, Math.min(1, (px - cx) / (innerWidth * 0.45))); ny = Math.max(-1, Math.min(1, (py - cy) / (innerHeight * 0.6))); }
     s.f += ((MID + nx * MID) - s.f) * 0.07;
     s.ty += (ny - s.ty) * 0.12;
-    if (el.classList.contains('views')) {
+    if (el.classList.contains('anim')) {
+      el.style.transform = `translate(${(s.f - MID) / MID * 3}px, ${s.ty * 3}px)`;
+    } else if (el.classList.contains('views')) {
       // several real renders of the object at different angles: crossfade the two nearest
       setViews(el.children, (s.f / (FRAMES - 1)) * (el.children.length - 1));
       el.style.transform = `translate(${(s.f - MID) / MID * 3}px, ${s.ty * 3}px) perspective(600px) rotateX(${-s.ty * 4}deg)`;
@@ -150,6 +154,30 @@ function tick() {
   if (!reduce) requestAnimationFrame(tick);
 }
 if (reduce) setInterval(tick, 500); else requestAnimationFrame(tick);
+
+// ---------- stop-motion loops ----------
+// An item with anim plays its frames at anim.fps (default 8): once through and back
+// on hover in the grid (or when it scrolls into view on a phone), and on repeat in
+// the detail view.
+const playing = new WeakMap();
+function playOnce(el, it) {
+  if (playing.get(el) || reduce) return;
+  const n = it.anim.frames.length, seq = [...Array(n).keys(), ...[...Array(n - 1).keys()].reverse()].slice(1);
+  playing.set(el, true); let i = 0;
+  const step = () => {
+    setViews(el.children, seq[i]);
+    if (++i < seq.length) setTimeout(step, 1000 / (it.anim.fps || 8)); else playing.set(el, false);
+  };
+  step();
+}
+view.addEventListener('pointerover', e => {
+  const t = e.target.closest('.tile'); const el = t?.querySelector('.anim'); if (!el) return;
+  playOnce(el, ITEMS.find(x => x.id === t.dataset.id));
+});
+const animIO = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && coarse) playOnce(e.target, ITEMS.find(x => x.id === e.target.closest('.tile').dataset.id));
+}), { threshold: 0.8 });
+const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').forEach(el => animIO.observe(el)); };
 
 // ---------- detail view ----------
 const det = $('#detail'), stage = $('#d-stage');
@@ -189,7 +217,9 @@ addEventListener('keydown', e => {
 let detailItem = null, dragX = null, dAngle = 0.5, dTarget = 0.5;
 function showDetail(it) {
   detailItem = it; dAngle = dTarget = 0.5;
-  stage.innerHTML = it.views
+  stage.innerHTML = it.anim
+    ? `<div class="d-views d-anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</div>`
+    : it.views
     ? `<div class="d-views">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</div>`
     : it.png ? `<img alt="" src="${esc(it.png)}">`
     : `<div class="d-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></div>`;
@@ -205,7 +235,8 @@ function detailTick() {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.08;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v) setViews(v.children, dAngle * (v.children.length - 1));
+    if (v && v.classList.contains('d-anim')) { const n = v.children.length, f = Math.floor(performance.now() / (1000 / (detailItem.anim.fps || 8))) % (2 * n - 2 || 1); setViews(v.children, f < n ? f : 2 * n - 2 - f); }
+    else if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
   }
