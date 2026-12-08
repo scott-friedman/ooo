@@ -47,6 +47,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .meter.past{color:var(--mute)}
 .meter.past .wedge{fill:#b9b5ad}
 .meter.past .hd{stroke:#9d9991}
+.meter{display:none!important}   /* by-hand / tool counters off (Scott 12/8: confusing) */
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
 .cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
@@ -294,7 +295,7 @@ function renderTop(t) {
   if (sat !== lastSat) { lastSat = sat; bench.style.filter = sat; }
   caps.forEach((e,i) => {
     const v = at('cap'+i, t);
-    if (show(e, v)) place(e, 1, 27 + (1 - v)*5);
+    if (show(e, v)) place(e, 1, 14 + (1 - v)*5);   // the scoreboard is off (Scott 12/8), so the line sits higher
   });
 }
 
