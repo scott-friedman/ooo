@@ -1014,8 +1014,30 @@ const renderFoobos = root => renderOut(root, {
 // the trip planner's animation (showcases/trip.html) stays open right under the recap link
 const renderDenver = root => {
   renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785', 'i made a road trip tool so friends and family could follow along. click to check it out. the animation below shows how it works.']] });
-  root.querySelector('.pg-out li')?.append(el('iframe', { class: 'pg-embed', src: 'showcases/trip.html', title: 'how the denver trip planner worked', loading: 'lazy' }));
+  const box = el('div', { class: 'pg-embed-fit' }, el('iframe', { class: 'pg-embed', src: 'showcases/trip.html', title: 'how the denver trip planner worked', loading: 'lazy' }));
+  root.querySelector('.pg-out li')?.append(box);
+  fitEmbed(box);
 };
+// computer: the animation scales down so all of it, scrubber and pause included, fits on screen
+// under the recap link without scrolling (same idea as the resume's tools, showcase.js)
+const EMBED_W = 420, EMBED_H = 540;
+let embedFit = null;
+function fitEmbed(box) {
+  embedFit?.disconnect();
+  const f = box.firstElementChild;
+  const fit = () => {
+    if (!box.isConnected) { embedFit?.disconnect(); return; }
+    const scroller = box.closest('.d-info');
+    if (matchMedia('(max-width:700px)').matches || !scroller) { box.style.height = ''; f.style.cssText = ''; return; }
+    const top = box.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    const room = scroller.clientHeight - top - 20, w = Math.min(EMBED_W, box.parentElement.clientWidth);
+    const sc = Math.max(.55, Math.min(1, room / EMBED_H));
+    box.style.height = `${Math.round(EMBED_H * sc)}px`; box.style.width = `${w}px`;
+    f.style.cssText = `width:${w / sc}px;max-width:none;height:${EMBED_H}px;margin:0;transform:scale(${sc.toFixed(4)});transform-origin:0 0`;
+  };
+  embedFit = new ResizeObserver(fit);
+  requestAnimationFrame(() => { const sc = box.closest('.d-info'); if (sc) embedFit.observe(sc); fit(); });
+}
 // the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address
 const renderBoston = root => renderOut(root, {
   links: [['the old 3d site', 'https://93.scottfriedman.ooo']],
@@ -1075,7 +1097,7 @@ function renderResume(root) {
         li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'see how the tools i built worked'),
           el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
             el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) },
-              el('span', { class: 'rs-thumb' }, el('img', { src: `showcases/thumbs/${id}-thumb.webp`, alt: '', loading: 'lazy', decoding: 'async' }), el('i', { class: 'rs-play', 'aria-hidden': 'true' })),
+              el('span', { class: 'rs-thumb' }, el('img', { src: `showcases/thumbs/${id}-thumb2.webp`, alt: '', loading: 'lazy', decoding: 'async' }), el('i', { class: 'rs-play', 'aria-hidden': 'true' })),
               el('span', { class: 'rs-name' }, label)))))));
         return li;
       })(),

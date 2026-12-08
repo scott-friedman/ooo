@@ -511,4 +511,5 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 }
 /* denver: the trip planner animation, open under the recap link */
 .pg-embed{display:block;width:100%;max-width:420px;height:540px;margin:10px 0 0;border:0;background:transparent}
+.pg-embed-fit{margin:10px 0 0;overflow:hidden}.pg-embed-fit .pg-embed{margin:0}
 @media(max-width:700px){.pg-embed{max-width:none;height:560px}}
