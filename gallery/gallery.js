@@ -24,7 +24,7 @@ const tile = (it, opts = {}) => {
   const art = it.pickup
     ? `<span class="icon flat fig-icon" style="background-image:url('${esc(it.png)}')"></span>`
     : it.anim
-    ? `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</span>`
+    ? `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" ${k ? 'data-' : ''}src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</span>`
     : it.views
     ? `<span class="icon views" data-n="${it.views.length}">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</span>`
     : it.png
@@ -162,20 +162,29 @@ atlasRO.observe(view);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(hover: none)').matches;
 let px = innerWidth / 2, py = innerHeight * 0.35;
-addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
+// The turn loop runs only while some icon is still easing toward its target; moving the
+// cursor, scrolling, resizing or new tiles on screen start it again.
+let ticking = false;
+const kick = () => { if (ticking) return; ticking = true; reduce ? setTimeout(tick, 120) : requestAnimationFrame(tick); };
+addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; kick(); }, { passive: true });
+addEventListener('scroll', kick, { passive: true });
+addEventListener('resize', kick);
 const live = new Map(); // element -> state
 const tileIO = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) live.set(e.target, live.get(e.target) || { f: MID, t: 0, ty: 0 }); else live.delete(e.target);
+  kick();
 }), { rootMargin: '100px' });
 function watchTiles() { live.clear(); tileIO.disconnect(); view.querySelectorAll('.tile .icon').forEach(el => tileIO.observe(el)); watchAnims(); }
 function tick() {
+  let moving = false;
   for (const [el, s] of live) {
     const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     let nx, ny;
     if (coarse) { nx = (cy / innerHeight - 0.5) * 1.6; ny = 0; } // phones: icons turn as they scroll past
     else { nx = Math.max(-1, Math.min(1, (px - cx) / (innerWidth * 0.45))); ny = Math.max(-1, Math.min(1, (py - cy) / (innerHeight * 0.6))); }
-    s.f += ((MID + nx * MID) - s.f) * 0.07;
-    s.ty += (ny - s.ty) * 0.12;
+    const df = (MID + nx * MID) - s.f, dy = ny - s.ty;
+    if (reduce) { s.f += df; s.ty += dy; } // no easing: jump straight to the pose
+    else { s.f += df * 0.07; s.ty += dy * 0.12; if (Math.abs(df) > 0.01 || Math.abs(dy) > 0.002) moving = true; }
     if (el.classList.contains('anim')) {
       el.style.transform = `translate(${(s.f - MID) / MID * 3}px, ${s.ty * 3}px)`;
     } else if (el.classList.contains('views')) {
@@ -190,9 +199,9 @@ function tick() {
       el.style.transform = `translate(${(s.f - MID) / MID * 3}px, ${s.ty * 3}px) perspective(600px) rotateX(${-s.ty * 6}deg)`;
     }
   }
-  if (!reduce) requestAnimationFrame(tick);
+  if (moving) requestAnimationFrame(tick); else ticking = false;
 }
-if (reduce) setInterval(tick, 500); else requestAnimationFrame(tick);
+kick();
 
 // ---------- stop-motion loops ----------
 // An item with anim is a stop-motion loop: anim.frames are the distinct images (frame 0 =
@@ -207,6 +216,7 @@ function startLoop(el, it) {
   if (reduce || !it?.anim) return;
   const e = looping.get(el);
   if (e) { e.stopAt = null; return; }
+  for (const img of el.querySelectorAll('img[data-src]')) { img.src = img.dataset.src; img.removeAttribute('data-src'); } // hover-only frames load on first play
   const q = seqOf(it.anim);
   looping.set(el, { q, t0: performance.now() - q[0][1], stopAt: null }); // skip the opening rest so it reacts at once
   if (looping.size === 1) requestAnimationFrame(loopTick);
@@ -218,7 +228,7 @@ function stopLoop(el) {
 function loopTick(now) {
   for (const [el, e] of looping) {
     if (e.stopAt && now >= e.stopAt) { setViews(el.children, 0); looping.delete(el); }
-    else setViews(el.children, frameAt(e.q, now - e.t0));
+    else { const k = frameAt(e.q, now - e.t0), img = el.children[k]; setViews(el.children, img?.complete && img.naturalWidth ? k : 0); } // rest until a frame has loaded
   }
   if (looping.size) requestAnimationFrame(loopTick);
 }
@@ -372,6 +382,7 @@ addEventListener('keydown', e => {
 let detailItem = null, dragX = null, dAngle = 0.5, dTarget = 0.5;
 function showDetail(it) {
   detailItem = it; dAngle = dTarget = 0.5;
+  if (!detailRaf) detailRaf = requestAnimationFrame(detailTick);
   stage.innerHTML = it.anim
     ? `<div class="d-views d-anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</div>`
     : it.views
@@ -385,7 +396,9 @@ stage.addEventListener('pointermove', e => {
   if (dragX === null) return;
   dTarget = Math.max(0, Math.min(1, dTarget + (e.clientX - dragX) / stage.clientWidth)); dragX = e.clientX;
 });
+let detailRaf = 0;
 function detailTick() {
+  detailRaf = 0;
   if (!det.hidden && detailItem) {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.08;
@@ -394,10 +407,9 @@ function detailTick() {
     else if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
+    detailRaf = requestAnimationFrame(detailTick); // stops by itself once the view closes
   }
-  requestAnimationFrame(detailTick);
 }
-requestAnimationFrame(detailTick);
 
 // The figurine of Scott sits in the grid like any icon. With a mouse, clicking him picks him
 // up: he flies from his spot to the pointer and becomes the cursor, held by the top of his

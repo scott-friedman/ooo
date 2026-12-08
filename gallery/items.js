@@ -16,7 +16,7 @@ const A = (slug, n, seq) => ({
 export const ITEMS = [
   { id: 'scott', pickup: true, kind: 'me', name: 'scott', png: 'scott.webp' },
   { id: 'gristlemaster', panel: 'guitar', anim: A('gristlemaster', 5, '0:700 1:150 2:160 3:260 4:650'), kind: 'me', name: 'gristlemaster', views: ['icons/gristlemaster-gemini-a0.webp', 'icons/gristlemaster-gemini-a1.webp', 'icons/gristlemaster-gemini-a2.webp', 'icons/gristlemaster-gemini-a3.webp', 'icons/gristlemaster-gemini-a4.webp'] },
-  { id: 'mandolin', anim: A('mandolin', 4, '0:700 1:170 2:220 3:650'), png: 'icons/mandolin-anim-0.webp', kind: 'me', name: '1916 gibson a-4', png: 'icons/mandolin.webp' },
+  { id: 'mandolin', anim: A('mandolin', 4, '0:700 1:170 2:220 3:650'), kind: 'me', name: '1916 gibson a-4', png: 'icons/mandolin.webp' },
   { id: 'kef', panel: 'kef', anim: A('kef', 4, '0:350 1:110 2:130 3:170'), kind: 'me', name: 'kef ls50 wireless ii', png: 'icons/kef-ls50w2.webp' },
   { id: 'tesla', panel: 'tesla', anim: A('model3', 5, '0:700 1:200 0:140 1:600 4:1100'), kind: 'me', name: 'model 3', views: ['icons/model3-gemini-a0.webp', 'icons/model3-gemini-a1.webp', 'icons/model3-gemini-a2.webp', 'icons/model3-gemini-a3.webp', 'icons/model3-gemini-a4.webp'] },
   { id: 'foobos', panel: 'foobos', kind: 'me', name: 'foobos', line: 'a live music and comedy guide for boston, denver, san francisco, nashville and new york.', anim: A('foobos', 4, '0:900 1:110 0:400 2:550 3:320 2:220 3:320 2:450'), png: 'icons/foobos-anim-0.webp' },
