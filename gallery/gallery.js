@@ -227,8 +227,8 @@ const animIO = new IntersectionObserver(es => es.forEach(e => {
 const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').forEach(el => animIO.observe(el)); };
 
 // ---------- detail view ----------
-const det = $('#detail'), stage = $('#d-stage');
-let order = [], idx = 0, lastFocus = null;
+const det = $('#detail'), stage = $('#d-stage'), panelEl = $('#d-panel');
+let order = [], idx = 0, lastFocus = null, panelsMod = null, panelSeq = 0;
 view.addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (c) { filterKind = c.dataset.f; render(); return; }
@@ -239,6 +239,9 @@ view.addEventListener('click', e => {
 function open(i) {
   idx = (i + order.length) % order.length;
   const it = ITEMS.find(x => x.id === order[idx]);
+  const seq = ++panelSeq;
+  panelsMod?.stopPanels();
+  panelEl.textContent = '';
   $('#d-kind').textContent = it.kind === 'place' ? 'place' : 'me';
   $('#d-name').textContent = it.name;
   $('#d-meta').textContent = it.kind === 'place' ? it.where : '';
@@ -247,8 +250,19 @@ function open(i) {
   det.hidden = false; document.body.style.overflow = 'hidden';
   $('#d-close').focus();
   showDetail(it);
+  if (it.panel) {
+    import('./panels.js').then(mod => {
+      panelsMod = mod;
+      if (det.hidden || seq !== panelSeq) return;
+      mod.renderPanel(it.panel, panelEl, it);
+    }).catch(() => {});
+  }
 }
-function close() { det.hidden = true; document.body.style.overflow = ''; lastFocus?.focus(); }
+function close() {
+  panelSeq++;
+  panelsMod?.stopPanels();
+  det.hidden = true; document.body.style.overflow = ''; lastFocus?.focus();
+}
 $('#d-close').onclick = close;
 $('#d-prev').onclick = () => open(idx - 1);
 $('#d-next').onclick = () => open(idx + 1);
