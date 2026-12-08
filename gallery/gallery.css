@@ -40,6 +40,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .tile .lbl{display:block;height:2.9em;color:var(--ink);opacity:0;transition:opacity .2s}
 .tile .lbl i{display:block;font-style:normal;color:var(--mute)}
 .tile:hover .lbl,.tile:focus-visible .lbl,.show-labels .tile .lbl{opacity:1}
+/* touch screens never show the hover label, so don't hold space for it */
+@media (hover:none){.tile .lbl{height:0;overflow:hidden}}
 .tile:hover .icon{scale:1.07}
 @media (hover:none){.tile .lbl{opacity:1}}
 
@@ -198,6 +200,7 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .d-stage{height:calc(100vh - var(--strip-h))}
 .d-info{max-height:calc(100vh - var(--strip-h))}
 @media(max-width:700px){
+  .grid{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
   .layouts{width:100%;justify-content:flex-start;margin-top:-6px}
   .detail{--strip-h:72px;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--strip-h) 56vh auto;align-items:start;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .detail.is-page:not([hidden]){display:flex;justify-content:center;align-items:flex-start}

@@ -137,7 +137,13 @@ $('#shuffle').addEventListener('click', () => {
 });
 // icon size slider (for everyone): --cell in px, remembered between visits; capped to the screen on phones
 const sizeIn = $('#size');
-const setSize = v => { document.documentElement.style.setProperty('--cell', `min(${v}px, 44vw)`); sizeIn.value = v; };
+// Phones fit only two cells at any px size, so there the slider picks a column count (4 to 1).
+const setSize = v => {
+  const r = document.documentElement.style;
+  r.setProperty('--cell', `min(${v}px, 44vw)`);
+  r.setProperty('--cols', v < 180 ? 4 : v < 240 ? 3 : v < 300 ? 2 : 1);
+  sizeIn.value = v;
+};
 setSize(+localStorage.getItem('cell') || 240); // default: halfway (120–360)
 sizeIn.addEventListener('input', () => { setSize(sizeIn.value); localStorage.setItem('cell', sizeIn.value); });
 let current = 'random', filterKind = 'all';
