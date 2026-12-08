@@ -1060,8 +1060,8 @@ function fitEmbed(box, EMBED_H = 540) {
   requestAnimationFrame(() => { const sc = box.closest('.d-info'); if (sc) embedFit.observe(sc); fit(); });
 }
 // the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address.
-// Hidden until 93.scottfriedman.ooo serves it: flip to true once it's set up.
-const OLD_SITE_LIVE = false;
+// 93.scottfriedman.ooo serves it (confirmed live 12/8); set false to hide the link.
+const OLD_SITE_LIVE = true;
 const renderBoston = root => renderOut(root, {
   links: OLD_SITE_LIVE ? [['the old 3d site', 'https://93.scottfriedman.ooo']] : [],
 });
