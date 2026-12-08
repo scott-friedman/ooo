@@ -958,12 +958,19 @@ function renderAbout(root) {
 }
 
 // foobos and Barry's Birds live elsewhere. The item's line says what they are; the panel is the way there.
-function renderOut(root, { links }) {
+// notes: [[label, [line, ...]], ...] — plain context under the links, set like a colophon:
+// a small caps label, then short lines. A line is a string, or [text, href] for a credit link.
+const noteLine = l => Array.isArray(l)
+  ? el('li', null, ...l.map(p => Array.isArray(p) ? el('a', { href: p[1], target: '_blank', rel: 'noopener' }, p[0]) : p))
+  : el('li', null, l);
+function renderOut(root, { links, notes = [] }) {
   root.replaceChildren(
     el('ul', { class: 'pg-out' }, links.map(([label, href, note]) => el('li', null,
       el('a', { class: 'pg-out-link', href, target: '_blank', rel: 'noopener' }, label, el('span', { class: 'pg-host' }, '↗')),
       note ? el('p', null, note) : null,
     ))),
+    ...notes.map(([label, lines]) => el('section', { class: 'pg-notes' },
+      el('span', { class: 'pg-hd' }, label), el('ul', null, ...lines.map(noteLine)))),
   );
 }
 const renderFoobos = root => renderOut(root, {
@@ -979,8 +986,22 @@ const renderDenver = root => renderOut(root, {
 const renderBoston = root => renderOut(root, {
   links: [['the old 3d site', 'https://93.scottfriedman.ooo']],
 });
+// Built on Twarner491's AvianVisitors (CC BY-NC-SA 4.0): credit it plainly, then what this fork changed.
+const AV = 'https://github.com/Twarner491/AvianVisitors';
 const renderBirds = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
+  notes: [
+    ['built on', [
+      [['avianvisitors', AV], ' by ', ['twarner491', 'https://github.com/Twarner491'], ', a live bird collage that runs on a raspberry pi. i forked it and adapted it.'],
+    ]],
+    ['what i changed', [
+      'the pi only listens. each bird it hears goes to a small cloud server, which keeps the collage live and draws the e-ink frame.',
+      'a play view: every key on the keyboard sings a bird, and a day of calls becomes a short tune.',
+      'night screens and an owl watch for the frame.',
+      'new art for birds the original didn’t have, like the barred owl.',
+    ]],
+    ['license', [[['cc by-nc-sa 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'], ', same as the original. ', ['my fork', 'https://github.com/scott-friedman/AvianVisitors'], '.']]],
+  ],
 });
 
 // Resume, as on Scott's 2026 resume (no address or phone on the site).

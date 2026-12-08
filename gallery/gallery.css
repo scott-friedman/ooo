@@ -278,6 +278,13 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .pg-out li:first-child{border-top:0;padding-top:4px}
 .pg-out li{padding:12px 0;border-top:1px solid var(--line)}
 .pg-out li:last-child{border-bottom:1px solid var(--line)}
+/* context notes under a panel's links: label + short plain lines, no bullets, no boxes */
+.pg-notes{margin:26px 0 0}
+.pg-notes .pg-hd{margin:0 0 8px}
+.pg-notes ul{list-style:none;margin:0;padding:0;color:var(--mute);max-width:46ch}
+.pg-notes li+li{margin-top:6px}
+.d-panel .pg-notes a{display:inline;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.d-panel .pg-notes a:hover{text-decoration-color:currentColor}
 .pg-mail{margin:0 0 40px}
 .d-panel .pg-mail a{font-size:18px;color:var(--ink);text-decoration-color:var(--line)}
 .pg .dp-form{margin:0;padding:0;border:0;gap:10px}
