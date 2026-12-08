@@ -4,5 +4,5 @@ name = "room-legacy"
 main = "index.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
-routes = [{ pattern = "room.scottfriedman.ooo", custom_domain = true }]
+routes = [{ pattern = "93.scottfriedman.ooo", custom_domain = true }]
 services = [{ binding = "ROOM", service = "room" }]

@@ -1,4 +1,4 @@
-// room.scottfriedman.ooo: the old 3D room, kept as an unlisted legacy page.
+// 93.scottfriedman.ooo: the old 3D room, kept as an unlisted legacy page.
 // Only the Boston icon on scottfriedman.ooo links here. This passes every
 // request to the `room` worker and tells search engines to stay out.
 export default {
