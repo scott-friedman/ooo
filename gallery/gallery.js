@@ -30,7 +30,7 @@ const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.local
 const spotOn = it => !!it.spotlight;
 const pinSpot = list => { const s = list.find(spotOn); return s ? [s, ...list.filter(x => x !== s)] : list; };
 const tile = (it, opts = {}) => {
-  const sub = it.kind === 'place' ? it.where : it.spotlight ? 'open to work' : ''; // same as the open view: name, then place
+  const sub = it.kind === 'place' ? it.where : ''; // same as the open view: name, then place (the resume is just 'resume': the header says open to work, Scott 12/8)
   const art = it.pickup
     ? `<span class="icon flat fig-icon" style="background-image:url('${esc(it.png)}')"></span>`
     : it.anim
