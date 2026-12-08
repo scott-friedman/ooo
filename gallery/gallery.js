@@ -343,10 +343,18 @@ view.addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (c) { filterKind = c.dataset.f; render(); return; }
   const t = e.target.closest('.tile'); if (!t) return;
-  if (t.classList.contains('pickup')) { if (FINE) figToggle(t); else openPage('about'); return; }
-  order = [...view.querySelectorAll('.tile:not(.pickup)')].map(x => x.dataset.id);
+  if (t.classList.contains('pickup')) { if (FINE) figToggle(t); else { lastFocus = t; openItem('resume'); } return; }
+  order = gridOrder();
   lastFocus = t; open(order.indexOf(t.dataset.id));
 });
+const gridOrder = () => [...view.querySelectorAll('.tile:not(.pickup)')].map(x => x.dataset.id);
+// "about" is the resume: open that item in the gallery (falls back to the old about page if it is missing)
+function openItem(id) {
+  if (!det.hidden && detailMode === 'item' && order.includes(id)) return open(order.indexOf(id));
+  order = gridOrder();
+  if (!order.includes(id)) { if (!ITEMS.some(x => x.id === id)) return openPage('about'); order.push(id); }
+  open(order.indexOf(id));
+}
 function mountPanel(kind, item, seq) {
   import('./panels.js').then(mod => {
     panelsMod = mod;
@@ -399,6 +407,8 @@ function open(i) {
   if (first) $('#d-close').focus();
   showDetail(it);
   if (it.panel) mountPanel(it.panel, it, seq);
+  // on a computer the resume opens with the LEGO tools already playing on the left, where the big icon would sit
+  if (it.panel === 'resume' && !PHONE.matches) showcase('match');
 }
 function openPage(kind) {
   const seq = ++panelSeq;
@@ -436,7 +446,7 @@ function showcase(id) {
   import('./showcase.js').then(m => {
     scMod = m;
     if (det.hidden || detailItem?.panel !== 'resume') return;
-    m.renderShowcase(dShow, id, { onPrev: showcase, onNext: showcase, onClose: endShowcase });
+    m.renderShowcase(dShow, id, { onPick: showcase, onClose: endShowcase });
     dShow.hidden = false; det.classList.add('sc-on'); det.scrollTo({ top: 0 });
     panelEl.querySelectorAll('.rs-tools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sc === id)));
   });
@@ -460,7 +470,8 @@ document.querySelectorAll('.menu a[href="#about"], .menu a[href="#contact"]').fo
   a.addEventListener('click', e => {
     e.preventDefault();
     lastFocus = a;
-    openPage(a.getAttribute('href').slice(1));
+    const k = a.getAttribute('href').slice(1);
+    if (k === 'about') openItem('resume'); else openPage(k);
   });
 });
 $('#d-close').onclick = close;

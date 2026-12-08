@@ -998,9 +998,11 @@ const renderFoobos = root => renderOut(root, {
     ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos'],
   ],
 });
-const renderDenver = root => renderOut(root, {
-  links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785']],
-});
+// the trip planner's animation (showcases/trip.html) stays open right under the recap link
+const renderDenver = root => {
+  renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785']] });
+  root.querySelector('.pg-out li')?.append(el('iframe', { class: 'pg-embed', src: 'showcases/trip.html', title: 'how the denver trip planner worked', loading: 'lazy' }));
+};
 // the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address
 const renderBoston = root => renderOut(root, {
   links: [['the old 3d site', 'https://93.scottfriedman.ooo']],
@@ -1064,10 +1066,10 @@ function renderResume(root) {
           'built a library of excel tools on live order data that turned manual reconciliation, upload building and customer reporting into one-click steps.',
           'wrote user guides, an interactive training course and nine account handoff guides so teammates could run the tools.',
         ], 'lego');
-        const tools = [['match', 'quote vs. order matching'], ['launch', 'launch order manager'], ['upload', 'order forms → one upload file'], ['emails', 'one-click customer emails']];
-        li.append(el('p', { class: 'rs-tools-hd' }, 'tools i built (see them work):'),
+        const tools = [['match', 'quote vs. order'], ['launch', 'launch orders'], ['upload', 'one upload file'], ['emails', 'customer emails']];
+        li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'tools i built:'),
           el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
-            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) }, label)))));
+            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) }, label))))));
         return li;
       })(),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [

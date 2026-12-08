@@ -80,18 +80,17 @@ const FILES = { match: 'match', launch: 'launch', upload: 'upload', emails: 'ema
 
 export const stopShowcase = root => { root.querySelector('iframe')?.remove(); };
 
-export function renderShowcase(root, id, { onPrev, onNext, onClose }) {
-  const i = SHOWCASES.findIndex(s => s.id === id), s = SHOWCASES[i];
+const TAB = { match: 'quote vs. order', launch: 'launch orders', upload: 'one upload file', emails: 'customer emails' };
+// a row of the four tools over the playing one; on phones a back link returns to the resume
+export function renderShowcase(root, id, { onPick, onClose }) {
+  const s = SHOWCASES.find(x => x.id === id) || SHOWCASES[0];
   root.innerHTML = `
     <div class="sc sc-frame-wrap">
-      <p class="sc-kicker">built at lego · ${i + 1} of ${SHOWCASES.length}</p>
+      <p class="sc-kicker">tools i built at lego</p>
+      <div class="sc-tabs" role="tablist">${SHOWCASES.map(x => `<button type="button" role="tab" data-id="${x.id}" aria-selected="${x.id === s.id}">${TAB[x.id]}</button>`).join('')}</div>
       <iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${s.title}: how it works" loading="eager"></iframe>
-      <p class="sc-nav"><button type="button" data-a="prev">← prev</button><button type="button" data-a="close">back to resume</button><button type="button" data-a="next">next →</button></p>
+      <p class="sc-nav"><button type="button" data-a="close">back to resume</button></p>
     </div>`;
-  root.querySelector('.sc-nav').onclick = e => {
-    const a = e.target.closest('button')?.dataset.a;
-    if (a === 'prev') onPrev(SHOWCASES[(i - 1 + SHOWCASES.length) % SHOWCASES.length].id);
-    if (a === 'next') onNext(SHOWCASES[(i + 1) % SHOWCASES.length].id);
-    if (a === 'close') onClose();
-  };
+  root.querySelector('.sc-tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.id !== s.id) onPick(b.dataset.id); };
+  root.querySelector('.sc-nav').onclick = e => { if (e.target.closest('button')) onClose(); };
 }

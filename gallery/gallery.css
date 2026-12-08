@@ -434,12 +434,57 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 .sc-code .l:nth-child(3n){background:#f0cf8a}
 @keyframes sccode{0%,40%{transform:scale(.85);opacity:.25}52%,92%{transform:none;opacity:1}100%{transform:scale(.85);opacity:.25}}
 /* resume: showcase list */
-.rs-tools{list-style:none;margin:8px 0 2px;padding:0}
+.rs-tools{list-style:none;margin:0;padding:0}
 .rs-tools li{margin:0}
 .d-panel .rs-tools button{display:flex;align-items:baseline;gap:8px;padding:4px 0;color:var(--ink);font-size:12px;text-align:left}
 .d-panel .rs-tools button::before{content:"▸";font-size:9px;color:#c9503f}
 .d-panel .rs-tools button:hover,.d-panel .rs-tools button[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
-.rs-tools-hd{margin:10px 0 0;font-size:11px;color:var(--mute)}
+.rs-tools-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:8px 0 2px}
+.rs-tools-hd{font-size:11px;color:var(--mute)}
+/* the four tools as a tab row over the playing showcase */
+.sc-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px 20px}
+.sc-tabs button{padding:6px 12px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--mute);background:transparent;transition:color .2s,border-color .2s,background .2s}
+.sc-tabs button:hover{color:var(--ink);border-color:var(--mute)}
+.sc-tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sc-frame-wrap .sc-kicker{margin:0 0 8px 20px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+/* computer: the resume is two even halves, the LEGO tools playing on the left and the resume on the right, all on one screen */
+@media(min-width:701px){
+  .detail.is-resume{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .detail.is-resume .d-info{max-width:780px;padding-top:8px;padding-bottom:8px}
+  /* role, company and dates on one line */
+  .rs .pg-org{display:inline}
+  .rs .pg-org::before{content:'·';margin:0 7px;color:var(--line)}
+  .detail.is-resume .d-info h2{margin-bottom:0}
+  .detail.is-resume.sc-on .d-stage{display:none}
+  .detail.is-resume .d-show{padding:12px 3vw 12px 4vw}
+  .detail.is-resume .sc-frame-wrap{max-width:680px}
+  .detail.is-resume .sc-frame{min-height:0}
+  .detail.is-resume .sc-nav{display:none}
+  .rs-bio{max-width:none;line-height:1.5}
+  .rs .pg-job{padding:7px 0}
+  .rs .pg-job ul{margin:3px 0 0;line-height:1.42}
+  .rs .pg-job li+li{margin-top:1px}
+  .rs .pg-hd{margin:12px 0 8px}
+  .rs-mail{margin-bottom:10px}
+}
+/* short laptop screens: a slimmer icon row and tighter lines so the resume still fits */
+@media(min-width:701px) and (max-height:740px){
+  .detail.is-resume{--strip-h:64px}
+  .detail.is-resume .d-th{width:44px;height:44px}
+  .rs-bio{font-size:12.5px;line-height:1.45}
+  .rs .pg-job ul{line-height:1.36}
+  .rs .pg-job{padding:5px 0}
+}
+/* phone: nothing plays until tapped, so the tools are pills you can't miss */
+@media(max-width:700px){
+  .rs-tools-row{margin:12px 0 4px}
+  .rs-tools{gap:6px}
+  .d-panel .rs-tools button{padding:7px 12px;border:1px solid var(--ink);border-radius:20px;font-size:12px}
+  .d-panel .rs-tools button::before{content:"▶";font-size:8px}
+}
+/* the tools in the LEGO entry: one row of small links (on a computer they pick the tool playing on the left) */
+.rs-tools{display:flex;flex-wrap:wrap;gap:4px 14px}
+.d-panel .rs-tools button{padding:2px 0}
 @media(max-width:700px){
   .detail.is-resume .d-info{margin-left:0;padding-left:60px}
   .sc-frame{min-height:780px;max-height:none}
@@ -453,3 +498,6 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
   .sc-scene{height:180px}
   .sc-q{left:calc(50% - 140px)}.sc-o{right:calc(50% - 140px)}
 }
+/* denver: the trip planner animation, open under the recap link */
+.pg-embed{display:block;width:100%;max-width:420px;height:580px;margin:10px 0 0;border:0;background:transparent}
+@media(max-width:700px){.pg-embed{max-width:none;height:600px}}
