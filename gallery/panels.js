@@ -674,6 +674,13 @@ function chargeLine(d) {
   if (Number(d.charging) === 1) return `${Math.round(pct)}% · charging${kw != null && kw > 0 ? ` at ${kw >= 10 ? Math.round(kw) : +kw.toFixed(1)} kW` : ''}`;
   return `${Math.round(pct)}%`;
 }
+// cost.superchargeShare (0–1) and cost.superchargePerKwh ($) when the server blends in
+// Supercharger rates; without them the note says every charge was priced at home rates.
+function superchargeNote(c) {
+  const share = finiteNum(c.superchargeShare), rate = finiteNum(c.superchargePerKwh);
+  if (share == null || share <= 0) return 'It assumes every charge was at home rates, so Supercharger stops cost more than shown.';
+  return `It assumes ${Math.round(share * 100)}% of the energy came from Superchargers${rate != null ? ` at about $${rate.toFixed(2)}/kWh` : ', which cost more than home'} and the rest from home at the residential price.`;
+}
 function costInfo(c) {
   const areas = Array.isArray(c.areas) && c.areas.length
     ? c.areas.map(a => `${a.name}${a.from || a.to ? ` (${fmtMonthYr(a.from)} – ${fmtMonthYr(a.to) || 'now'})` : ''}`).join(', then ')
@@ -684,7 +691,7 @@ function costInfo(c) {
     `Each month’s kWh is priced at that month’s average residential electricity price ${areas ? `where the car was: ${areas}` : 'in the U.S.'}${e != null ? ` ($${e.toFixed(2)}/kWh on average here)` : ''}. `,
     `The gas figure prices the same miles in a ${mpg != null ? `${fmtInt(mpg)} mpg` : 'comparable'} gas car at each month’s average price for regular${areas ? ' in the same place' : ''}${g != null ? ` ($${g.toFixed(2)}/gal on average)` : ''}. `,
     `Prices: ${nonEmpty(c.source) || 'BLS average price data via FRED'}${c.pricesThrough ? `, through ${fmtMonthYr(c.pricesThrough)}; later months use the latest price` : ''}. `,
-    'It assumes every charge was at home rates, so Supercharger stops cost more than shown.',
+    superchargeNote(c),
   ].join('');
 }
 
