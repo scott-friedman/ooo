@@ -9,15 +9,34 @@ import sys, glob, os, re
 import numpy as np
 from PIL import Image
 
-SIZE, FADE = 640, 0.13  # fade band, as a fraction of the side
+SIZE, FADE, KEEP = 640, 0.10, 0.075  # fade band, and the margin the object itself must stay inside (fractions of the side)
 
 def mask(n):
     d = np.minimum.outer(np.minimum(np.arange(n), np.arange(n)[::-1]), np.minimum(np.arange(n), np.arange(n)[::-1])) / n
     t = np.clip(d / FADE, 0, 1)
     return (t * t * (3 - 2 * t))[..., None]  # smoothstep
 
-def convert(src, dst, m):
-    im = Image.open(src).convert('RGB'); im.thumbnail((SIZE, SIZE), Image.LANCZOS)
+def fit(srcs):
+    """One placement per item, from the union of its frames' object bounds (shadows excluded):
+    centre it and shrink it just enough to keep it out of the faded edge band."""
+    box = None
+    for s in srcs:
+        g = Image.open(s).convert('L'); w = g.size[0]
+        b = g.point(lambda v: 255 if v < 200 else 0).getbbox()
+        box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    room = w * (1 - 2 * KEEP)
+    k = min(1.0, room / (box[2] - box[0]), room / (box[3] - box[1]))
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return w, k, cx, cy
+
+def place(im, w, k, cx, cy):
+    out = Image.new('RGB', (w, w), 'white')
+    sm = im.resize((round(w * k), round(w * k)), Image.LANCZOS)
+    out.paste(sm, (round(w / 2 - cx * k), round(w / 2 - cy * k)))
+    return out
+
+def convert(src, dst, m, f):
+    im = place(Image.open(src).convert('RGB'), *f); im.thumbnail((SIZE, SIZE), Image.LANCZOS)
     a = np.asarray(im).astype(np.float32)
     a = np.clip(a * (255 / 247), 0, 255)          # near-white -> white
     a = 255 - (255 - a) * m[:a.shape[0], :a.shape[1]]  # fade the edges to white
@@ -27,8 +46,11 @@ here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 srcs = sorted(glob.glob(f'{here}/icons-src/anim/*-anim-*.png'))
 want = set(sys.argv[1:])
 m = mask(SIZE)
+groups = {}
 for s in srcs:
     slug, k = re.match(r'(.+)-anim-(\d+)\.png$', os.path.basename(s)).groups()
-    if want and slug not in want: continue
-    convert(s, f'{here}/icons/{slug}-anim-{k}.webp', m)
-    print(slug, k)
+    if not want or slug in want: groups.setdefault(slug, []).append((k, s))
+for slug, fs in groups.items():
+    f = fit([s for _, s in fs])
+    for k, s in fs: convert(s, f'{here}/icons/{slug}-anim-{k}.webp', m, f)
+    print(slug, len(fs), 'scale %.2f' % f[1])
