@@ -960,6 +960,9 @@ const renderFoobos = root => renderOut(root, {
     ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos'],
   ],
 });
+const renderDenver = root => renderOut(root, {
+  links: [['the drive west, a trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785']],
+});
 const renderBirds = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
 });
@@ -1077,6 +1080,7 @@ export function renderPanel(kind, root, item) {
   if (kind === 'about') return renderAbout(root);
   if (kind === 'foobos') return renderFoobos(root);
   if (kind === 'birds') return renderBirds(root);
+  if (kind === 'denver') return renderDenver(root);
   if (kind === 'contact') return renderContact(root, myGen);
   setEmpty(root);
 }
