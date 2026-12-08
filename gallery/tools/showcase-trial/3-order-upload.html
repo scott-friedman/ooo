@@ -134,6 +134,9 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
 .sc.still .pp{display:none}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important}}
+
+/* the by-hand section is the before: set it a little apart */
+.seg:first-child{margin-right:6px}
 </style>
 </head>
 <body>
@@ -142,7 +145,7 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
   <div class="stage" id="stage" aria-hidden="true"><div class="bench" id="bench"></div></div>
   <nav class="tl" aria-label="sections">
     <div class="segs" id="segs">
-      <button type="button" class="seg"><i><b></b></i><span>by hand</span></button>
+      <button type="button" class="seg"><i><b></b></i><span>before</span></button>
       <button type="button" class="seg"><i><b></b></i><span>pick</span></button>
       <button type="button" class="seg"><i><b></b></i><span>read</span></button>
       <button type="button" class="seg"><i><b></b></i><span>add</span></button>
@@ -165,11 +168,11 @@ const FORMS = [
 ];
 /* each store tab becomes one purchase-order column */
 const COLS = [
-  {f:0, store:'store 1', po:'po 1', wk:'wk 33'},
-  {f:0, store:'store 2', po:'po 2', wk:'wk 33'},
-  {f:1, store:'store 3', po:'po 3', wk:'wk 34'},
-  {f:2, store:'store 4', po:'po 4', wk:'wk 33'},
-  {f:2, store:'store 5', po:'po 5', wk:'wk 34'},
+  {f:0, store:'store 1', po:'order 1', wk:'wk 33'},
+  {f:0, store:'store 2', po:'order 2', wk:'wk 33'},
+  {f:1, store:'store 3', po:'order 3', wk:'wk 34'},
+  {f:2, store:'store 4', po:'order 4', wk:'wk 33'},
+  {f:2, store:'store 5', po:'order 5', wk:'wk 34'},
 ];
 const ROWS = ['item 41', 'item 07', 'item 18', 'item 23', 'extras'];
 /* [column, row, kind]  kind 1 = an extra item, kind 2 = a problem row */
@@ -353,7 +356,7 @@ const upFt = el('up-ft', '<span class="fl"><i class="dot" style="--d:#1a1a1a"></
 const hslots = COLS.map(() => el('hslot'));
 const wells = ROWS.map(() => COLS.map(() => el('well')));
 const rlabs = ROWS.slice(0,4).map(n => el('rlab', n));
-const corner = el('corner', 'upload<br>template');
+const corner = el('corner', 'upload<br>file');
 const lines = LINES.map(l => el('ln', l.html));
 const tabs = COLS.map(c => {
   const tone = mixA(FORMS[c.f].tone, FORMS[c.f].deep, .1);

@@ -124,6 +124,9 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 @media (prefers-reduced-motion:reduce){
   .seg,.play{transition:none}
 }
+
+/* the by-hand section is the before: set it a little apart */
+.seg:first-child{margin-right:6px}
 </style>
 </head>
 <body>
@@ -133,7 +136,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
   <figcaption class="foot">
     <div class="rail">
       <nav class="segs" id="segs" aria-label="sections">
-        <button type="button" class="seg" data-step="0"><i><b></b></i><span>by hand</span></button>
+        <button type="button" class="seg" data-step="0"><i><b></b></i><span>before</span></button>
         <button type="button" class="seg" data-step="1"><i><b></b></i><span>rules</span></button>
         <button type="button" class="seg" data-step="2"><i><b></b></i><span>filter</span></button>
         <button type="button" class="seg" data-step="3"><i><b></b></i><span>dates</span></button>
@@ -154,8 +157,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 
 /* ---------- the words in the scene, in order. each sits beside the rules sheet, in the same place. the first two sections carry no line ---------- */
 const SAY = [
-  'launch items only',
-  'weekends move to friday',
+  'new items only',
+  'weekends skipped',
   'planned vs. ordered',
   'rules are easy to change',
 ];
@@ -169,20 +172,20 @@ const GROUPS = [
 const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
 /* six orders; four are launch items. `day` is what the rule gives, `to` is the working day it moves to */
 const O = [
-  {g:0, item:'item 41', kind:'launch',  wk:'wk 32', keep:1, day:1, slot:0},
+  {g:0, item:'item 41', kind:'new',     wk:'wk 32', keep:1, day:1, slot:0},
   {g:1, item:'item 07', kind:'regular', wk:'wk 32', keep:0, day:2, bad:'kd'},
-  {g:2, item:'item 18', kind:'launch',  wk:'wk 33', keep:1, day:5, to:4, slot:4},
-  {g:0, item:'item 23', kind:'launch',  wk:'wk 33', keep:1, day:3, slot:1},
+  {g:2, item:'item 18', kind:'new',     wk:'wk 33', keep:1, day:5, to:4, slot:4},
+  {g:0, item:'item 23', kind:'new',     wk:'wk 33', keep:1, day:3, slot:1},
   {g:2, item:'item 12', kind:'regular', wk:'wk 33', keep:0, day:0, bad:'kd'},
-  {g:1, item:'item 36', kind:'launch',  wk:'wk 34', keep:1, day:6, to:4, slot:2},
+  {g:1, item:'item 36', kind:'new',     wk:'wk 34', keep:1, day:6, to:4, slot:2},
 ];
 /* the plan: five quotes. item 52 is planned but not ordered */
 const QT = [
-  {g:0, item:'item 41', kind:'launch', wk:'wk 32', slot:0},
-  {g:0, item:'item 23', kind:'launch', wk:'wk 33', slot:1},
-  {g:1, item:'item 36', kind:'launch', wk:'wk 34', slot:2},
-  {g:1, item:'item 52', kind:'launch', wk:'wk 34', slot:3},
-  {g:2, item:'item 18', kind:'launch', wk:'wk 33', slot:4},
+  {g:0, item:'item 41', kind:'new', wk:'wk 32', slot:0},
+  {g:0, item:'item 23', kind:'new', wk:'wk 33', slot:1},
+  {g:1, item:'item 36', kind:'new', wk:'wk 34', slot:2},
+  {g:1, item:'item 52', kind:'new', wk:'wk 34', slot:3},
+  {g:2, item:'item 18', kind:'new', wk:'wk 33', slot:4},
 ];
 const BLOCKS = [2,2,1];                       // rows per customer group in the comparison
 const GAP_SLOT = 3;                           // group b, second row: planned, no order
