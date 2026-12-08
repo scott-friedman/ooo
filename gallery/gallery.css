@@ -346,6 +346,9 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 .sc-frame-wrap{width:100%;max-width:580px;display:flex;flex-direction:column;height:100%}
 .sc-frame-wrap .sc-kicker{margin:0 0 4px 20px}
 .sc-frame{flex:1;width:100%;min-height:560px;max-height:760px;border:0;background:transparent}
+/* computer: the frame fills what's left of the column; showcase.js scales it down to fit (never scrolls) */
+.sc-fit{flex:1;min-height:300px;max-height:760px;position:relative;overflow:hidden}
+.sc-fit .sc-frame{position:absolute;left:0;top:0;min-height:0;max-height:none;transform-origin:0 0}
 .sc-frame-wrap .sc-nav{padding:0 20px}
 .detail.sc-on .d-stage{transform:scale(.2);transform-origin:4% 6%;cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .d-stage{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -476,7 +479,7 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
   /* the playing tool stops short of the resume's margin column (avatar + company marks), which sits above it */
   .detail.is-resume .d-show{padding:12px 84px 12px 4vw}
   .detail.is-resume .sc-frame-wrap{max-width:680px}
-  .detail.is-resume .sc-frame{min-height:560px;max-height:640px}
+  .detail.is-resume .sc-fit{max-height:640px}
   .detail.is-resume .d-info h2{margin-bottom:4px}
   .rs-mail{margin-bottom:22px}
   .rs-bio{max-width:62ch;font-size:14px;line-height:1.65}
@@ -494,6 +497,8 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 @media(max-width:700px){
   .detail.is-resume .d-info{margin-left:0;padding-left:60px}
   .sc-frame{min-height:620px;max-height:none}
+  .sc-fit{flex:none;min-height:0;max-height:none;overflow:visible}
+  .sc-fit .sc-frame{position:static;min-height:620px}
   /* phone: the showcase takes the big icon's place, at its own full height */
   .detail.sc-on{grid-template-rows:var(--strip-h) auto auto}
   .detail.sc-on .d-stage{display:none}

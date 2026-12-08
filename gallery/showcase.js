@@ -78,7 +78,18 @@ export const SHOWCASES = [
 // the left, with prev / back to resume / next under it.
 const FILES = { match: 'match', launch: 'launch', upload: 'upload', emails: 'emails' };
 
-export const stopShowcase = root => { root.querySelector('iframe')?.remove(); };
+export const stopShowcase = root => { root._fit?.disconnect(); root._fit = null; root.querySelector('iframe')?.remove(); };
+
+// each one-pager needs this much height before its timeline drops out of view; a shorter slot
+// (laptop screens) scales the whole frame down so the scrubber and pause always stay visible
+const MIN_H = { match: 560, launch: 540, upload: 440, emails: 500 };
+const phone = () => matchMedia('(max-width:700px)').matches;
+function fitFrame(box, id) {
+  const f = box.firstElementChild; if (!f) return;
+  if (phone()) { f.style.width = f.style.height = f.style.transform = ''; return; }
+  const W = box.clientWidth, H = box.clientHeight, sc = Math.min(1, H / MIN_H[id]);
+  f.style.width = `${W / sc}px`; f.style.height = `${H / sc}px`; f.style.transform = sc < 1 ? `scale(${sc.toFixed(4)})` : '';
+}
 
 // the header over the playing tool: the four names as a 2x2 picker, then the picked one's line (before, now and why in one).
 // same names as the resume's play buttons (panels.js); the animations themselves carry no words outside the scene
@@ -96,8 +107,11 @@ export function renderShowcase(root, id, { onPick, onClose }) {
       <div class="sc-top"><p class="sc-kicker">tools i built at lego</p><button type="button" class="sc-x" data-a="close">${matchMedia('(max-width:700px)').matches ? 'back to resume' : 'close ×'}</button></div>
       <div class="sc-tabs" role="tablist">${SHOWCASES.map(x => `<button type="button" role="tab" data-id="${x.id}" aria-selected="${x.id === s.id}">${TOOLS[x.id][0]}</button>`).join('')}</div>
       <p class="sc-line">${TOOLS[s.id][1]}</p>
-      <iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${TOOLS[s.id][0]}: how it works" loading="eager"></iframe>
+      <div class="sc-fit"><iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${TOOLS[s.id][0]}: how it works" loading="eager"></iframe></div>
     </div>`;
+  root._fit?.disconnect();
+  const box = root.querySelector('.sc-fit');
+  root._fit = new ResizeObserver(() => fitFrame(box, s.id)); root._fit.observe(box); fitFrame(box, s.id);
   root.querySelector('.sc-tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.id !== s.id) onPick(b.dataset.id); };
   root.querySelector('.sc-x').onclick = onClose;
 }

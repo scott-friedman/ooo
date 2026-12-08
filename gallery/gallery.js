@@ -412,6 +412,8 @@ function open(i) {
   syncStrip(first);
   if (first) $('#d-close').focus();
   showDetail(it);
+  // flipping to an item (arrows, keys, the top row, a link) plays its pass once on arrival; opening from the grid stays still
+  if (!first && it.anim) detailPlay(it);
   if (it.panel) mountPanel(it.panel, it, seq);
 }
 function openPage(kind) {
@@ -494,7 +496,7 @@ addEventListener('keydown', e => {
 // The detail view is the same icon, big. With angle shots, it turns as you drag across
 // it or move the cursor; a placeholder sprite strip turns the same way. No 3D models.
 let detailItem = null, dragX = null, dAngle = 0.5, dTarget = 0.5;
-let detailT0 = null, detailEnd = 0; // the big view's pass: runs only after a click, then rests on the idle frame
+let detailT0 = null, detailEnd = 0; // the big view's pass: runs on a click or when flipped to, then rests on the idle frame
 function showDetail(it) {
   detailItem = it; dAngle = dTarget = 0.5; detailT0 = null;
   if (!detailRaf) detailRaf = requestAnimationFrame(detailTick);
