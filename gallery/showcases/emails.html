@@ -222,18 +222,18 @@ const MUTE = [138,138,138], INK = [26,26,26], RING = [222,220,215], AMBER = [128
 /* ---------- clock ----------
    every beat is paced the same way: the thing moves, its line arrives, the result holds.
    a line stays at least 1.2 s plus 0.3 s a word. the by-hand beat is slow; the sweep is not. */
-const T = 29200;
-const S = [0, 6450, 9350, 13750, 17450, 22250, T]; // where each timeline segment starts
-const RESTS = [6050, 9000, 13450, 17150, 21950, T - 1100]; // each section's finished frame, its line still up
+const T = 31300;
+const S = [0, 7000, 10300, 14700, 18700, 23800, T]; // where each timeline segment starts
+const RESTS = [6500, 9900, 14250, 18250, 23350, T - 1300]; // each section's finished frame, its line still up
 const REST = RESTS[5];                        // the still frame: three drafts, the cursor on send, the last line
-const SW0 = 7200, SWD = 650;                  // the sweep
-const X = T - 800;                            // the scene clears for the next run
+const SW0 = 7750, SWD = 650;                  // the sweep
+const X = T - 1000;                           // the scene clears for the next run
 /* the scene's words. col says which column each one heads; t0 fades it in, t1 starts its fade out. */
 const LINES = [
-  {col:'R', t0:11500, t1:13750, html:'grouped by account'},
-  {col:'R', t0:15450, t1:17450, html:'contacts found'},
-  {col:'R', t0:18450, t1:22250, html:'backorders in yellow'},
-  {col:'R', t0:23800, t1:X+300, html:'drafts ready. <br>you hit send.'},
+  {col:'R', t0:12450, t1:14350, html:'grouped by account'},
+  {col:'R', t0:16400, t1:18350, html:'contacts found'},
+  {col:'R', t0:19700, t1:23450, html:'backorders in yellow'},
+  {col:'R', t0:25350, t1:X+250, html:'drafts ready. <br>you hit send.'},
 ];
 const LIN = 400, LOUT = 350;
 
@@ -282,7 +282,7 @@ function build() {
   to('eA.o', 500, 350, 1);
   /* now: as the tool takes over the chip flips, the colour comes back, the hand becomes an arrow */
   to('eA.f', S[1], 180, 1, E.inQ); to('eB.f', S[1]+170, 280, 1, E.back); to('eB.out', S[1]+1700, 350, 1);
-  to('sat', S[1]+50, 600, 1, E.ioQ); to('cu.h', 6300, 260, 0);
+  to('sat', S[1]+50, 600, 1, E.ioQ); to('cu.h', 6850, 260, 0);
 
   /* 1 · by hand: the cursor carries one row at a time into a single draft. slow on purpose. */
   init('sl.y', 1);
@@ -297,11 +297,11 @@ function build() {
     if (!n) to('cu', t0+1250, 550, 3, E.io3);
   });
   /* that was one account. the slip goes away. */
-  to('sl.o', 6200, 400, 0); to('sl.y', 6200, 450, -1, E.inQ);
-  HAND.forEach((ri,n) => to(`m${n}.o`, 6200, 350, 0));
+  to('sl.o', 6750, 400, 0); to('sl.y', 6750, 450, -1, E.inQ);
+  HAND.forEach((ri,n) => to(`m${n}.o`, 6750, 350, 0));
 
   /* 2 · select: one quick sweep takes every row */
-  to('cu', 6300, 700, 5, E.io3);
+  to('cu', 6850, 700, 5, E.io3);
   to('cu.d', SW0-50, 90, 1); to('mq.o', SW0-30, 80, 1);
   to('cu', SW0, SWD, 6, E.ioQ);
   ROWS.forEach((r,i) => {
@@ -310,7 +310,7 @@ function build() {
     to(`r${i}.s`, ts, 200, 1); ticks.rows.push(ts+60); hit('bL', ts+60, .09);
   });
   to('cu.d', SW0+SWD+40, 100, 0); to('mq.o', SW0+SWD+40, 300, 0);
-  to('cu.o', 8400, 350, 0);
+  to('cu.o', 8950, 350, 0);
 
   /* 3 · grouped: a dish per account; every highlighted row sends a copy across together */
   const A = S[2];
@@ -493,7 +493,7 @@ function badge(e, key, nTicks, t) {
 let stepShown = -1;
 function render(t) {
   if (!G) return;
-  const gone = t >= T - 380;                                  // the tallies clear with the scene
+  const gone = t >= T - 450;                                  // the tallies clear with the scene
 
   /* top line: badges. then the words. */
   badge(bL, 'bL', gone ? 0 : count(ticks.rows, t), t);
@@ -627,7 +627,7 @@ const frozen = new URLSearchParams(location.search).get('t');
 let now = 0, last = 0, raf = 0, seen = true, paused = false;
 const wrapT = t => ((t % T) + T) % T;
 function tick(ts) {
-  const dt = Math.min(64, ts - last); last = ts;
+  const dt = Math.max(0, Math.min(64, ts - last)); last = ts;
   now = (now + dt) % T; render(now);
   raf = requestAnimationFrame(tick);
 }

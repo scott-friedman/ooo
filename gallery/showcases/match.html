@@ -232,10 +232,10 @@ const CLAY = [244,242,237], STONE = [224,222,217], INK = [26,26,26], MUTE = [138
 const TUCK = 6;                               // how far an order peeks out from under its quote
 
 /* ---------- clock ---------- */
-const S = [0, 5300, 9900, 14050, 18600, 24400, 30400]; // section starts: before (by hand), one click, match, score, sort, report; the last is the loop length
+const S = [0, 5950, 10900, 15400, 20300, 26300, 32900]; // section starts: before (by hand), one click, match, score, sort, report; the last is the loop length
 const N = S.length - 1, T = S[N];
-const X = T - 650;                            // where the last step starts to clear
-const REST = [4850, 9150, 13650, 18300, 24000, 29200]; // a settled frame for each section
+const X = T - 900;                            // where the last step starts to clear
+const REST = [5400, 10200, 14800, 19600, 25600, 31200]; // a settled frame for each section
 /* the scene lines. each stays at least 1.2 s + 0.3 s per word. */
 const SAY = [
   'matched: customer, item, week',
@@ -291,7 +291,7 @@ function build() {
          slowly: no, no, yes, and drags the match over. about 3.3 s for one pair. */
   init('q0.p', 1); O.forEach((o,r) => init(`o${r}.p`, 1));
   init('pre.y', 1); to('pre.y', 100, 650, 0);
-  init('pre.row', 1); to('pre.row', 5700, 0, 0);     // in this scene the orders sit one row lower, so the pair made by hand covers nothing
+  init('pre.row', 1); to('pre.row', 6350, 0, 0);     // in this scene the orders sit one row lower, so the pair made by hand covers nothing
   to('q0.o', 100, 400, 1); O.forEach((o,r) => to(`o${r}.o`, 180 + r*70, 400, 1));
   const a = 1050;
   to('hand.o', a, 300, 1); to('hand.in', a, 380, 1);
@@ -314,22 +314,22 @@ function build() {
   hit('q0', td+680, .07); hit(`o${HR}`, td+700, .05);
   to('q0.l', td+700, 300, 0, E.inQ);
   /* the bench clears */
-  to('q0.o', 5150, 380, 0); O.forEach((o,r) => to(`o${r}.o`, 5150 + r*30, 380, 0));
-  to('q0.p', 5700, 0, 0); O.forEach((o,r) => to(`o${r}.p`, 5700, 0, 0));
+  to('q0.o', 5800, 380, 0); O.forEach((o,r) => to(`o${r}.o`, 5800 + r*30, 380, 0));
+  to('q0.p', 6350, 0, 0); O.forEach((o,r) => to(`o${r}.p`, 6350, 0, 0));
 
   /* 2 · one click on a clay button. a ring goes out, the dishes arrive, and both columns fill. */
-  to('hand.b', 5200, 750, 1, E.io3);
-  init('btn.y', 1); to('btn.o', 5350, 300, 1); to('btn.y', 5350, 450, 0, E.back);
-  const tp = 6500;
+  to('hand.b', 5850, 750, 1, E.io3);
+  init('btn.y', 1); to('btn.o', 6000, 300, 1); to('btn.y', 6000, 450, 0, E.back);
+  const tp = 7150;
   to('hand.s', tp-60, 110, .86); to('hand.s', tp+140, 220, 1);
   to('btn.s', tp, 110, 1, E.outQ); to('btn.s', tp+150, 340, 0, E.back);
   to('rip', tp+40, 950, 1, E.out3);
   init('tray.y', 1); to('tray.o', tp+300, 450, 1); to('tray.y', tp+300, 650, 0);
-  to('hand.o', 7000, 300, 0); to('btn.o', 7150, 320, 0);
+  to('hand.o', 7650, 300, 0); to('btn.o', 7800, 320, 0);
   init('hq.k', 1); init('ho.k', 1);
-  to('hq', 7300, 350, 1); Q.forEach((q,i) => drop(`q${i}`, 7400 + i*110));
-  to('ho', 8300, 350, 1); O.forEach((o,r) => drop(`o${r}`, 8400 + r*110));
-  to('hq.k', 9300, 400, 0); to('ho.k', 10100, 400, 0);
+  to('hq', 7950, 350, 1); Q.forEach((q,i) => drop(`q${i}`, 8050 + i*110));
+  to('ho', 8950, 350, 1); O.forEach((o,r) => drop(`o${r}`, 9050 + r*110));
+  to('hq.k', 9950, 400, 0); to('ho.k', S[2] + 200, 400, 0);
 
   /* 3 · match. every order lands beside its quote at the same moment. the line names the three keys,
          and three stitches per pair light in turn: customer, item, week. */
@@ -342,7 +342,7 @@ function build() {
     hit(`q${o.q}`, t0+760, .07); hit(`o${r}`, t0+780, .05);
   });
   to('slot', d0+700, 350, 1);
-  say(0, d0+900, d0+3900);
+  say(0, d0+900, d0+4050);
   const tc = [d0+1450, d0+1900, d0+2350];
   Q.forEach((q,i) => {
     to(`st${i}`, d0+780 + i*25, 300, 1);
@@ -354,7 +354,7 @@ function build() {
   const e0 = S[3] + 50;
   to('ho', e0, 280, 0); to('slot', e0, 260, 0);
   O.forEach((o,r) => { const t0 = e0 + 80 + o.q*35; to(`o${r}.p`, t0, 520, 3, E.io3); hit(`q${o.q}`, t0+480, .05); });
-  say(1, e0+3050, e0+4400);
+  say(1, e0+3100, e0+4500);
   Q.forEach((q,i) => {
     to(`st${i}`, e0+20, 260, 0);
     to(`s${i}.o`, e0+650 + i*40, 300, 1);
@@ -383,7 +383,7 @@ function build() {
     hit(`tray${q.bin}`, tf+1000, 1);
     lands[q.bin].push(tf+1000);
   });
-  say(2, f0+3600, f0+5550);
+  say(2, f0+3600, f0+5600);
 
   /* 6 · report. a sheet rises over the filled dishes and opens fold by fold. then the last line holds for about 3 s.
          if the stage is too short for both, the dishes clear first (clrA); otherwise the slabs clear at the end (clrB). */
@@ -691,7 +691,7 @@ let now = 0, last = 0, raf = 0, seen = true, playing = true, still = false;
 
 function halt() { cancelAnimationFrame(raf); raf = 0; }
 function tick(ts) {
-  const dt = Math.min(64, ts - last); last = ts;
+  const dt = Math.max(0, Math.min(64, ts - last)); last = ts;
   now = (now + dt) % T; render(now);
   raf = requestAnimationFrame(tick);
 }

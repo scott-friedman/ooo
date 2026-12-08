@@ -21,22 +21,22 @@ const A = (slug, n, seq, rest = 0) => ({
 });
 export const ITEMS = [
   { id: 'scott', pickup: true, kind: 'me', name: 'scott', png: 'scott.webp' },
-  { id: 'gristlemaster', panel: 'guitar', anim: A('gristlemaster', 5, '0:2000 1:180 2:200 3:300 4:800'), kind: 'me', name: 'gristlemaster', line: 'me playing guitar at home.', views: ['icons/gristlemaster-gemini-a0.webp', 'icons/gristlemaster-gemini-a1.webp', 'icons/gristlemaster-gemini-a2.webp', 'icons/gristlemaster-gemini-a3.webp', 'icons/gristlemaster-gemini-a4.webp'] },
-  { id: 'mandolin', anim: A('mandolin', 4, '0:2000 1:320 2:240 3:1300'), kind: 'me', name: '1916 gibson a-4', line: 'made in kalamazoo in 1916.', png: 'icons/mandolin.webp' },
-  { id: 'kef', panel: 'kef', anim: A('kef', 4, '0:1400 1:130 2:150 3:220 0:220 1:130 2:150 3:220'), kind: 'me', name: 'music', line: 'what i’ve been listening to.', png: 'icons/kef-ls50w2.webp' },
-  { id: 'tesla', panel: 'tesla', anim: A('model3snow', 7, '0:2000 1:400 2:900 3:200 4:550 5:500 6:500'), kind: 'me', name: 'model 3', views: ['icons/model3-gemini-a0.webp', 'icons/model3-gemini-a1.webp', 'icons/model3-gemini-a2.webp', 'icons/model3-gemini-a3.webp', 'icons/model3-gemini-a4.webp'] },
-  { id: 'foobos', panel: 'foobos', kind: 'me', name: 'foobos', line: 'a live music and comedy guide for boston, denver, san francisco, nashville and new york.', anim: A('foobos', 4, '0:2000 1:110 0:400 2:550 3:320 2:220 3:320 2:450'), png: 'icons/foobos-anim-0.webp' },
-  { id: 'records', panel: 'records', kind: 'me', name: 'records', line: 'my records, find your favorite.', anim: A('records', 6, '0:1800 1:220 2:280 3:150 4:150 5:150 3:150 4:150 5:150 3:150 4:150 5:500', 5), png: 'icons/records-anim-0.webp' },
-  { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', line: 'live music stats.', anim: A('concerts', 7, '0:1800 1:90 2:380 3:90 4:380 5:90 6:1400', 6), png: 'icons/concerts-anim-0.webp' },
-  { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', line: 'the perfect cat.', anim: A('tot', 4, '0:2000 1:220 2:160 3:900 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
-  { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', line: 'follow my fitness journey.', anim: A('lifting', 4, '0:1400 1:380 2:380 3:420 2:1600', 2), png: 'icons/lifting-anim-0.webp' },
+  { id: 'gristlemaster', panel: 'guitar', anim: A('gristlemaster', 5, '0:2000 1:200 2:220 3:300 4:1000'), kind: 'me', name: 'gristlemaster', line: 'me playing guitar at home.', views: ['icons/gristlemaster-gemini-a0.webp', 'icons/gristlemaster-gemini-a1.webp', 'icons/gristlemaster-gemini-a2.webp', 'icons/gristlemaster-gemini-a3.webp', 'icons/gristlemaster-gemini-a4.webp'] },
+  { id: 'mandolin', anim: A('mandolin', 4, '0:2000 1:220 2:260 3:1400 0~:280'), kind: 'me', name: '1916 gibson a-4', line: 'made in kalamazoo in 1916.', png: 'icons/mandolin.webp' },
+  { id: 'kef', panel: 'kef', anim: A('kef', 4, '0:1800 1:140 2:160 3:220 0:260 1:140 2:160 3:220'), kind: 'me', name: 'music', line: 'what i’ve been listening to.', png: 'icons/kef-ls50w2.webp' },
+  { id: 'tesla', panel: 'tesla', anim: A('model3snow', 7, '0:2000 1:450 2:1000 3:260 4:600 5:520 6:520'), kind: 'me', name: 'model 3', views: ['icons/model3-gemini-a0.webp', 'icons/model3-gemini-a1.webp', 'icons/model3-gemini-a2.webp', 'icons/model3-gemini-a3.webp', 'icons/model3-gemini-a4.webp'] },
+  { id: 'foobos', panel: 'foobos', kind: 'me', name: 'foobos', line: 'a live music and comedy guide for boston, denver, san francisco, nashville and new york.', anim: A('foobos', 4, '0:2000 1:140 0:380 2:420 3:280 2:240 3:280 2:420'), png: 'icons/foobos-anim-0.webp' },
+  { id: 'records', panel: 'records', kind: 'me', name: 'records', line: 'my records, find your favorite.', anim: A('records', 6, '0:1800 1:240 2:180 3:180 4:180 5:180 2:180 3:180 4:180 5:500', 5), png: 'icons/records-anim-0.webp' },
+  { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', line: 'live music stats.', anim: A('concerts', 7, '0:1800 1:160 2:320 3:160 4:320 5:160 6:1800', 6), png: 'icons/concerts-anim-0.webp' },
+  { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', line: 'the perfect cat.', anim: A('tot', 4, '0:2000 1:220 2:160 3:900 2:160 1:320'), png: 'icons/tot-anim-0.webp' },
+  { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', line: 'follow my fitness journey.', anim: A('lifting', 4, '0:1800 1:340 2:360 3:280 2:1700', 2), png: 'icons/lifting-anim-0.webp' },
   { id: 'resume', panel: 'resume', kind: 'me', name: 'resume', title: 'Scott Friedman', spotlight: true, anim: A('resume-pencil', 4, '0:2000 1~:600 1:500 2:700 3:900 0~:500') },
-  { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager, 2023 to 2026.', jobs: [['previously: tesla, delivery and sales operations, 2016 to 2023.', 'tesla']], see: ['click here to see my resume', 'resume'], anim: A('lego', 4, '0:1400 1:240 2:520 3:1900', 3), png: 'icons/lego-anim-0.webp' },
-  { id: 'boston', panel: 'boston', kind: 'me', name: 'boston', line: 'lived here from 1994 to 2026.', anim: A('boston', 4, '0:1800 1:420 2:420 3:1500'), png: 'icons/boston-anim-0.webp' },
-  { id: 'denver', panel: 'denver', kind: 'me', name: 'denver', line: 'lived here december 2026 to [unknown]', anim: A('denver', 4, '0:1800 1:520 2:520 3:1700', 2), png: 'icons/denver-anim-0.webp' },
-  { id: 'birds', panel: 'birds', kind: 'me', name: 'barry’s birds', line: 'a raspberry pi and microphone that identify the birds in barry’s backyard.', anim: A('birds', 4, '0:1800 1:150 2:280 3:700'), png: 'icons/birds-anim-0.webp' },
+  { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager, 2023 to 2026.', jobs: [['previously: tesla, delivery and sales operations, 2016 to 2023.', 'tesla']], see: ['click here to see my resume', 'resume'], anim: A('lego', 4, '0:1800 1:220 2:420 3:1800', 3), png: 'icons/lego-anim-0.webp' },
+  { id: 'boston', panel: 'boston', kind: 'me', name: 'boston', line: 'lived here from 1994 to 2026.', anim: A('boston', 4, '0:1800 1:460 2:460 3:1700'), png: 'icons/boston-anim-0.webp' },
+  { id: 'denver', panel: 'denver', kind: 'me', name: 'denver', line: 'lived here december 2026 to [unknown]', anim: A('denver', 4, '0:1800 1:500 2:500 3:1800', 2), png: 'icons/denver-anim-0.webp' },
+  { id: 'birds', panel: 'birds', kind: 'me', name: 'barry’s birds', line: 'a raspberry pi and microphone that identify the birds in barry’s backyard.', anim: A('birds', 4, '0:1800 1:180 2:300 3:950'), png: 'icons/birds-anim-0.webp' },
 
-  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas', date: '2026-05-01', when: 'may 1–2', line: '', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:1800 1:80 2:110 1:80 0:700 3:650 0:220 4:650 0:220'), ll: [36.1209, -115.1622], group: 'las vegas' },
+  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas', date: '2026-05-01', when: 'may 1–2', line: '', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:2000 1:100 2:130 1:100 0:650 3:680 0:240 4:680'), ll: [36.1209, -115.1622], group: 'las vegas' },
 ];
 
 // Off the site for now (12/7); move back into ITEMS to show again.

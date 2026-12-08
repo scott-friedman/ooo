@@ -90,8 +90,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .d-job-tail{white-space:nowrap}
 .d-see{display:block;margin-top:10px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .d-see:hover{text-decoration-color:currentColor}
-.mark3d{display:inline-block;vertical-align:-9px;margin-left:8px;width:28px;height:28px;background-size:1008px 28px;background-repeat:no-repeat;animation:mark-spin 3s steps(36) infinite}
-@keyframes mark-spin{from{background-position:0 0}to{background-position:-1008px 0}}
+.mark3d{display:inline-block;vertical-align:-9px;margin-left:8px;width:28px;height:28px;background-size:1008px 28px;background-repeat:no-repeat;animation:mark-spin 5.2s infinite}
+@keyframes mark-spin{0%{background-position:0 0;animation-timing-function:step-end}38%{background-position:0 0;animation-timing-function:steps(36,end)}100%{background-position:-1008px 0}}
 @media (prefers-reduced-motion:reduce){.mark3d{animation:none}}
 .d-panel{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--mute)}
 .d-panel:empty{display:none}
@@ -283,11 +283,11 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .detail.is-resume .d-info{padding-left:60px;margin-left:-60px;max-width:480px}
 /* his avatar, turned in 3d (tools/marks/avatar.html), floats in the same column beside his name */
 .detail.is-resume .d-info h2{position:relative}
-.detail.is-resume .d-info h2::before{content:'';position:absolute;left:-54px;top:-9px;width:48px;height:48px;background:url(icons/scott-avatar-turn.webp) 0 0/1728px 48px no-repeat;animation:av-turn 5s steps(36) infinite}
-@keyframes av-turn{to{background-position:-1728px 0}}
+.detail.is-resume .d-info h2::before{content:'';position:absolute;left:-54px;top:-9px;width:48px;height:48px;background:url(icons/scott-avatar-turn.webp) 0 0/1728px 48px no-repeat;animation:av-turn 6s infinite}
+@keyframes av-turn{0%{background-position:0 0;animation-timing-function:step-end}33%{background-position:0 0;animation-timing-function:steps(36,end)}100%{background-position:-1728px 0}}
 /* once the Gemini turnaround exists (tools/avatar_spin.py -> 8 real views), it replaces the relief: a stop-motion spin */
-.detail.is-resume.av-spin .d-info h2::before{background-image:url(icons/scott-avatar-spin.webp);background-size:384px 48px;animation:av-spin 2.4s steps(8) infinite}
-@keyframes av-spin{to{background-position:-384px 0}}
+.detail.is-resume.av-spin .d-info h2::before{background-image:url(icons/scott-avatar-spin.webp);background-size:384px 48px;animation:av-spin 5s infinite}
+@keyframes av-spin{0%{background-position:0 0;animation-timing-function:step-end}48%{background-position:0 0;animation-timing-function:steps(8,end)}100%{background-position:-384px 0}}
 @media (prefers-reduced-motion:reduce){.detail.is-resume .d-info h2::before{animation:none}}
 .d-panel a.rs-co{display:inline;padding:0;color:var(--mute)}
 .d-panel a.rs-co:hover{color:var(--ink)}

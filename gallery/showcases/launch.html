@@ -221,10 +221,10 @@ const RATIO = N_ORD.map((n,g) => n/N_PLAN[g]);
 const CLAY = [244,242,237], STONE = [226,224,219], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], PLAIN = [74,70,64];
 
 /* ---------- clock: six sections. the timeline shows the same six ---------- */
-const S = [0, 4600, 8600, 12500, 16600, 23000];
-const T = 29500;
+const S = [0, 5100, 9200, 13700, 18400, 25500];
+const T = 32400;
 const SEG = S, SEG_END = [...S.slice(1), T];
-const SETTLED = SEG_END.map((t,i) => i === 5 ? T - 900 : t - 400);   // a finished frame of each section, its line still up
+const SETTLED = SEG_END.map((t,i) => i === 5 ? T - 1100 : t - 450);   // a finished frame of each section, its line still up
 const REST = SETTLED[5];                      // the still frame for reduced motion
 
 /* ---------- tiny timeline: every value is a pure function of time ---------- */
@@ -339,14 +339,14 @@ function build() {
   /* 6 · change: the comparison steps back, so the sheet has the stage. the hand edits one rule, and the line holds */
   const f = S[5];
   to('dim', f, 520, 1, E.io3);
-  say(3, f+500, T-420);
+  say(3, f+500, T-700);
   to('h2.o', f+1450, 320, 1); to('h2.p', f+1450, 800, 1, E.io3);
   to('h2.d', f+2330, 110, 1, E.outQ); to('h2.d', f+2460, 220, 0, E.outQ);
   to('rv', f+2400, 520, 1, E.io3); hit('rule2', f+2400, .8);
   to('h2.p', f+2950, 650, 0, E.io3); to('h2.o', f+3050, 320, 0);
 
   /* everything clears for the next run */
-  const X = T - 520;
+  const X = T - 750;
   to('h5', X, 300, 0); to('gap.o', X, 300, 0); to('sum.o', X, 300, 0); to('rs.o', X, 300, 0);
   GROUPS.forEach((g,gi) => to(`gh${gi}`, X + gi*30, 300, 0));
   O.forEach((o,i)  => { if (o.keep) to(`o${i}.o`, X + o.slot*24, 320, 0); });
@@ -615,7 +615,7 @@ const mq = matchMedia('(prefers-reduced-motion: reduce)');
 const frozen = new URLSearchParams(location.search).get('t');
 let now = 0, last = 0, raf = 0, seen = true, playing = frozen === null;
 function frame(ts) {
-  const dt = Math.min(64, ts - last); last = ts;
+  const dt = Math.max(0, Math.min(64, ts - last)); last = ts;
   now = (now + dt) % T; render(now);
   raf = requestAnimationFrame(frame);
 }

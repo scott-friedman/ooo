@@ -288,13 +288,13 @@ function build() {
     to(`m${m}.o`, a, 140, 1); to(`m${m}.s`, a, 200, .55, E.back);
     to(`m${m}.p`, b, 580, 1, E.io3);
     to(`m${m}.s`, c, 220, 1, E.back); hit(`m${m}`, c, .14);
-    to(`m${m}.o`, 4600, 300, 0);
+    to(`m${m}.o`, 5000, 300, 0);
   });
   hit('f0', 1250, .05); hit('f0', 2900, .05);
 
   /* pick: the tool takes all three forms at once. quick, so the contrast reads */
-  HOLD[0] = 4450;
-  let c = S[1] = 4800;
+  HOLD[0] = 4750;
+  let c = S[1] = 5200;
   to('ds', c + 150, 700, 0, E.io3);
   FORMS.forEach((f,i) => {
     const t0 = c + 350 + i*70;
@@ -305,7 +305,7 @@ function build() {
 
   /* read: every store tab slides out from under its form, with its rows.
      here the motion comes first. the line lands in the gap under the forms once the tabs have left it */
-  c = S[2] = c + 2400;
+  c = S[2] = c + 2500;
   let end = 0;
   COLS.forEach((col,i) => {
     const t0 = c + 350 + (tabOf(i) ? 850 : 0) + col.f*220;
@@ -357,7 +357,7 @@ function build() {
   });
 
   /* the last line holds on the finished bench. then everything clears for the next run */
-  X = end + 3000; T = X + 800; S[6] = T; REST = X - 200; HOLD[5] = REST;
+  X = end + 3000; T = X + 1000; S[6] = T; REST = X - 200; HOLD[5] = REST;
   line(3, c, X);
   to('rb', X+200, 260, 0);
   to('ex.o', X+100, 260, 0); to('sh.o', X+200, 260, 0);
@@ -662,7 +662,7 @@ const frozen = new URLSearchParams(location.search).get('t');
 let now = frozen !== null ? ((+frozen % T) + T) % T : mq.matches ? REST : 0;
 let last = 0, raf = 0, seen = true, playing = frozen === null;
 function frame(ts) {
-  const dt = Math.min(64, ts - last); last = ts;
+  const dt = Math.max(0, Math.min(64, ts - last)); last = ts;
   now = (now + dt) % T; render(now);
   raf = requestAnimationFrame(frame);
 }
