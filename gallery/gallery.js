@@ -27,6 +27,7 @@ const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.local
 // ---------- tiles ----------
 // A spotlight item (the resume) sits first in the grid with a soft glow and its label showing,
 // until this browser has opened it once; then it shuffles like the rest.
+const playedIds = new Set(); // icons that have played their one pass this visit (they show their rest frame)
 const seenKey = it => `seen:${it.id}`;
 const spotOn = it => it.spotlight && !localStorage.getItem(seenKey(it));
 const pinSpot = list => { const s = list.find(spotOn); return s ? [s, ...list.filter(x => x !== s)] : list; };
@@ -35,7 +36,7 @@ const tile = (it, opts = {}) => {
   const art = it.pickup
     ? `<span class="icon flat fig-icon" style="background-image:url('${esc(it.png)}')"></span>`
     : it.anim
-    ? `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" ${k ? 'data-' : ''}src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</span>`
+    ? (f0 => `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" ${k && k !== it.anim.rest ? 'data-' : ''}src="${esc(v)}" style="opacity:${k === f0 ? 1 : 0}">`).join('')}</span>`)(playedIds.has(it.id) ? it.anim.rest : 0)
     : it.views
     ? `<span class="icon views" data-n="${it.views.length}">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</span>`
     : it.png
@@ -229,9 +230,9 @@ kick();
 
 // ---------- stop-motion loops ----------
 // An item with anim is a stop-motion loop: anim.frames are the distinct images (frame 0 =
-// the resting icon) and anim.seq is the timeline, a list of [frame, ms]. In the grid it
-// loops while hovered (on a phone: while on screen) and finishes its cycle back on frame 0
-// when you leave; in the detail view it loops for as long as it's open.
+// the resting icon) and anim.seq is the timeline, a list of [frame, ms]. Each plays ONCE
+// (Scott 12/8): in the grid the first time its tile comes on screen, and in the detail view
+// when it opens and again on each click of the big icon; then it rests on anim.rest (items.js).
 const seqOf = a => a.seq || a.frames.map((_, k) => [k, 1000 / (a.fps || 8)]);
 const seqLen = q => q.reduce((t, [, d]) => t + d, 0);
 function frameAt(q, t) {
@@ -243,50 +244,47 @@ function frameAt(q, t) {
   }
   return 0;
 }
-const looping = new Map(); // el -> { q, t0, stopAt }
-// every frame loaded and decoded, so a loop never skips or flashes a frame on its first pass
+const playing = new Map(); // el -> { q, t0, end }
+// every frame loaded and decoded, so a pass never skips or flashes a frame
 const framesReady = imgs => Promise.all([...imgs].map(img => {
   if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
   return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
 }));
-function startLoop(el, it) {
+// one pass: skip the opening rest (the hold between cycles), run the timeline to its end, land on frame 0
+function playOnce(el, it, delay = 0) {
   if (reduce || !it?.anim) return;
-  const e = looping.get(el);
-  if (e) { e.stopAt = null; return; }
-  const q = seqOf(it.anim), entry = { q, t0: null, stopAt: null };
-  looping.set(el, entry);
-  // the clock starts once every frame is ready, skipping the opening rest so it reacts at once
-  framesReady(el.children).then(() => { if (looping.get(el) === entry) entry.t0 = performance.now() - q[0][1]; });
-  if (looping.size === 1) requestAnimationFrame(loopTick);
+  const q = seqOf(it.anim), entry = { q, t0: null, end: 0, rest: it.anim.rest || 0 };
+  playing.set(el, entry); setViews(el.children, 0);
+  framesReady(el.children).then(() => setTimeout(() => {
+    if (playing.get(el) !== entry) return;
+    entry.t0 = performance.now() - q[0][1]; entry.end = entry.t0 + seqLen(q);
+    if (playing.size && !playRaf) playRaf = requestAnimationFrame(playTick);
+  }, delay));
 }
-function stopLoop(el) {
-  const e = looping.get(el); if (!e) return;
-  if (e.t0 === null) { looping.delete(el); setViews(el.children, 0); return; } // never started
-  const T = seqLen(e.q); e.stopAt = e.t0 + Math.ceil((performance.now() - e.t0) / T) * T;
-}
-function loopTick(now) {
-  for (const [el, e] of looping) {
-    if (e.t0 === null) setViews(el.children, 0); // waiting for its frames
-    else if (e.stopAt && now >= e.stopAt) { setViews(el.children, 0); looping.delete(el); }
+let playRaf = 0;
+function playTick(now) {
+  playRaf = 0;
+  for (const [el, e] of playing) {
+    if (e.t0 === null) continue; // waiting for its frames
+    if (now >= e.end || !el.isConnected) { setViews(el.children, e.rest); playing.delete(el); }
     else setViews(el.children, frameAt(e.q, now - e.t0));
   }
-  if (looping.size) requestAnimationFrame(loopTick);
+  if ([...playing.values()].some(e => e.t0 !== null)) playRaf = requestAnimationFrame(playTick);
 }
 const itemOf = el => ITEMS.find(x => x.id === el.closest('.tile').dataset.id);
-view.addEventListener('pointerover', e => {
-  const el = e.target.closest('.tile')?.querySelector('.anim'); if (el) startLoop(el, itemOf(el));
-});
-view.addEventListener('pointerout', e => {
-  const t = e.target.closest('.tile'); if (!t || t.contains(e.relatedTarget)) return;
-  const el = t.querySelector('.anim'); if (el) stopLoop(el);
-});
-const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
-const animIO = new IntersectionObserver(es => es.forEach(e => {
-  // a loop on screen fetches its frames while the page is idle, so its first hover plays at once
-  if (e.isIntersecting && e.target.querySelector('img[data-src]')) idle(() => framesReady(e.target.children));
-  if (!coarse) return;
-  if (e.isIntersecting) startLoop(e.target, itemOf(e.target)); else stopLoop(e.target);
-}), { threshold: 0.8 });
+// each icon plays once per visit, the first time it is on screen (a reshuffle doesn't replay it);
+// icons that come into view together start a beat apart
+let ioBatch = 0;
+const animIO = new IntersectionObserver(es => {
+  ioBatch = 0;
+  for (const e of es) {
+    if (!e.isIntersecting) continue;
+    animIO.unobserve(e.target);
+    const it = itemOf(e.target); if (!it || playedIds.has(it.id)) continue;
+    playedIds.add(it.id);
+    playOnce(e.target, it, 250 + 180 * ioBatch++);
+  }
+}, { threshold: 0.6 });
 const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').forEach(el => animIO.observe(el)); };
 
 // A small 3D mark that turns beside a job: a pre-rendered spin (icons/<name>-mark.webp, 36
@@ -302,7 +300,7 @@ const dNav = $('.d-nav'), dPrev = $('#d-prev'), dNext = $('#d-next');
 const strip = $('#d-strip');
 let stripKey = '';
 const thumb = it => {
-  const src = it.anim ? it.anim.frames[0] : it.views ? it.views[(it.views.length - 1) >> 1] : it.png;
+  const src = it.anim ? it.anim.frames[it.anim.rest || 0] : it.views ? it.views[(it.views.length - 1) >> 1] : it.png;
   const art = src
     ? `<img alt="" src="${esc(src)}" loading="lazy" decoding="async">`
     : `<span class="d-th-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></span>`;
@@ -490,7 +488,7 @@ addEventListener('keydown', e => {
 // The detail view is the same icon, big. With angle shots, it turns as you drag across
 // it or move the cursor; a placeholder sprite strip turns the same way. No 3D models.
 let detailItem = null, dragX = null, dAngle = 0.5, dTarget = 0.5;
-let detailT0 = null; // the open item's loop clock: starts when its frames are ready, at the first move
+let detailT0 = null, detailEnd = 0; // the open item's single pass: starts when its frames are ready, then rests on frame 0
 function showDetail(it) {
   detailItem = it; dAngle = dTarget = 0.5; detailT0 = null;
   if (!detailRaf) detailRaf = requestAnimationFrame(detailTick);
@@ -500,10 +498,20 @@ function showDetail(it) {
     ? `<div class="d-views">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</div>`
     : it.png ? `<img alt="" src="${esc(it.png)}">`
     : `<div class="d-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></div>`;
-  if (it.anim) { const q = seqOf(it.anim); framesReady(stage.querySelector('.d-anim').children).then(() => { if (detailItem === it) detailT0 = performance.now() - q[0][1]; }); }
+  if (it.anim) detailPlay(it);
 }
-stage.addEventListener('pointerdown', e => { dragX = e.clientX; stage.setPointerCapture(e.pointerId); });
-stage.addEventListener('pointerup', () => { dragX = null; });
+function detailPlay(it) {
+  const q = seqOf(it.anim), v = stage.querySelector('.d-anim'); if (!v || reduce) return;
+  detailT0 = null;
+  framesReady(v.children).then(() => { if (detailItem === it) { detailT0 = performance.now() - q[0][1]; detailEnd = detailT0 + seqLen(q); } });
+}
+let downX = 0;
+stage.addEventListener('pointerdown', e => { dragX = downX = e.clientX; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointerup', e => {
+  dragX = null;
+  // a click (not a drag) on a looping icon plays it once more, unless it is mid-pass
+  if (Math.abs(e.clientX - downX) < 5 && detailItem?.anim && detailT0 !== null && performance.now() >= detailEnd) detailPlay(detailItem);
+});
 stage.addEventListener('pointermove', e => {
   if (dragX === null) return;
   dTarget = Math.max(0, Math.min(1, dTarget + (e.clientX - dragX) / stage.clientWidth)); dragX = e.clientX;
@@ -515,7 +523,7 @@ function detailTick() {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.08;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v && v.classList.contains('d-anim')) { if (!reduce) setViews(v.children, detailT0 === null ? 0 : frameAt(seqOf(detailItem.anim), performance.now() - detailT0)); }
+    if (v && v.classList.contains('d-anim')) { const n = performance.now(); if (!reduce) setViews(v.children, detailT0 === null ? 0 : n >= detailEnd ? detailItem.anim.rest || 0 : frameAt(seqOf(detailItem.anim), n - detailT0)); }
     else if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
