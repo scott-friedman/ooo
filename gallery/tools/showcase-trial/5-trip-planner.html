@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>boston to denver trip planner</title>
+<style>
+/*
+VOICE   quiet, gallery-plain. a clay road, one blue for cold, one green for charge, one coral for live.
+IDEA    the road runs east to west, boston on the right, as it does on a map. it climbs at the end.
+        the planner fills it in from boston outward: weather, range, chargers, battery, nights.
+        then the car drives it, and the page that planned the trip becomes the page that shares it.
+WORDS   one short line at a time, set in the scene beside the thing it names.
+MOTION  one clock drives everything, so pause and the timeline are just a seek.
+        every beat is paced the same way: the thing moves, its line arrives, the result holds.
+*/
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --shade:70,52,34;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:500px;margin:0 auto;padding:16px 20px 14px;user-select:none;-webkit-user-select:none}
+.sc.narrow{padding:12px 16px 10px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0}
+.stage>*{position:absolute;left:0;top:0}
+
+/* the words: one short line at a time, set in the scene */
+.ln{font-size:15px;line-height:20px;color:var(--ink);opacity:0;white-space:nowrap;pointer-events:none;will-change:transform,opacity;z-index:9}
+.ln i{font-style:normal;color:var(--mute)}
+.ln.r{text-align:right}
+.ln.k{padding:0 7px;background:#fff;border-radius:6px}
+.narrow .ln{font-size:14px;line-height:18px}
+.wide .ln br{display:none}
+.narrow .ln .sep{display:none}
+
+/* the drawing: road, chart, pins and car share one svg, so they share one set of coordinates */
+.art{width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.road path,.art .gap,.art .trail,.chart .line{fill:none}
+.road path{stroke-linejoin:round}
+.road .sh,.road .edge,.road .body,.road .hi{stroke-linecap:round}
+.road .sh{stroke:rgba(var(--shade),.34)}
+.road .edge{stroke:#d7d2c8}
+.road .body{stroke:#f3f1ec}
+.road .hi{stroke:rgba(255,255,255,.9);stroke-width:1.3}
+.road .dash{stroke:rgba(255,255,255,.95);stroke-width:1.4;stroke-dasharray:5 6.5;stroke-linecap:butt}
+.art .hill{fill:rgba(var(--shade),.075);stroke:none}
+.art .lead line{stroke:#b4b0a8;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:.1 4.5}
+.art .town{fill:#fff;stroke:var(--ink);stroke-width:1.8}
+.art .pins{filter:drop-shadow(0 1.5px 1.2px rgba(70,52,34,.36))}
+.art .slots circle{stroke:#d79f33;stroke-width:1.6}
+.art .stems line{stroke:rgba(var(--shade),.3);stroke-width:1}
+.art .gap{stroke:var(--ink);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.art .trail{stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.art .pulse{fill:none;stroke:#d96f5a;stroke-width:1.5}
+.art .car{filter:drop-shadow(0 1.5px 1.5px rgba(70,52,34,.4))}
+.chart .top,.chart .dv{stroke:rgba(var(--shade),.1);stroke-width:1}
+.chart .floor{stroke:#cf6a55;stroke-linecap:round;stroke-dasharray:1 5}
+.chart .area{fill:url(#gArea);stroke:none}
+.chart .line{stroke:#58996a;stroke-linejoin:round;stroke-linecap:round}
+.chart .head{fill:#58996a}
+.chart .nowd{fill:#d96f5a;stroke:#fff;stroke-width:1.6}
+
+/* the dish the battery chart sits in */
+.tray{border-radius:16px;background:linear-gradient(180deg,#f1efea,#f7f6f3);box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff;z-index:0}
+
+/* small labels on things */
+.lab{font-size:11px;line-height:13px;white-space:nowrap;color:var(--ink);z-index:2}
+.lab.m{font-size:10px;line-height:12px;color:var(--mute)}
+.lab.flr{font-size:10px;line-height:12px;color:#b3604d;font-variant-numeric:tabular-nums}
+.lab.tw{font-size:10.5px;line-height:13px;color:#4a4742;opacity:0;padding:0 3px;background:#f2f0ec;text-align:center}
+.lab.dt{z-index:2}
+.narrow .lab .md{display:none}
+
+/* a clay pill: lit from above, a thick lower edge, a soft contact shadow */
+.cb{display:flex;align-items:center;white-space:nowrap;transform-origin:50% 100%;border-radius:99px;
+  background:linear-gradient(180deg,#fbfaf8,#f1efea);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 .5px #e2ded6,0 4px 7px -4px rgba(var(--shade),.38)}
+.cb svg{flex:none;display:block}
+
+/* weather for a stretch of road, and the range it leaves */
+.wx{opacity:0;z-index:3;will-change:transform,opacity}
+.wx .cb{gap:4px;height:28px;padding:0 10px 1px 7px;font-size:12px;font-variant-numeric:tabular-nums}
+.wx svg{width:16px;height:16px}
+.narrow .wx .cb{gap:3px;height:26px;padding:0 7px 1px 5px;font-size:11px}
+.narrow .wx svg{width:14px;height:14px}
+.rg{opacity:0;z-index:3;height:18px;padding:0 7px;border-radius:9px;font-size:10.5px;line-height:18px;white-space:nowrap;font-variant-numeric:tabular-nums;transform-origin:50% 0;
+  color:var(--fg);background:var(--bgc);box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.1)}
+.narrow .rg{padding:0 5px;font-size:10px}
+
+/* a night: a small clay house with a cat and a plug */
+.ht{opacity:0;z-index:3;will-change:transform,opacity;filter:drop-shadow(0 4px 3px rgba(70,52,34,.22))}
+.ht svg{display:block;width:100%;height:100%;transform-origin:50% 100%}
+
+/* what the live page shared: where, the photos, the music */
+.lv{opacity:0;z-index:6}
+.lv .cb{gap:5px;height:19px;padding:0 8px 1px 6px;font-size:10.5px}
+.lv u{width:6px;height:6px;border-radius:50%;background:#d96f5a;box-shadow:0 0 0 2px rgba(217,111,90,.18)}
+.lv b{font-weight:400;min-width:1.25em}
+.mm{opacity:0;z-index:5;will-change:transform,opacity}
+.ph{width:26px;height:27px;padding:2.5px 2.5px 0;background:#fff;border-radius:3.5px;box-shadow:0 0 0 .5px rgba(var(--shade),.22),0 4px 7px -3px rgba(var(--shade),.45)}
+.ph svg{display:block;width:21px;height:16px;border-radius:1.5px}
+.mu .cb{gap:4px;height:21px;padding:0 8px 1px 6px}
+.mu svg{width:12px;height:12px}
+.mu .eq{display:flex;align-items:flex-end;gap:1.5px;height:9px}
+.mu .eq i{width:2px;height:9px;border-radius:1px;background:#aa7cc4;transform-origin:50% 100%}
+
+/* ---------- outside the stage: the timeline right under it. nothing else. the page that embeds this shows the name. ----------
+   one segment per section, as wide as its share of the loop. each label hangs from its segment's left edge. */
+.card{flex:none}
+.tl{position:relative}
+.segs{display:flex;gap:3px}
+.seg{flex:1 1 0;min-width:min-content;display:block;margin:0;padding:6px 0 0;border:0;background:none;text-align:left;font:inherit;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
+.seg .bar{display:block;height:3px;border-radius:1.5px;background:var(--line);overflow:hidden}
+.seg .bar b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.seg .lb{display:block;padding:5px 7px 0 0;font-size:11px;line-height:16px;white-space:nowrap}
+.seg:last-child .lb{padding-right:42px}
+.seg:hover,.seg.on{color:var(--ink)}
+.pp{position:absolute;right:0;bottom:0;height:16px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:11px;line-height:16px;color:var(--mute);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
+.pp:hover{color:var(--ink)}
+.seg:focus-visible,.pp:focus-visible{outline:1px solid var(--mute);outline-offset:2px;border-radius:3px}
+.narrow .seg .lb,.narrow .pp{font-size:10.5px}
+.narrow .seg .lb{padding-right:6px}
+.narrow .seg:last-child .lb{padding-right:40px}
+.sc.still .pp{display:none}
+
+@media (prefers-reduced-motion:reduce){.seg,.pp{transition:none}}
+</style>
+</head>
+<body>
+<figure class="sc" id="sc" aria-label="Animated explainer of the boston to denver trip planner. It pulls the hourly forecast for every stretch of road. Cold air costs range. It picks chargers 130 to 200 miles apart, and the battery never drops below 15%. Each night ends at a hotel with a charger and a cat room. On the road, a live map lets family follow along. 2,064 miles, 9 states, 4 days, 17 charges.">
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <figcaption class="card">
+    <nav class="tl" aria-label="sections">
+      <div class="segs" id="segs">
+        <button type="button" class="seg"><span class="bar"><b></b></span><span class="lb">forecast</span></button>
+        <button type="button" class="seg"><span class="bar"><b></b></span><span class="lb">range</span></button>
+        <button type="button" class="seg"><span class="bar"><b></b></span><span class="lb">chargers</span></button>
+        <button type="button" class="seg"><span class="bar"><b></b></span><span class="lb">hotels</span></button>
+        <button type="button" class="seg"><span class="bar"><b></b></span><span class="lb">live</span></button>
+      </div>
+      <button type="button" class="pp" id="pp">pause</button>
+    </nav>
+  </figcaption>
+</figure>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- data: the real trip, drawn as a diagram ----------
+   the planner bands the car's measured efficiency by temperature: 310 wh/mi at 32-45°f,
+   279 at 45-60°f, 261 at 60-75°f. on 73 kwh that is 235, 262 and 280 miles.
+   the drive ran from 34° to 69°. which stretch had which is drawn, not logged. */
+const WX = [
+  {icon:'part',  temp:48, mi:262, cost:.44},
+  {icon:'cloud', temp:34, mi:235, cost:.86},
+  {icon:'cloud', temp:41, mi:235, cost:.86},
+  {icon:'sun',   temp:69, mi:280, cost:.13},
+  {icon:'part',  temp:55, mi:262, cost:.44},
+];
+const NSEG = WX.length;
+/* 17 fast charges and 3 nights, at even gaps: 4, 6, 4 and 3 charges a day, as it happened */
+const LEGS = 21, NIGHTS = [5, 12, 17];
+const TOWNS = ['erie', 'davenport', 'north platte'];
+const DATES = [['sun','nov 29'], ['mon','nov 30'], ['tue','dec 1'], ['wed','dec 2']];
+/* nine states, by the stop where each one starts */
+const STATES = [[0,'ma'],[1.5,'ny'],[4.6,'pa'],[6.4,'oh'],[7.5,'in'],[9.5,'il'],[11.7,'ia'],[14.5,'ne'],[18.5,'co']];
+/* battery on arriving at each stop, and on leaving it. charge to 85%, 90% when the next leg needs it.
+   the floor is 15%, and 20% on the western plains. a night at a hotel fills it. */
+const ARR = [0, 30,24,27,21,26, 33,25,29,22,31,24,27, 30,23,26,22,28, 27,24,25,32];
+const DEP = [100, 85,85,90,85,85, 85,85,90,85,85,85,85, 85,90,85,85,85, 85,85,85];
+const FLOOR = 15, GAPK = 8;                   // the gap the bracket measures: stops 8 to 9
+const MEM = [{u:.2, kind:'ph', pic:'hills'}, {u:.36, kind:'mu'}, {u:.52, kind:'ph', pic:'cat'}, {u:.68, kind:'mu'}, {u:.85, kind:'ph', pic:'peaks'}];
+
+const ROAD = [243,241,236], EDGE = [215,210,200], DEEP = [98,142,198], SHADE = [70,52,34];
+const AMBER = [223,166,53], WHITE = [255,255,255];
+
+/* ---------- clock ----------
+   a line stays at least 1.2 s plus 0.3 s a word, and the scene holds still while it is read. */
+const S = [0, 4800, 9000, 17650, 23300];     // where each section of the timeline starts
+const PIN0 = 9150, PIND = 1700;               // the chargers go in
+const BAT0 = 13550, BATD = 1700;              // the battery line draws
+const GO = 25800, RUN = 2900;                 // the drive
+const X = GO + RUN + 400 + 2950;              // the last line has had its time: the scene clears for the next run
+const T = X + 750;
+S.push(T);
+const RESTS = [4300, 8500, 17100, 22800, X - 150]; // each step's finished frame, its line still up
+const REST = RESTS[4];                        // the still frame: the whole trip and the last line
+/* the scene's words. at says where each one sits; t0 fades it in, t1 starts its fade out. */
+const LINES = [
+  {at:'top',   t0:1750,     t1:4500,  html:'hourly forecast for every stretch'},
+  {at:'top',   t0:6250,     t1:8700,  html:'cold air costs range'},
+  {at:'gap',   t0:10850,    t1:13300, html:'chargers 130–200 miles apart'},
+  {at:'floor', t0:15200,    t1:17350, html:'never below 15%'},
+  {at:'night', t0:19350,    t1:23000, html:'each night: a charger and a cat room'},
+  {at:'top',   t0:23650,    t1:26400, html:'a live map for family'},
+  {at:'top',   t0:GO + RUN, t1:X+300, html:'2,064 miles <i>·</i> 9 states<span class="sep"> <i>·</i> </span><br>4 days <i>·</i> 17 charges'},
+];
+const LIN = 400, LOUT = 350;
+
+/* ---------- tiny timeline: every value is a pure function of time ---------- */
+const E = {
+  inQ: p => p*p,
+  outQ: p => 1-(1-p)*(1-p),
+  ioQ: p => p<.5 ? 2*p*p : 1-2*(1-p)*(1-p),
+  out3: p => 1-Math.pow(1-p,3),
+  out5: p => 1-Math.pow(1-p,5),
+  back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
+};
+const invIoQ = f => f<.5 ? Math.sqrt(f/2) : 1-Math.sqrt((1-f)/2);
+const tracks = Object.create(null), hits = Object.create(null);
+const to = (k,t0,dur,v,e=E.out3) => {
+  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
+  const a = tr.segs.length ? tr.segs[tr.segs.length-1].b : tr.v;
+  tr.segs.push({t0, t1:t0+dur, a, b:v, e});
+};
+const at = (k,t) => {
+  const tr = tracks[k]; if (!tr) return 0;
+  let v = tr.v;
+  for (const s of tr.segs) { if (t < s.t0) break; v = t >= s.t1 ? s.b : s.a + (s.b-s.a)*s.e((t-s.t0)/(s.t1-s.t0)); }
+  return v;
+};
+/* a hit is a damped wobble: clay that gives, then recovers */
+const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
+const wob = (k,t) => {
+  const h = hits[k]; if (!h) return 0;
+  let v = 0;
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 900) v += x.amp*1.35*Math.exp(-d/140)*Math.sin(d*Math.PI*2/340); }
+  return v;
+};
+const nightOf = k => NIGHTS.indexOf(k);
+
+function build() {
+  /* 1 · forecast: a chip of weather lands over each stretch, boston first */
+  WX.forEach((w,i) => {
+    const t0 = 300 + i*280;
+    to(`w${i}.o`, t0, 160, 1); to(`w${i}.p`, t0, 420, 1, E.inQ); hit(`w${i}`, t0+420, .12);
+    to(`w${i}.n`, t0+240, 420, 1, E.outQ); to(`ld${i}`, t0+440, 340, 1);
+  });
+
+  /* 2 · range: each stretch takes the colour of its temperature band, and shows the miles a full battery gives there */
+  const A = S[1];
+  WX.forEach((w,i) => {
+    const t0 = A + 100 + i*240;
+    to(`tn${i}`, t0, 520, 1, E.ioQ); to(`rg${i}`, t0+220, 340, 1, E.back);
+  });
+
+  /* 3a · chargers: pins go in at even gaps, with a ring left open for each night */
+  WX.forEach((w,i) => to(`ld${i}`, S[2] - 150 + i*40, 300, 0));
+  for (let k = 1; k < LEGS; k++) {
+    const tk = PIN0 + (k-1)/(LEGS-2)*PIND, j = nightOf(k);
+    if (j >= 0) to(`sl${j}`, tk, 300, 1, E.back); else to(`pn${k}`, tk, 300, 1, E.back);
+  }
+  to('gap', LINES[2].t0 - 100, 420, 1, E.out3); to('gap', LINES[2].t1, 320, 0);
+  hit(`pn${GAPK}`, LINES[2].t0 - 50, .16); hit(`pn${GAPK+1}`, LINES[2].t0 + 70, .16);
+  /* 3b · battery: it falls on every leg and refills at every stop, and stays above the floor */
+  to('ch.o', BAT0 - 50, 160, 1); to('ch', BAT0, BATD, 1, E.ioQ);
+  to('fl', LINES[3].t0 - 50, 380, 1); to('fl', LINES[3].t1, 450, 0);
+
+  /* 4 · hotels: a night closes each day. the car leaves it full. */
+  NIGHTS.forEach((k,j) => {
+    const t0 = S[3] + 100 + j*420;
+    to(`st${j}`, t0, 240, 1); to(`ht${j}.o`, t0, 150, 1); to(`ht${j}.p`, t0, 420, 1, E.inQ); hit(`ht${j}`, t0+420, .12);
+    to(`ht${j}.f`, t0+420, 480, 1, E.out3); to(`tw${j}`, t0+480, 320, 1);
+  });
+
+  /* 5 · live: the car waits at boston while its line is read, then drives. photos and music pop out behind it. */
+  const D = S[4];
+  WX.forEach((w,i) => to(`w${i}.x`, D - 250 + i*50, 320, 1, E.inQ));       // the plan is made: the forecast gives its place to what happened
+  to('car.o', D+100, 340, 1, E.back); to('lv.o', D+320, 280, 1);
+  to('tr.o', GO, 120, 1); to('car', GO, RUN, 1, E.ioQ);
+  MEM.forEach((m,i) => { const t0 = GO + invIoQ(m.u)*RUN + 60; to(`mm${i}.o`, t0, 140, 1); to(`mm${i}.p`, t0, 560, 1, E.back); });
+  NIGHTS.forEach((k,j) => hit(`ht${j}`, GO + invIoQ(k/LEGS)*RUN, .07));
+
+  /* clear for the next run: the road and the empty dish stay */
+  to('lv.o', X, 200, 0); to('car.o', X+40, 220, 0, E.inQ); to('tr.o', X+60, 260, 0);
+  MEM.forEach((m,i) => to(`mm${i}.o`, X + 40 + i*30, 240, 0));
+  NIGHTS.forEach((k,j) => { to(`ht${j}.o`, X + 120 + j*40, 240, 0); to(`st${j}`, X + 120 + j*40, 200, 0); to(`tw${j}`, X + 120 + j*40, 200, 0); to(`sl${j}`, X+260, 220, 0, E.inQ); });
+  for (let k = 1; k < LEGS; k++) if (nightOf(k) < 0) to(`pn${k}`, X + 160 + k*10, 220, 0, E.inQ);
+  to('ch.o', X+200, 300, 0);
+  WX.forEach((w,i) => to(`tn${i}`, X + 260 + i*35, 300, 0));
+}
+
+/* ---------- dom ---------- */
+const sc = document.getElementById('sc'), stage = document.getElementById('stage');
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.appendChild(d); return d; };
+const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+const lerp = (a,b,k) => a + (b-a)*k;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const rep = (n, f) => Array.from({length:n}, (_, i) => f(i)).join('');
+
+const CLOUD = 'M4.2 12.4a3 3 0 0 1-.3-6 4 4 0 0 1 7.7.7 2.7 2.7 0 0 1-.4 5.3z';
+const ICON = {
+  sun:   '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.3" fill="#e9b53e"/><path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3" stroke="#e9b53e" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  cloud: `<svg viewBox="0 0 16 16"><path d="${CLOUD}" fill="#b5bcc5"/></svg>`,
+  part:  `<svg viewBox="0 0 16 16"><circle cx="10.6" cy="5.6" r="3" fill="#e9b53e"/><path d="${CLOUD}" transform="translate(-.6 1.4) scale(.94)" fill="#c3c9d0" stroke="#f6f4f0" stroke-width="1.2" paint-order="stroke"/></svg>`,
+};
+const CAT = '<path d="M1.6 1.4 4.9 4.1Q7 3.5 9.1 4.1L12.4 1.4 12.5 7.4Q12.5 12.3 7 12.3 1.5 12.3 1.5 7.4Z" fill="#1a1a1a"/><ellipse cx="4.9" cy="7.6" rx="1" ry="1.15" fill="#e7c24a"/><ellipse cx="9.1" cy="7.6" rx="1" ry="1.15" fill="#e7c24a"/>';
+const HOUSE = 'M21 6.5 36 18V35.5H6V18Z';
+const hotel = `<svg viewBox="0 0 42 42"><path d="${HOUSE}" transform="translate(0 2.6)" fill="#dfcd9f" stroke="#dfcd9f" stroke-width="6" stroke-linejoin="round"/><path d="${HOUSE}" fill="#f6ecd2" stroke="#f6ecd2" stroke-width="6" stroke-linejoin="round"/><path d="M5.2 16.6 21 4.6 36.8 16.6" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(7.4 19.4) scale(1.08)">${CAT}</g><g transform="translate(25.6 19.8)"><path d="M2.4 0v3.6M6.4 0v3.6M4.4 10v3.2" stroke="#4f8f5c" stroke-width="1.6" stroke-linecap="round"/><path d="M.6 3.6h7.6v2.9a3.8 3.8 0 0 1-7.6 0z" fill="#62a672"/></g></svg>`;
+const PICS = {
+  hills: '<rect width="21" height="16" fill="#d5e4f3"/><circle cx="15.5" cy="5" r="2.4" fill="#f0c75e"/><path d="M0 16v-4.6q5-4.6 10.5-.6t10.5-1v6.2z" fill="#a4c796"/>',
+  peaks: '<rect width="21" height="16" fill="#dce7f2"/><path d="M0 16 6.5 5.5l4 5.2L14.3 4 21 16z" fill="#8ba6c2"/><path d="M6.5 5.5 4.9 8.100l1.6 1 1.5-1.200zM14.3 4l-1.7 3 1.8.9 1.7-1.100z" fill="#fff"/>',
+  cat:   `<rect width="21" height="16" fill="#f3e2bd"/><g transform="translate(3.5 2.2)">${CAT}</g>`,
+};
+const NOTE = '<svg viewBox="0 0 12 12"><path d="M4.3 9.200V2.700l5-1.200v6.2" fill="none" stroke="#aa7cc4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="9.3" r="1.6" fill="#aa7cc4"/><circle cx="8" cy="7.8" r="1.6" fill="#aa7cc4"/></svg>';
+
+const tray = el('tray');
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.createElementNS(NS, 'svg');
+svg.setAttribute('class', 'art');
+svg.innerHTML = `
+<defs>
+  <radialGradient id="gPin" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#a9d6a4"/><stop offset=".72" stop-color="#5fa36f"/></radialGradient>
+  <radialGradient id="gCar" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f0a392"/><stop offset=".72" stop-color="#d96f5a"/></radialGradient>
+  <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62a672" stop-opacity=".3"/><stop offset="1" stop-color="#62a672" stop-opacity=".04"/></linearGradient>
+  <filter id="fSoft" x="-5%" y="-80%" width="110%" height="300%"><feGaussianBlur stdDeviation="3.2"/></filter>
+</defs>
+<g class="chart"><line class="top"/>${rep(3, () => '<line class="dv"/>')}<line class="floor"/><path class="area"/><path class="line"/><circle class="head" r="2.8"/><circle class="nowd" r="4"/></g>
+<path class="hill"/>
+<g class="road"><path class="sh" filter="url(#fSoft)"/><path class="edge"/>${rep(NSEG, () => '<path class="te"/>')}<path class="body"/>${rep(NSEG, () => '<path class="tb"/>')}<path class="hi"/><path class="dash"/></g>
+<g class="lead">${rep(NSEG, () => '<line/>')}</g>
+<path class="trail"/>
+<g class="stems">${rep(3, () => '<line/>')}</g>
+<path class="gap"/>
+<g class="slots">${rep(3, () => '<circle r="4.2"/>')}</g>
+<g class="pins">${rep(LEGS - 1, () => '<g><path d="M0 0C-1.6-3-4.6-5.2-4.6-8.400A4.6 4.6 0 1 1 4.6-8.400C4.6-5.2 1.6-3 0 0Z" fill="url(#gPin)" stroke="#4c8a5b" stroke-width=".7"/><path d="M.9-11.5-1.9-8H-.2L-.9-5.3 1.9-8.800H.2Z" fill="#fff"/></g>')}</g>
+<circle class="town" r="4.4"/><circle class="town" r="4.4"/>
+<circle class="pulse"/><circle class="pulse"/>
+<g class="car"><circle r="7.2" fill="#fff"/><circle r="5" fill="url(#gCar)"/></g>`;
+stage.appendChild(svg);
+const $ = s => svg.querySelector(s), $$ = s => [...svg.querySelectorAll(s)];
+const P = {sh:$('.sh'), edge:$('.edge'), body:$('.body'), hi:$('.hi'), dash:$('.dash'), hill:$('.hill'), te:$$('.te'), tb:$$('.tb'),
+  lead:$$('.lead line'), trail:$('.trail'), stems:$$('.stems line'), gap:$('.gap'), slots:$$('.slots circle'), pins:$$('.pins > g'), towns:$$('.town'),
+  pulse:$$('.pulse'), car:$('.car'), top:$('.chart .top'), dv:$$('.chart .dv'), floor:$('.chart .floor'), area:$('.chart .area'), line:$('.chart .line'), head:$('.chart .head'), nowd:$('.chart .nowd')};
+
+const lbB = el('lab', 'boston'), lbD = el('lab', 'denver'), lbF = el('lab flr', FLOOR + '%');
+const dEls = DATES.map(d => el('lab m', `${d[0]}<span class="md"> ${d[1]}</span>`));
+const twEls = TOWNS.map(n => el('lab tw', n));
+const wEls = WX.map(w => el('wx', `<div class="cb">${ICON[w.icon]}<span>${w.temp}°</span></div>`));
+const rEls = WX.map(w => { const e = el('rg', w.mi + ' mi'), c = mixA([240,243,247], DEEP, w.cost*.5); e.style.setProperty('--bgc', rgb(c)); e.style.setProperty('--fg', rgb(mixA([70,84,104], [30,52,84], w.cost))); return e; });
+const hEls = NIGHTS.map(() => el('ht', hotel));
+const mEls = MEM.map((m,i) => m.kind === 'ph'
+  ? el('mm ph', `<svg viewBox="0 0 21 16">${PICS[m.pic]}</svg>`)
+  : el('mm mu', `<div class="cb">${NOTE}<span class="eq"><i></i><i></i><i></i></span></div>`));
+const lv = el('lv', '<div class="cb"><u></u><b>ma</b></div>');
+const lEls = LINES.map(l => el('ln' + (l.at === 'top' ? ' r' : l.at === 'night' ? ' k' : ''), l.html));
+
+const q = (list, sel) => list.map(e => e.querySelector(sel));
+const wBody = q(wEls, '.cb'), wTxt = q(wEls, 'span'), hSvg = q(hEls, 'svg'), lvTxt = lv.querySelector('b');
+const eqs = mEls.map(e => [...e.querySelectorAll('.eq i')]);
+const pp = document.getElementById('pp');
+const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(e => e.querySelector('b'));
+segBtns.forEach((e,i) => { e.style.flexGrow = S[i+1] - S[i]; });        // each segment is as wide as its share of the loop
+
+/* ---------- geometry: laid out for the real size, so type never shrinks ---------- */
+let G = null;
+const place = (e,x,y) => { e.style.transform = `translate3d(${x}px,${y}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; };
+const set = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); };
+const sm = (a,b,x) => { const k = clamp((x-a)/(b-a)); return k*k*(3-2*k); };
+/* the road: u runs 0 at boston to 1 at denver. it rolls a little, and climbs west of the missouri. */
+const xOf = u => G.xB - u*G.L;
+const flat = u => G.yR + G.amp*Math.sin(u*8.2 + .6);
+const yOf = u => flat(u) - G.climb*sm(.64, 1, u);
+const pathD = (u0, u1, dy, f) => {
+  const n = Math.max(2, Math.ceil(Math.abs(u1-u0)*90)); let d = '';
+  for (let i = 0; i <= n; i++) { const u = u0 + (u1-u0)*i/n; d += (i ? 'L' : 'M') + xOf(u).toFixed(1) + ' ' + ((f || yOf)(u) + (dy || 0)).toFixed(1); }
+  return d;
+};
+/* the same road, moved sideways by a fixed distance: for the highlight along its upper edge */
+const pathOff = (off) => {
+  let d = '';
+  for (let i = 0; i <= 90; i++) {
+    const u = i/90, e = .004, tx = xOf(u + e) - xOf(u - e), ty = yOf(u + e) - yOf(u - e), n = Math.hypot(tx, ty) || 1;
+    d += (i ? 'L' : 'M') + (xOf(u) - ty/n*off).toFixed(1) + ' ' + (yOf(u) + tx/n*off).toFixed(1);
+  }
+  return d;
+};
+const segU = i => [i/NSEG, (i+1)/NSEG];
+
+function layout() {
+  const W = stage.clientWidth;
+  if (!W) return;
+  const wide = W >= 440;
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+  const H = stage.clientHeight;
+  if (!H) return;
+
+  const padX = wide ? 26 : 16, th = wide ? 18 : 16, climb = wide ? 56 : 52, amp = wide ? 5.5 : 4.5;
+  const chH = wEls[0].offsetHeight, tagH = 18, hw = wide ? 42 : 36, ps = wide ? 1.12 : .9;
+  const lnTop = Math.max(...lEls.filter((e,i) => LINES[i].at === 'top').map(e => e.offsetHeight));
+  const lnH = lEls[0].offsetHeight;
+  G = {W, H, wide, xB: W - padX, xD: padX, L: W - 2*padX, yR: 0, amp, climb, th, ps, hw};
+
+  /* top to bottom: a line of words, weather, the road, a line of words, then the dish: nights and dates over the battery chart.
+     the fixed sizes come first; what is left over is shared out as air. */
+  const chain = th/2 + 26 + tagH + 4 + chH;                 // from the top of a weather chip down to the middle of the road
+  const mids = WX.map((w,i) => (i + .5)/NSEG);
+  const rise = Math.max(...mids.map(u => -yOf(u)));        // how far the highest chip sits above the road's east end
+  const head = 8 + hw + 2 + 13 + 8;                         // the dish's header: a house on each night, its town under it
+  const fixed = lnTop + 12 + chain + th/2 + 30 + lnH + 12 + head + 132 + 14 + 2;
+  const air = Math.max(0, H - fixed - Math.max(0, rise - lnTop - 12));
+  const grow = Math.min(air*.3, 40), rest = air - grow;      // the chart takes a little of the air; the gaps take the rest
+  const y0 = Math.round(4 + rest*.34);
+  G.yR = Math.round(Math.max(y0 + lnTop + 12 + rest*.16 + chain, y0 + chain + rise));
+  const bandY = Math.round(G.yR + th/2 + 30 + rest*.25);
+  const trayY = Math.round(bandY + lnH + 12 + rest*.25);
+  const trayH = Math.max(head + 100, H - trayY - 1);        // the dish ends where the stage does, right above the timeline
+  const rowY = trayY + 8, pT = trayY + head, pB = trayY + trayH - 14, fy = pB - (pB - pT)*FLOOR/100;
+  Object.assign(G, {y0, rowY, bandY, trayY, trayH, pT, pB, fy});
+
+  /* the road */
+  const full = pathD(0, 1);
+  [P.sh, P.edge, P.body, P.dash].forEach(e => e.setAttribute('d', full));
+  P.hi.setAttribute('d', pathOff(th/2 - 1.6));
+  set(P.sh, {'stroke-width': th - 2, transform: 'translate(0 6)'});
+  set(P.edge, {'stroke-width': th, transform: 'translate(0 2.8)'});
+  P.body.setAttribute('stroke-width', th);
+  /* each stretch is painted over the road. the two ends are drawn first, with round caps, so the middle ones cover their inner ends. */
+  [NSEG-1, 0, 1, 2, 3].forEach((i, n) => {
+    const [a, b] = segU(i), d = pathD(Math.max(0, a - .004), Math.min(1, b + .004)), cap = i === 0 || i === NSEG-1 ? 'round' : 'butt';
+    set(P.te[n], {d, 'stroke-width': th, transform: 'translate(0 2.8)'});
+    set(P.tb[n], {d, 'stroke-width': th});
+    P.te[n].style.strokeLinecap = P.tb[n].style.strokeLinecap = cap;
+    P.te[n]._i = P.tb[n]._i = i;
+  });
+  P.hill.setAttribute('d', pathD(.64, 1, th/2 + 3) + pathD(1, .64, th/2 + 3, flat).replace('M', 'L') + 'Z');
+  set(P.towns[0], {cx: xOf(0), cy: yOf(0)}); set(P.towns[1], {cx: xOf(1), cy: yOf(1)});
+
+  /* weather chips sit a fixed height above their stretch, so they climb with the road */
+  G.wx = WX.map((w,i) => { const u = mids[i], e = wEls[i], x = xOf(u), y = yOf(u) - chain;
+    place(rEls[i], Math.round(x - rEls[i].offsetWidth/2), Math.round(y + chH + 4));
+    set(P.lead[i], {x1: x, x2: x, y1: y + chH + 4 + tagH + 5, y2: yOf(u) - th/2 - 4});
+    return {x: Math.round(x - e.offsetWidth/2), y: Math.round(y)}; });
+
+  /* stops */
+  G.stop = Array.from({length: LEGS + 1}, (_, k) => ({x: xOf(k/LEGS), y: yOf(k/LEGS)}));
+  NIGHTS.forEach((k,j) => {
+    const s = G.stop[k];
+    set(P.slots[j], {cx: s.x, cy: s.y});
+    set(P.stems[j], {x1: s.x, x2: s.x, y1: s.y + th/2 + 5, y2: rowY + 6});
+    size(hEls[j], hw, hw);
+    const tw = twEls[j].offsetWidth;
+    twEls[j]._x = Math.round(Math.max(0, Math.min(W - tw, s.x - tw/2))); twEls[j]._y = rowY + hw + 2;
+  });
+  /* the bracket under one gap between chargers */
+  const g0 = G.stop[GAPK + 1], g1 = G.stop[GAPK], gy = Math.max(g0.y, g1.y) + th/2 + 9;
+  P.gap.setAttribute('d', `M${g0.x.toFixed(1)} ${gy - 4}v4H${g1.x.toFixed(1)}v-4M${((g0.x + g1.x)/2).toFixed(1)} ${gy}V${bandY - 4}`);
+
+  /* town labels: boston under the east end, denver on the hill under the west end */
+  const bw = lbB.offsetWidth, dw = lbD.offsetWidth;
+  place(lbB, Math.round(Math.min(W - bw, G.xB + 9 - bw)), Math.round(yOf(0) + th/2 + 7));
+  const dx = Math.max(0, G.xD - 9);
+  place(lbD, dx, Math.round(yOf(1 - (dx + dw - G.xD)/G.L) + th/2 + 6));
+
+  /* the dish and its chart */
+  size(tray, W, trayH); place(tray, 0, trayY);
+  set(P.top, {x1: G.xD, x2: G.xB, y1: pT, y2: pT});
+  NIGHTS.forEach((k,j) => set(P.dv[j], {x1: G.stop[k].x, x2: G.stop[k].x, y1: rowY + 2, y2: pB}));
+  const fw = lbF.offsetWidth;
+  place(lbF, 9, Math.round(fy - 6));
+  set(P.floor, {x1: 9 + fw + 5, x2: W - 9, y1: fy, y2: fy});
+  /* each day's date sits in the clear space between two nights */
+  const nx = NIGHTS.map(k => G.stop[k].x);
+  dEls.forEach((e,i) => { const r = i ? nx[i-1] - hw/2 : W - 4, l = i < 3 ? nx[i] + hw/2 : 4; place(e, Math.round((l + r)/2 - e.offsetWidth/2), Math.round(rowY + hw/2 - 7)); });
+  P.line.setAttribute('stroke-width', wide ? 2 : 1.7);
+
+  /* where each line of words sits */
+  G.ln = LINES.map((l,i) => {
+    const e = lEls[i], w = e.offsetWidth, h = e.offsetHeight, mid = x => Math.round(Math.max(0, Math.min(W - w, x - w/2)));
+    if (l.at === 'top') return {x: W - w - 1, y: y0 + lnTop - h};
+    if (l.at === 'gap') return {x: mid((g0.x + g1.x)/2), y: bandY};
+    if (l.at === 'floor') return {x: mid(W/2), y: Math.round(fy + Math.max(3, (trayY + trayH - fy - h)/2 - 1))};
+    return {x: mid(W/2), y: bandY};
+  });
+
+  /* what the car leaves behind, and its tag */
+  G.mm = MEM.map((m,i) => { const e = mEls[i], w = e.offsetWidth, h = e.offsetHeight, x = xOf(m.u), y = yOf(m.u);
+    return {x0: x - w/2, y0: y - h/2, x: x - w/2, y: y - th/2 - 34 - h + (i % 2 ? 0 : -5), r: m.kind === 'ph' ? (i % 4 ? 5 : -6) : 0}; });
+  G.lvW = lv.offsetWidth;
+}
+
+/* ---------- render ---------- */
+/* the battery line up to a point on the road. f says how full each night's charge is. */
+const depOf = (k, f) => { const j = nightOf(k); return j >= 0 ? DEP[k] + (100 - DEP[k])*f[j] : DEP[k]; };
+const arrOf = (k, f) => { const j = nightOf(k - 1); return ARR[k] + (j >= 0 ? 8*f[j] : 0); };
+function battery(p, f) {
+  const pts = [[0, 100]];
+  for (let k = 1; k <= LEGS; k++) {
+    const u0 = (k-1)/LEGS, u1 = k/LEGS, d = depOf(k-1, f), a = arrOf(k, f);
+    if (p < u1) { pts.push([p, d + (a - d)*(p - u0)*LEGS]); return pts; }
+    pts.push([u1, a]);
+    if (k < LEGS && p > u1) pts.push([u1, depOf(k, f)]);
+  }
+  return pts;
+}
+const px = u => xOf(u), py = v => G.pB - (G.pB - G.pT)*v/100;
+
+let stepShown = -1;
+function render(t) {
+  if (!G) return;
+  const th = G.th;
+
+  /* the stretches take their colour */
+  for (let n = 0; n < NSEG; n++) {
+    const i = P.tb[n]._i, cost = at(`tn${i}`, t)*WX[i].cost, c = mixA(ROAD, DEEP, cost);
+    P.tb[n].setAttribute('stroke', rgb(c));
+    P.te[n].setAttribute('stroke', rgb(mixA(mixA(EDGE, DEEP, cost), SHADE, cost*.14)));
+  }
+
+  /* weather chips, the miles under them, and the dotted line down to the road */
+  WX.forEach((w,i) => {
+    const e = wEls[i], x = at(`w${i}.x`, t), o = at(`w${i}.o`, t)*(1 - x), rg = at(`rg${i}`, t);
+    e.style.opacity = o;
+    rEls[i].style.opacity = clamp(rg*2.5)*(1 - x);
+    P.lead[i].style.opacity = at(`ld${i}`, t);
+    if (o <= 0) return;
+    const p = at(`w${i}.p`, t), wb = wob(`w${i}`, t);
+    e.style.transform = `translate3d(${G.wx[i].x}px,${(G.wx[i].y - (1 - p)*26 - x*6).toFixed(2)}px,0)`;
+    wBody[i].style.transform = `scale(${(1 + wb*.4).toFixed(4)},${(1 - wb).toFixed(4)})`;
+    rEls[i].style.scale = (.6 + .4*rg).toFixed(3);
+    const s = w.temp + Math.round((1 - at(`w${i}.n`, t))*6)*(w.temp > 50 ? -1 : 1) + '°';   // the hours tick by, inside the trip's real 34 to 69
+    if (wTxt[i].textContent !== s) wTxt[i].textContent = s;
+  });
+
+  /* chargers, the open rings for nights, the bracket */
+  const f = [at('ht0.f', t), at('ht1.f', t), at('ht2.f', t)];
+  for (let k = 1; k < LEGS; k++) {
+    const e = P.pins[k-1], j = nightOf(k);
+    if (j >= 0) { e.style.opacity = 0; continue; }
+    const s = at(`pn${k}`, t), wb = wob(`pn${k}`, t), p = G.stop[k];
+    e.style.opacity = clamp(s*3);
+    e.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y - 1).toFixed(1)}) scale(${(s*G.ps*(1 - wb*.5)).toFixed(3)} ${(s*G.ps*(1 + wb)).toFixed(3)})`);
+  }
+  NIGHTS.forEach((k,j) => {
+    const s = at(`sl${j}`, t), e = P.slots[j];
+    e.style.opacity = clamp(s*3);
+    e.setAttribute('r', (4.2*Math.max(0, s)*(G.wide ? 1 : .9)).toFixed(2));
+    e.setAttribute('fill', rgb(mixA(WHITE, AMBER, f[j])));
+    P.stems[j].style.opacity = at(`st${j}`, t);
+  });
+  P.gap.style.opacity = at('gap', t);
+
+  /* the battery line */
+  const co = at('ch.o', t), cp = at('ch', t), fl = at('fl', t);
+  P.line.style.opacity = P.area.style.opacity = co;
+  let headOn = 0;
+  if (co > 0) {
+    const pts = battery(cp, f);
+    let d = '';
+    pts.forEach((q,i) => { d += (i ? 'L' : 'M') + px(q[0]).toFixed(1) + ' ' + py(q[1]).toFixed(1); });
+    const lastP = pts[pts.length - 1];
+    P.line.setAttribute('d', d);
+    P.area.setAttribute('d', d + `L${px(lastP[0]).toFixed(1)} ${G.pB}L${px(0).toFixed(1)} ${G.pB}Z`);
+    if (cp > 0 && cp < 1) { headOn = 1; set(P.head, {cx: px(lastP[0]).toFixed(1), cy: py(lastP[1]).toFixed(1)}); }
+  }
+  P.head.style.opacity = headOn;
+  P.floor.setAttribute('stroke-width', (1.5 + fl*.9).toFixed(2));
+  P.floor.style.opacity = .7 + .3*fl;
+
+  /* nights */
+  NIGHTS.forEach((k,j) => {
+    const e = hEls[j], o = at(`ht${j}.o`, t), s = G.stop[k];
+    e.style.opacity = o;
+    twEls[j].style.opacity = at(`tw${j}`, t);
+    place(twEls[j], twEls[j]._x, twEls[j]._y);
+    if (o <= 0) return;
+    const p = at(`ht${j}.p`, t), wb = wob(`ht${j}`, t);
+    e.style.transform = `translate3d(${(s.x - G.hw/2).toFixed(2)}px,${(G.rowY - (1 - p)*24).toFixed(2)}px,0)`;
+    hSvg[j].style.transform = `scale(${(1 + wb*.5).toFixed(4)},${(1 - wb).toFixed(4)})`;
+  });
+
+  /* the drive: the car, its ring, the road behind it, the battery it has, the state it is in */
+  const carO = at('car.o', t), u = at('car', t), cx = xOf(u), cy = yOf(u), so = clamp(carO);
+  P.car.style.opacity = so;
+  P.car.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)}) scale(${Math.max(0, carO).toFixed(3)})`);
+  P.pulse.forEach((e,n) => {
+    const ph = (((t - S[4])/1400 + n*.5) % 1 + 1) % 1;
+    e.style.opacity = so*(1 - ph)*.55;
+    set(e, {cx: cx.toFixed(2), cy: cy.toFixed(2), r: (7 + ph*15).toFixed(2)});
+  });
+  const tro = at('tr.o', t);
+  P.trail.style.opacity = tro;
+  if (tro > 0 && u > 0) P.trail.setAttribute('d', pathD(0, u)); else P.trail.setAttribute('d', '');
+  const nowOn = so*clamp(co);
+  P.nowd.style.opacity = nowOn;
+  if (nowOn > 0) { const b = battery(Math.min(u, .99999), f), q = b[b.length - 1]; set(P.nowd, {cx: px(u).toFixed(2), cy: py(u >= 1 ? arrOf(LEGS, f) : q[1]).toFixed(2)}); }
+  const lo = at('lv.o', t);
+  lv.style.opacity = lo;
+  if (lo > 0) {
+    let code = STATES[0][1];
+    for (const s of STATES) if (u*LEGS >= s[0]) code = s[1];
+    if (lvTxt.textContent !== code) lvTxt.textContent = code;
+    lv.style.transform = `translate3d(${Math.max(1, Math.min(G.W - G.lvW - 1, cx - G.lvW/2)).toFixed(2)}px,${(cy - th/2 - 12 - 19 + (1 - lo)*4).toFixed(2)}px,0)`;
+  }
+  MEM.forEach((m,i) => {
+    const e = mEls[i], o = at(`mm${i}.o`, t);
+    e.style.opacity = o;
+    if (o <= 0) return;
+    const p = at(`mm${i}.p`, t), g = G.mm[i];
+    e.style.transform = `translate3d(${lerp(g.x0, g.x, p).toFixed(2)}px,${lerp(g.y0, g.y, p).toFixed(2)}px,0) rotate(${(g.r + (1 - p)*18).toFixed(2)}deg) scale(${(.3 + .7*p).toFixed(3)})`;
+    eqs[i].forEach((b,n) => { b.style.transform = `scaleY(${(.35 + .65*Math.abs(Math.sin(t/190 + n*1.9 + i))).toFixed(3)})`; });
+  });
+
+  /* the words */
+  lEls.forEach((e,i) => {
+    const Ln = LINES[i], a = E.out3(clamp((t - Ln.t0)/LIN)), o = Math.min(a, clamp((Ln.t1 + LOUT - t)/LOUT));
+    e.style.opacity = o;
+    e.style.transform = `translate3d(${G.ln[i].x}px,${(G.ln[i].y + (1 - a)*6).toFixed(2)}px,0)`;
+  });
+
+  /* the timeline: past sections are full, this one fills as it plays, the rest wait */
+  let step = 0;
+  for (let i = 1; i < 5; i++) if (t >= S[i]) step = i;
+  segFill.forEach((e,i) => { e.style.transform = `scaleX(${clamp((t - S[i])/(S[i+1] - S[i])).toFixed(4)})`; });
+  if (step !== stepShown) {
+    stepShown = step;
+    segBtns.forEach((b,i) => {
+      b.classList.toggle('on', i === step);
+      if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+  }
+}
+
+/* ---------- run ---------- */
+build();
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = new URLSearchParams(location.search).get('t');
+let now = 0, last = 0, raf = 0, seen = true, paused = false;
+const wrapT = t => ((t % T) + T) % T;
+function tick(ts) {
+  const dt = Math.max(0, Math.min(64, ts - last)); last = ts;   // a frame stamped before a seek must not step back
+  now = (now + dt) % T; render(now);
+  raf = requestAnimationFrame(tick);
+}
+/* one place decides whether the clock runs: not paused, in view, motion allowed */
+function sync() {
+  cancelAnimationFrame(raf); raf = 0;
+  sc.classList.toggle('still', mq.matches);
+  pp.textContent = paused ? 'play' : 'pause';
+  layout(); render(now);
+  if (paused || mq.matches || !seen || frozen !== null || document.hidden) return;
+  last = performance.now(); raf = requestAnimationFrame(tick);
+}
+function seek(t) { now = wrapT(t); last = performance.now(); render(now); }
+
+pp.addEventListener('click', () => { paused = !paused; sync(); });
+/* a section jumps to its start while playing, and to its finished frame while paused */
+segBtns.forEach((b,i) => b.addEventListener('click', () => seek(paused || mq.matches ? RESTS[i] : S[i])));
+
+new ResizeObserver(() => { layout(); render(now); }).observe(stage);
+new IntersectionObserver(es => { seen = es[0].isIntersecting; sync(); }).observe(sc);
+document.addEventListener('visibilitychange', sync);
+mq.addEventListener('change', () => { if (mq.matches) now = REST; sync(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); render(now); });
+
+if (frozen !== null) now = wrapT(+frozen || 0); else if (mq.matches) now = REST;
+sync();
+window.__showcase = {
+  T, S, REST, RESTS, LINES,
+  seek(t) { paused = true; sync(); seek(t); },
+  play() { paused = false; sync(); },
+  pause() { paused = true; sync(); },
+  get now() { return now; }, get playing() { return !!raf; },
+};
+})();
+</script>
+</body>
+</html>
