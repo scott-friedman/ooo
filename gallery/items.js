@@ -14,6 +14,7 @@ const A = (slug, n, seq) => ({
   seq: seq.trim().split(/\s+/).map(t => { const [k, d] = t.split(':'); return [+k, +(d || 140)]; }),
 });
 export const ITEMS = [
+  { id: 'scott', pickup: true, kind: 'me', name: 'scott', png: 'scott.webp' },
   { id: 'gristlemaster', panel: 'guitar', anim: A('gristlemaster', 5, '0:700 1:150 2:160 3:260 4:650'), kind: 'me', name: 'gristlemaster', line: 'the guitar. a reverend gristlemaster, white with a maple neck.', views: ['icons/gristlemaster-gemini-a0.webp', 'icons/gristlemaster-gemini-a1.webp', 'icons/gristlemaster-gemini-a2.webp', 'icons/gristlemaster-gemini-a3.webp', 'icons/gristlemaster-gemini-a4.webp'] },
   { id: 'mandolin', anim: A('mandolin', 4, '0:700 1:170 2:220 3:650'), png: 'icons/mandolin-anim-0.webp', kind: 'me', name: '1916 gibson a-4', line: 'a hundred-year-old teardrop mandolin that still gets played.', png: 'icons/mandolin.webp' },
   { id: 'kef', panel: 'kef', anim: A('kef', 4, '0:350 1:110 2:130 3:170'), kind: 'me', name: 'kef ls50 wireless ii', line: 'the speakers that play the phish and king gizzard archive.', png: 'icons/kef-ls50w2.webp' },

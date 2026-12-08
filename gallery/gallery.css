@@ -189,10 +189,13 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .pg .dp-submit:hover:not(:disabled){opacity:.85}
 .pg .dp-status{margin-top:2px}
 
-/* desktop cursor: a little clay-ish figurine of Scott that follows the pointer */
-@media (hover:hover) and (pointer:fine){
-  html.has-fig,html.has-fig *{cursor:none}
-  html.has-fig input,html.has-fig textarea{cursor:text}
-  .fig{position:fixed;left:0;top:0;z-index:50;height:auto;pointer-events:none;user-select:none;transform-origin:var(--hx) var(--hy);will-change:transform;transition:opacity .15s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.14))}
-  .fig.off{opacity:0}
-}
+/* the figurine: an icon in the grid you can pick up as your cursor (gallery.js) */
+.icon.fig-icon{background-size:auto 86%}
+.tile.pickup .icon{transition:scale .35s cubic-bezier(.2,.8,.2,1),opacity .15s}
+.tile.empty .icon{opacity:0}
+.tile.empty::before{content:"";position:absolute;left:50%;top:calc(var(--cell) * .86);width:calc(var(--cell) * .2);height:calc(var(--cell) * .045);translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.13),rgba(0,0,0,0));pointer-events:none}
+.tile.empty .lbl{opacity:1;color:var(--mute)}
+.fig{position:fixed;left:0;top:0;z-index:50;height:auto;pointer-events:none;user-select:none;transform-origin:var(--hx) var(--hy);will-change:transform;transition:opacity .15s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.14))}
+.fig.off{opacity:0}
+html.has-fig,html.has-fig *{cursor:none}
+html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}

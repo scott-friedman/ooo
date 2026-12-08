@@ -15,19 +15,23 @@ const view = $('#view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(y !== new Date().getFullYear() && { year: 'numeric' }) }).toLowerCase(); };
 const me = ITEMS.filter(i => i.kind === 'me');
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches; // a mouse, not a finger
 const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.localeCompare(a.date));
 
 // ---------- tiles ----------
 const tile = (it, opts = {}) => {
   const sub = it.kind === 'place' ? `${it.when || fmtDate(it.date)} · ${it.where}` : '';
-  const art = it.anim
+  const art = it.pickup
+    ? `<span class="icon flat fig-icon" style="background-image:url('${esc(it.png)}')"></span>`
+    : it.anim
     ? `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</span>`
     : it.views
     ? `<span class="icon views" data-n="${it.views.length}">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</span>`
     : it.png
     ? `<span class="icon flat" style="background-image:url('${esc(it.png)}')"></span>`
     : `<span class="icon" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></span>`;
-  return `<button class="tile" data-id="${esc(it.id)}"${opts.style ? ` style="${opts.style}"` : ''}>${art}<span class="lbl">${esc(it.name)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></button>`;
+  const name = it.pickup && FINE ? 'pick him up' : it.name;
+  return `<button class="tile${it.pickup ? ' pickup' : ''}" data-id="${esc(it.id)}"${opts.style ? ` style="${opts.style}"` : ''}>${art}<span class="lbl">${esc(name)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></button>`;
 };
 const grid = list => `<div class="grid">${list.map(i => tile(i)).join('')}</div>`;
 
@@ -235,7 +239,8 @@ view.addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (c) { filterKind = c.dataset.f; render(); return; }
   const t = e.target.closest('.tile'); if (!t) return;
-  order = [...view.querySelectorAll('.tile')].map(x => x.dataset.id);
+  if (t.classList.contains('pickup')) { if (FINE) figToggle(t); else openPage('about'); return; }
+  order = [...view.querySelectorAll('.tile:not(.pickup)')].map(x => x.dataset.id);
   lastFocus = t; open(order.indexOf(t.dataset.id));
 });
 function mountPanel(kind, item, seq) {
@@ -353,39 +358,79 @@ function detailTick() {
 }
 requestAnimationFrame(detailTick);
 
-// Desktop cursor: the clay figurine of Scott, held by the tip of his guitar's headstock.
-// Mouse only; text fields keep the normal text cursor, and it hides when the pointer leaves the page.
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const FW = 64, HX = 63, HY = 24;
-  const fig = new Image();
-  fig.className = 'fig off'; fig.alt = ''; fig.setAttribute('aria-hidden', 'true');
-  fig.style.width = FW + 'px'; fig.style.setProperty('--hx', HX + 'px'); fig.style.setProperty('--hy', HY + 'px');
-  let x = -200, y = -200, lastX = null, tilt = 0, lean = 1, leanTo = 1, raf = 0;
-  const draw = () => {
-    raf = 0;
-    tilt *= 0.86; lean += (leanTo - lean) * 0.25;
-    fig.style.transform = `translate(${x - HX}px, ${y - HY}px) rotate(${tilt.toFixed(2)}deg) scale(${lean.toFixed(3)})`;
-    if (Math.abs(tilt) > 0.05 || Math.abs(leanTo - lean) > 0.002) raf = requestAnimationFrame(draw);
+// The figurine of Scott sits in the grid like any icon. With a mouse, clicking him picks him
+// up: he flies from his spot to the pointer and becomes the cursor, held by the top of his
+// head (the click point). His spot stays empty; clicking it flies him back. Text fields
+// keep the normal text cursor. Touch screens have no cursor, so tapping him opens about.
+const FIG_W = 46, FIG_R = 720 / 401, HX = FIG_W * 0.357, HY = 1; // cursor width, image h/w, click point
+const fig = new Image();
+fig.src = 'scott.webp'; fig.className = 'fig'; fig.alt = ''; fig.hidden = true;
+fig.setAttribute('aria-hidden', 'true');
+fig.style.width = FIG_W + 'px'; fig.style.setProperty('--hx', HX + 'px'); fig.style.setProperty('--hy', HY + 'px');
+document.body.append(fig);
+let carrying = false, flying = false, fx = -200, fy = -200, lastX = null, tilt = 0, lean = 1, leanTo = 1, figRaf = 0;
+const figDraw = () => {
+  figRaf = 0;
+  if (flying) return;
+  tilt *= 0.86; lean += (leanTo - lean) * 0.25;
+  fig.style.transform = `translate(${fx - HX}px, ${fy - HY}px) rotate(${tilt.toFixed(2)}deg) scale(${lean.toFixed(3)})`;
+  if (Math.abs(tilt) > 0.05 || Math.abs(leanTo - lean) > 0.002) figRaf = requestAnimationFrame(figDraw);
+};
+const figKick = () => { if (!figRaf) figRaf = requestAnimationFrame(figDraw); };
+// where the figure is drawn inside a tile (background-size: auto 86%, centred)
+function figBox(t) {
+  const r = t.querySelector('.icon').getBoundingClientRect(), h = r.height * 0.86, w = h / FIG_R;
+  return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, s: w / FIG_W };
+}
+// fly between a tile and the pointer: top-left corner + scale, on a little arc
+function figFly(from, to, ms, done) {
+  flying = true; fig.style.transformOrigin = '0 0';
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const b = to(), lift = Math.sin(Math.PI * k) * -60;
+    const x = from.x + (b.x - from.x) * e, y = from.y + (b.y - from.y) * e + lift, sc = from.s + (b.s - from.s) * e;
+    fig.style.transform = `translate(${x}px, ${y}px) rotate(${Math.sin(Math.PI * k) * -14}deg) scale(${sc})`;
+    if (k < 1) requestAnimationFrame(step);
+    else { flying = false; fig.style.transformOrigin = ''; done(); }
   };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  fig.onload = () => {
-    document.body.append(fig);
+  requestAnimationFrame(step);
+}
+const atPointer = () => ({ x: fx - HX, y: fy - HY, s: 1 });
+function figToggle(t) {
+  if (flying) return;
+  if (!carrying) {
+    const from = figBox(t);
+    t.classList.add('empty'); t.querySelector('.lbl').textContent = 'put him back';
+    carrying = true; fig.hidden = false; fig.classList.remove('off');
     document.documentElement.classList.add('has-fig');
-    addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      x = e.clientX; y = e.clientY;
-      if (!reduce && lastX !== null) tilt = Math.max(-14, Math.min(14, tilt + (x - lastX) * 0.35));
-      lastX = x;
-      const t = e.target instanceof Element ? e.target : null;
-      const typing = t && t.closest('input:not([type=range]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]');
-      fig.classList.toggle('off', !!typing);
-      leanTo = t && t.closest('a, button, .tile, input[type=range]') ? 1.12 : 1;
-      kick();
-    }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', () => fig.classList.add('off'));
-    document.documentElement.addEventListener('mouseenter', () => fig.classList.remove('off'));
-  };
-  fig.src = 'scott-cursor.webp';
+    if (reduce) { figKick(); return; }
+    figFly(from, atPointer, 520, () => { lean = 1.35; figKick(); }); // lands with a little bounce
+  } else {
+    const done = () => {
+      fig.hidden = true; t.classList.remove('empty'); t.querySelector('.lbl').textContent = 'pick him up';
+      document.documentElement.classList.remove('has-fig');
+    };
+    carrying = false;
+    if (reduce) return done();
+    figFly(atPointer(), () => figBox(t), 520, done);
+  }
+}
+if (FINE) {
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    fx = e.clientX; fy = e.clientY;
+    if (!carrying) return;
+    if (!reduce && lastX !== null) tilt = Math.max(-14, Math.min(14, tilt + (fx - lastX) * 0.35));
+    lastX = fx;
+    const t = e.target instanceof Element ? e.target : null;
+    const typing = t && t.closest('input:not([type=range]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]');
+    fig.classList.toggle('off', !!typing);
+    leanTo = t && t.closest('a, button, .tile, input[type=range]') ? 1.12 : 1;
+    figKick();
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => fig.classList.add('off'));
+  document.documentElement.addEventListener('mouseenter', () => { if (carrying) fig.classList.remove('off'); });
 }
 
 addEventListener('hashchange', render);
