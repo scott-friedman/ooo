@@ -660,14 +660,19 @@ function cleanWorkoutTitle(t) {
 }
 
 // the major lifts, in order, by their Hevy names (room-api /lifting maxes[].lift), with how the panel names them
-// and Scott's goal in lb for each bar. TODO(scott): goal numbers; a lift with no goal shows no bar.
+// and Scott's goal in lb for each bar (Scott 12/8: best set rounded up to the next 45 lb, plus one more 45).
 const MAJOR_LIFTS = [
   ['bench press (barbell)', 'bench press'],
   ['squat (barbell)', 'squat'],
   ['deadlift (barbell)', 'deadlift'],
   ['overhead press (barbell)', 'overhead press'],
 ];
-const LIFT_GOALS = {};
+const LIFT_GOALS = {
+  'bench press (barbell)': 225,
+  'squat (barbell)': 360,
+  'deadlift (barbell)': 360,
+  'overhead press (barbell)': 180,
+};
 async function renderLifting(root, myGen) {
   setLoading(root);
   const data = await getJSON(API_BASE + '/lifting');
