@@ -997,16 +997,29 @@ function renderResume(root) {
   );
   root.replaceChildren(
     el('p', { class: 'rs-mail' }, el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'), el('span', { class: 'rs-open' }, 'open to work')),
-    el('p', { class: 'rs-bio' }, 'Builder and operator in Denver. I founded foobos, a live music and comedy guide, after three years in supply chain at LEGO and seven running delivery and sales operations at Tesla. I like turning messy, manual processes into simple tools.'),
+    el('p', { class: 'rs-bio' }, 'An operations person who builds his own tools. Seven years running delivery and sales operations at Tesla, through its biggest growth years in Massachusetts, then three years running retail order flow at LEGO, where I built the Excel tools below to turn manual work into one-click steps. Lately building foobos, a live music guide, solo with AI. Based in Denver and open to work.'),
     el('span', { class: 'pg-hd' }, 'experience'),
     el('ul', { class: 'pg-list' },
       job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net'),
-      job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026', [], 'lego'),
+      (() => {
+        // the tools built at LEGO open as animated one-pagers on the left (showcase.js)
+        const li = job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026', [
+          'ran order flow for north american retail accounts: launch orders, quotes, fill rates and deliveries.',
+          'reached 100% fulfillment on locked-volume campaigns.',
+          'built a library of excel tools on live order data that turned manual reconciliation, upload building and customer reporting into one-click steps.',
+          'wrote user guides, an interactive training course and nine account handoff guides so teammates could run the tools.',
+        ], 'lego');
+        const tools = [['match', 'quote vs. order matching'], ['launch', 'launch order manager'], ['upload', 'order forms → one upload file'], ['emails', 'one-click customer emails']];
+        li.append(el('p', { class: 'rs-tools-hd' }, 'tools i built (see them work):'),
+          el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
+            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) }, label)))));
+        return li;
+      })(),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
-        'helped open the norwell, ma delivery center.',
-        'held 99%+ delivery yield and 91%+ customer satisfaction.',
-        'launched self-guided test drives, which doubled test drive volume.',
-        'built a python tool in 2021 that matched customers to delivery appointments.',
+        'opened the norwell, ma delivery center: built its delivery processes from scratch, onboarded and trained the new team, and kept delivery yield above 99% and customer satisfaction above 91%.',
+        'grew with tesla in massachusetts, from about 900 teslas registered in the state at the start of 2016 to more than 15,000 new ones delivered there in 2023 alone.',
+        'launched solo test drives, with no employee in the car: test drive volume doubled and satisfaction stayed above 90%.',
+        'ran vehicle delivery across territories, coordinating sales, service, body shops and detailing.',
       ], 'tesla'),
     ),
     el('span', { class: 'pg-hd' }, 'education'),

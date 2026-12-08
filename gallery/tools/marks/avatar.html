@@ -1,0 +1,35 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Scott's avatar (icons/scott-avatar.webp) turned into a relief: the flat render is pushed out into a
+// rounded bust (depth from the silhouette plus a head dome) and swung side to side, so it turns in 3D.
+// Render: node ravatar.js (writes /tmp/af/*.png), then pack into icons/scott-avatar-turn.webp.
+import * as THREE from 'three';
+const S = +new URLSearchParams(location.search).get('s') || 144;
+const img = new Image(); img.src = 'scott-avatar.webp' /* copy of icons/scott-avatar.webp */; await img.decode();
+const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0); const a = cx.getImageData(0, 0, W, H).data;
+// distance from the silhouette edge (two-pass chamfer)
+const d = new Float32Array(W * H), INF = 1e6;
+for (let i = 0; i < W * H; i++) d[i] = a[i * 4 + 3] > 100 ? INF : 0;
+const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : d[y * W + x];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (d[i]) d[i] = Math.min(d[i], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.41, at(x + 1, y - 1) + 1.41); }
+for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (d[i]) d[i] = Math.min(d[i], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.41, at(x - 1, y + 1) + 1.41); }
+const depth = (x, y) => {
+  x = Math.max(0, Math.min(W - 1, Math.round(x))); y = Math.max(0, Math.min(H - 1, Math.round(y)));
+  const e = Math.sqrt(Math.min(d[y * W + x] / 34, 1)) * 26;                              // rounded rim
+  const hx = (x - W * 0.5) / 92, hy = (y - H * 0.4) / 110, h = 1 - hx * hx - hy * hy;      // head dome
+  const nx = (x - W * 0.5) / 20, ny = (y - H * 0.47) / 26, n = 1 - nx * nx - ny * ny;      // nose
+  return e + (h > 0 ? Math.sqrt(h) * 46 : 0) + (n > 0 ? n * 10 : 0);
+};
+const g = new THREE.PlaneGeometry(W, H, W / 2, H / 2), p = g.attributes.position;
+for (let i = 0; i < p.count; i++) p.setZ(i, depth(p.getX(i) + W / 2, H / 2 - p.getY(i)));
+const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
+const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide }));
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(S, S); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(), pivot = new THREE.Group(); mesh.position.z = -40; pivot.add(mesh); scene.add(pivot);
+const cam = new THREE.PerspectiveCamera(20, 1, 10, 4000); cam.position.set(0, 0, 900); cam.lookAt(0, 0, 0);
+window.frame = t => { pivot.rotation.y = Math.sin(t) * 0.5; pivot.rotation.x = Math.sin(t * 2) * 0.03; r.render(scene, cam); return r.domElement.toDataURL('image/png'); };
+window.ready = true;
+</script></body></html>

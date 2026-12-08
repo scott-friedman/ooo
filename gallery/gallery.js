@@ -312,6 +312,7 @@ function open(i) {
   idx = (i + order.length) % order.length;
   const it = ITEMS.find(x => x.id === order[idx]);
   const seq = ++panelSeq;
+  endShowcase();
   detailMode = 'item';
   if (spotOn(it)) { localStorage.setItem(seenKey(it), '1'); view.querySelector(`.tile[data-id="${CSS.escape(it.id)}"]`)?.classList.remove('spot'); }
   det.classList.remove('is-page');
@@ -372,7 +373,28 @@ function openPage(kind) {
   $('#d-close').focus();
   mountPanel(kind, null, seq);
 }
+// ---------- LEGO tools showcase (resume only) ----------
+const dShow = $('#d-show');
+let scMod = null;
+function showcase(id) {
+  import('./showcase.js').then(m => {
+    scMod = m;
+    if (det.hidden || detailItem?.panel !== 'resume') return;
+    m.renderShowcase(dShow, id, { onPrev: showcase, onNext: showcase, onClose: endShowcase });
+    dShow.hidden = false; det.classList.add('sc-on');
+    panelEl.querySelectorAll('.rs-tools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sc === id)));
+  });
+}
+function endShowcase() {
+  if (scMod) scMod.stopShowcase(dShow);
+  dShow.hidden = true; dShow.textContent = ''; det.classList.remove('sc-on');
+  panelEl.querySelectorAll('.rs-tools button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+}
+document.addEventListener('showcase', e => showcase(e.detail));
+stage.addEventListener('click', () => { if (det.classList.contains('sc-on')) endShowcase(); });
+
 function close() {
+  endShowcase();
   panelSeq++;
   detailItem = null;
   panelsMod?.stopPanels();
