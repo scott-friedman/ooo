@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>one list of shows, from every venue</title>
+<style>
+/*
+VOICE   quiet, gallery-plain. clay venues, clay shows, each show carrying its venue's colour.
+IDEA    cause on the left, effect on the right. eight venues, each with its own little calendar,
+        stay put; one list of shows builds up beside them. first a hand checks one venue at a
+        time and copies a date down. then every venue sends its dates across at once, the list
+        sorts itself by date, and one tap on "tonight" leaves only what is on tonight.
+WORDS   none in the scene. the timeline names the beats.
+MOTION  one clock drives everything, so pause and the timeline are just a seek.
+*/
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --shade:70,52,34;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:500px;margin:0 auto;padding:14px 20px 12px;user-select:none;-webkit-user-select:none}
+.sc.narrow{padding:10px 16px 10px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 4px}
+.stage>*{position:absolute;left:0;top:0}
+
+/* the top line reads left to right: rows become drafts */
+.lbl{display:flex;align-items:center;gap:6px;height:22px;font-size:11px;color:var(--mute);white-space:nowrap}
+.flow{height:1px;background:var(--line)}
+.flow svg{position:absolute;right:-1px;top:-3.5px;width:5px;height:8px;color:#d6d6d6}
+
+/* before and now: a clay chip over the sheet says which one you are watching */
+.era{display:flex;align-items:center;gap:5px;height:20px;padding:0 9px 0 8px;border-radius:10px;font-size:10.5px;white-space:nowrap;color:#6b6b6b;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
+  background:linear-gradient(180deg,#fbfaf8,#f1efea);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.3)}
+.era svg{flex:none;width:9px;height:10px}
+.era.now{padding:0 10px;color:#fff;background:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 6px -3px rgba(var(--shade),.55)}
+
+/* the scene's words: one line at a time, set as a heading over the column it is about */
+.ln{font-size:15px;line-height:20px;color:var(--ink);opacity:0;text-wrap:balance;will-change:transform,opacity}
+.ln span{color:var(--mute)}
+.narrow .ln{font-size:14px;line-height:18px}
+.wide .ln br{display:none}
+
+/* a count badge: an empty dimple at zero, a filled bead once it ticks */
+.bd{display:inline-block;flex:none;min-width:17px;height:16px;padding:0 5px;border-radius:8px;font-weight:400;font-size:10.5px;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
+  color:var(--mute);background:#f1efea;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.2),0 1px 0 #fff}
+.bd.on{color:#fff;background:var(--b,var(--ink));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(var(--shade),.3)}
+
+/* a clay slab: lit from above, a thick lower edge, a contact shadow that grows as it lifts.
+   --flat presses it into a table cell: square corners, a hairline for an edge, no shadow. */
+.slab{position:absolute;inset:0;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;--flat:0;--r:13px;
+  border-radius:calc(var(--r) - var(--flat)*(var(--r) - 2px));
+  background:var(--c);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,calc(.9 - var(--flat)*.9)),
+    inset 0 calc(-3px + var(--flat)*2px) 0 var(--edge),
+    0 0 0 .5px var(--edge),
+    0 calc(4px + var(--lift)*11px - var(--flat)*4px) calc(8px + var(--lift)*14px - var(--flat)*8px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc((.34 - var(--lift)*.12)*(1 - var(--flat))))}
+.pip{flex:none;width:8px;height:8px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
+@supports (color:color-mix(in srgb,red,blue)){
+  .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
+  .pip{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
+}
+
+
+/* left: the venues, each its own little calendar */
+.ven{opacity:0;will-change:transform,opacity}
+.ven .slab{--r:12px}
+.ven .hd{position:absolute;left:var(--tp);right:var(--tp);top:6px;height:var(--hh);display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap;color:var(--ink)}
+.ven .hd .pip{width:7px;height:7px}
+.ven .hd svg{flex:none;width:10px;height:10px;color:#b9b5ad;margin-left:auto}
+.ven .slot{position:absolute;left:var(--tp);right:var(--tp);height:calc(var(--cell) - 3px);border-radius:7px;background:rgba(var(--shade),.05);box-shadow:inset 0 1px 2px rgba(var(--shade),.13)}
+.narrow .ven .hd{font-size:10px}
+.narrow .ven .hd svg{display:none}
+
+/* a show: when, and what kind. its dot is its venue's colour */
+.tok{height:var(--cell);opacity:0;will-change:transform,opacity}
+.tok .slab{--r:7px;inset:1.5px 0}
+.tok .pip{position:absolute;left:8px;top:calc(50% - 4.5px)}
+.tok .it{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:10.5px;line-height:1.2;color:#3d3d3d}
+.tok .it span{color:var(--mute)}
+.tok .kd{position:absolute;right:8px;top:calc(50% - 5.5px);width:10px;height:10px;color:#a9a59d}
+.wide .tok .it{font-size:11.5px}
+.tok.in .kd{display:none}
+.tok.in .it{left:18px;font-size:10px}
+.tok.in .pip{left:7px;width:7px;height:7px;top:calc(50% - 4px)}
+.narrow .tok.in .it{font-size:9px;left:15px}
+.narrow .tok.in .pip{left:5px;width:6px;height:6px;top:calc(50% - 3.5px)}
+
+/* the filter over the list: all, or tonight */
+.flt{display:flex;gap:2px;height:20px;padding:2px;border-radius:10px;opacity:0;
+  background:linear-gradient(180deg,#f1efea,#f7f6f3);box-shadow:inset 0 1px 3px rgba(var(--shade),.16),0 1px 0 #fff}
+.flt span{display:flex;align-items:center;height:16px;padding:0 8px;border-radius:8px;font-size:10.5px;white-space:nowrap;color:var(--mute)}
+.cur{width:14px;height:18px;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 1px 1.5px rgba(var(--shade),.4))}
+.cur svg{position:absolute;left:0;top:0;display:block;width:14px;height:18px;transform-origin:1px 1px}
+.cur .hand{left:-4.5px;top:-.5px;width:17px;height:19px;transform-origin:5.5px 1px}
+.tray{border-radius:14px;opacity:0;background:linear-gradient(180deg,#f1efea,#f7f6f3);box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+
+.card{flex:none;border-top:1px solid var(--line);padding-top:10px}
+.tl{display:flex;align-items:center;gap:12px}
+.segs{position:relative;flex:1 1 auto;display:flex;gap:4px}
+.tl button{font:inherit;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seg{flex:var(--d) 1 0px;min-width:min-content;background:none;font-size:14px!important;line-height:18px!important;color:var(--mute);white-space:nowrap;text-align:left;transition:color .2s ease}
+.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background .2s ease}
+.seg b{display:block;height:100%;background:var(--ink);clip-path:inset(0 100% 0 0);will-change:clip-path}
+.seg span{display:flex;align-items:center;gap:5px;padding:5px 8px 0 0}
+.seg span svg{flex:none;width:11px;height:12px}
+/* the current label goes medium weight; each label keeps room for that so nothing shifts */
+.seg em{display:inline-flex;flex-direction:column;font-style:normal}
+.seg em::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg:hover{color:var(--ink)}
+.seg:hover i{background:#d6d6d6}
+.seg.on{color:var(--ink);font-weight:500}
+/* the first segment is the "before": hatched, not solid, and set apart from the tool's own steps */
+.seg.pre{margin-right:6px}
+.seg.pre i{background:repeating-linear-gradient(-45deg,#cdcdcd 0 1.6px,transparent 1.6px 5px)}
+.seg.pre:hover i{background:repeating-linear-gradient(-45deg,#b4b4b4 0 1.6px,transparent 1.6px 5px)}
+.seg.pre b{background:#fff repeating-linear-gradient(-45deg,var(--ink) 0 1.8px,transparent 1.8px 5px)}
+.knob{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff;pointer-events:none;will-change:transform;
+  box-shadow:inset 0 0 0 1.5px var(--ink),0 2px 4px rgba(var(--shade),.38)}
+.pp{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--ink);
+  background:linear-gradient(180deg,#fbfaf8,#efede8);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 .5px #d9d5cd,0 3px 6px -3px rgba(var(--shade),.42);transition:transform .12s ease,box-shadow .12s ease}
+.pp:hover{background:linear-gradient(180deg,#f7f5f1,#e9e6e0)}
+.pp:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #e2ded6,0 0 0 .5px #d9d5cd,0 1px 2px -1px rgba(var(--shade),.4)}
+.pp svg{display:block;width:10px;height:10px}
+.pp .i-play,.pp.paused .i-pause{display:none}
+.pp.paused .i-play{display:block}
+.tl button:focus-visible{outline:1.5px solid var(--mute);outline-offset:2px;border-radius:4px}
+.tl .pp:focus-visible{border-radius:50%}
+.sc.still .pp{display:none}
+.narrow .tl{gap:9px}
+.narrow .seg{font-size:12px!important;line-height:16px!important}
+.narrow .seg span{gap:3px;padding-right:3px}
+.narrow .seg span svg{width:9px;height:10px}
+.tight .tl{gap:8px}
+.tight .seg{font-size:11px!important}
+.tight .seg span{padding-right:2px}
+
+@media (prefers-reduced-motion:reduce){.seg,.seg i,.pp{transition:none}}
+</style>
+</head>
+<body>
+<figure class="sc" id="sc" aria-label="Animated explainer of foobos. Before, you checked each venue's calendar one at a time and copied shows down by hand. Now every venue's shows are collected into one list, sorted by date, and one tap on tonight narrows it to what's on tonight.">
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <figcaption class="card">
+    <nav class="tl" aria-label="sections">
+      <div class="segs" id="segs">
+        <button type="button" class="seg pre"><i><b></b></i><span><em data-t="before">before</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="collect">collect</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="by date">by date</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="tonight">tonight</em></span></button>
+        <i class="knob" id="knob" aria-hidden="true"></i>
+      </div>
+      <button type="button" class="pp" id="pp" aria-label="pause"><svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.6" y="1" width="2.4" height="8" rx=".8" fill="currentColor"/><rect x="6" y="1" width="2.4" height="8" rx=".8" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.6 1.3v7.4a.5.5 0 0 0 .76.43l6-3.7a.5.5 0 0 0 0-.86l-6-3.7a.5.5 0 0 0-.76.43z" fill="currentColor"/></svg></button>
+    </nav>
+  </figcaption>
+</figure>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- data: generic on purpose. eight venues, two shows each, five of them tonight ---------- */
+const VEN = 'abcdefgh'.split('').map(c => 'venue ' + c);
+const TONE = [[95,143,196],[98,166,114],[170,124,196],[196,132,92],[92,160,164],[188,110,128],[150,150,96],[120,120,176]];
+const DAYS = ['tonight','wed','thu','fri'];
+/* v venue, k its slot, d day, m minutes after 7 pm, c 1 = comedy */
+const SH = [
+  {v:0,k:0,d:0,m:60, c:0},{v:0,k:1,d:2,m:120,c:1},
+  {v:1,k:0,d:1,m:0,  c:0},{v:1,k:1,d:3,m:60, c:0},
+  {v:2,k:0,d:0,m:0,  c:1},{v:2,k:1,d:3,m:180,c:0},
+  {v:3,k:0,d:2,m:60, c:0},{v:3,k:1,d:0,m:120,c:0},
+  {v:4,k:0,d:1,m:60, c:1},{v:4,k:1,d:3,m:0,  c:1},
+  {v:5,k:0,d:0,m:180,c:0},{v:5,k:1,d:1,m:120,c:0},
+  {v:6,k:0,d:2,m:0,  c:0},{v:6,k:1,d:3,m:120,c:1},
+  {v:7,k:0,d:0,m:150,c:0},{v:7,k:1,d:2,m:180,c:0},
+];
+const N = SH.length, NV = VEN.length;
+SH.forEach((s,i) => { s.arr = i; });                         // arrival order: venue by venue
+[...SH].sort((a,b) => a.d - b.d || a.m - b.m).forEach((s,j) => { s.srt = j; });
+const NT = SH.filter(s => s.d === 0).length;
+const when = s => { const h = 7 + Math.floor(s.m/60), mm = s.m % 60; return `${DAYS[s.d]} <span>${h}${mm ? ':' + String(mm).padStart(2,'0') : ''} pm</span>`; };
+const HAND = [0, 7];                          // the two shows copied by hand: venue a, then venue d
+const CLAY = [244,242,237], SHADE = [70,52,34], MUTE = [138,138,138], INK = [26,26,26];
+
+/* ---------- clock ---------- */
+const T = 20500;
+const S = [0, 7000, 11200, 14200, T];         // where each timeline segment starts
+const RESTS = [6400, 10900, 13900, T - 1300]; // each section's finished frame
+const REST = RESTS[3];
+const X = T - 1000;                           // the scene clears for the next run
+
+/* ---------- tiny timeline: every value is a pure function of time ---------- */
+const E = {
+  inQ: p => p*p,
+  outQ: p => 1-(1-p)*(1-p),
+  ioQ: p => p<.5 ? 2*p*p : 1-2*(1-p)*(1-p),
+  out3: p => 1-Math.pow(1-p,3),
+  out5: p => 1-Math.pow(1-p,5),
+  io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
+  back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
+};
+const invIoQ = f => f<.5 ? Math.sqrt(f/2) : 1-Math.sqrt((1-f)/2);
+const tracks = Object.create(null), hits = Object.create(null);
+const init = (k,v) => { tracks[k] = {v, segs:[]}; };
+const to = (k,t0,dur,v,e=E.out3) => {
+  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
+  const a = tr.segs.length ? tr.segs[tr.segs.length-1].b : tr.v;
+  tr.segs.push({t0, t1:t0+dur, a, b:v, e});
+};
+const at = (k,t) => {
+  const tr = tracks[k]; if (!tr) return 0;
+  let v = tr.v;
+  for (const s of tr.segs) { if (t < s.t0) break; v = t >= s.t1 ? s.b : s.a + (s.b-s.a)*s.e((t-s.t0)/(s.t1-s.t0)); }
+  return v;
+};
+/* a hit is a damped wobble: clay that gives, then recovers */
+const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
+const wob = (k,t) => {
+  const h = hits[k]; if (!h) return 0;
+  let v = 0;
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
+  return v;
+};
+/* the moments each badge ticks */
+const ticks = {ven:[], add:[], rem:[]};
+const count = (list,t) => { let n = 0; for (const x of list) if (t >= x) n++; return n; };
+
+function build() {
+  /* 0 · the venues settle in, each with its own couple of dates */
+  for (let i = 0; i < NV; i++) { const t0 = 150 + i*70; to(`v${i}.o`, t0, 220, 1); to(`v${i}.p`, t0, 440, 1, E.inQ); hit(`v${i}`, t0+440, .08); }
+  SH.forEach((s,i) => to(`k${i}.o`, 250 + s.v*70, 220, 1));
+  to('tr.o', 450, 400, 1); init('trN', N);
+
+  /* before: a chip names it, the scene is greyed, the pointer is a hand */
+  init('sat', .6);
+  to('eA.o', 500, 350, 1);
+  to('eA.f', S[1], 180, 1, E.inQ); to('eB.f', S[1]+170, 280, 1, E.back); to('eB.out', S[1]+1700, 350, 1);
+  to('sat', S[1]+50, 600, 1, E.ioQ);
+
+  /* 1 · by hand: open one venue, copy a date down, go find the next venue. slow on purpose. */
+  to('cu.o', 1900, 250, 1); to('cu', 1900, 650, 1, E.io3);
+  HAND.forEach((si,n) => {
+    const t0 = 2650 + n*1950, v = SH[si].v;
+    to(`v${v}.l`, t0-250, 250, 1); to(`v${v}.l`, t0+1250, 350, 0);   // the venue lifts while it is being read
+    to('cu.d', t0, 100, 1); hit(`k${si}`, t0+10, .06);
+    to(`m${n}.o`, t0+50, 120, 1);
+    to(`m${n}.p`, t0+100, 1050, 1, E.io3); to('cu', t0+100, 1050, 2 + n*2, E.io3);
+    to('cu.d', t0+1150, 110, 0); hit(`m${n}`, t0+1150, .1); hit('tray', t0+1150, .5);
+    ticks.add.push(t0+1150); hit('bR', t0+1150, .14);
+    if (!n) to('cu', t0+1300, 600, 3, E.io3);
+  });
+  to('cu.o', 6300, 300, 0);
+  /* two dates from two venues. the copies go away. */
+  HAND.forEach((si,n) => { to(`m${n}.o`, 6600, 350, 0); ticks.rem.push(6650); });
+
+  /* 2 · collect: every venue sends its dates across, one wave */
+  const A = S[1] + 450;
+  for (let i = 0; i < NV; i++) {
+    const tv = A + i*250;
+    hit(`v${i}`, tv, .1); ticks.ven.push(tv); hit('bL', tv, .12);
+  }
+  SH.forEach((s,i) => {
+    const t0 = A + s.v*250 + 60 + s.k*100;
+    to(`k${i}.p`, t0, 950, 1, E.io3); hit(`k${i}`, t0+950, .12); hit('tray', t0+950, .5);
+    ticks.add.push(t0+950); hit('bR', t0+950, .14);
+  });
+
+  /* 3 · by date: the list sorts itself, soonest first */
+  const B = S[2] + 250;
+  SH.forEach((s,i) => { const t0 = B + s.srt*45; to(`k${i}.q`, t0, 1150, 1, E.io3); hit(`k${i}`, t0+1150, .07); });
+
+  /* 4 · tonight: one tap, and the list is only what is on tonight */
+  const C = S[3];
+  to('fl.o', C - 700, 400, 1);
+  to('cu', C - 800, 1, 5); to('cu.o', C + 100, 300, 1); to('cu', C + 100, 750, 6, E.io3);
+  to('cu.d', C + 950, 100, 1); to('fl.s', C + 1000, 280, 1, E.ioQ); to('cu.d', C + 1100, 120, 0); hit('fl', C + 1000, .12);
+  let nd = 0;
+  [...SH].sort((a,b) => b.srt - a.srt).forEach(s => {
+    if (!s.d) return;
+    const i = s.arr, t0 = C + 1250 + (nd++)*35;
+    to(`k${i}.x`, t0, 420, 1, E.inQ); ticks.rem.push(t0 + 200); hit('bR', t0 + 200, .1);
+  });
+  to('trN', C + 1600, 750, NT, E.io3);
+  to('cu', C + 2600, 900, 7, E.io3);
+  to('hv', C + 3500, 350, 1, E.out3); hit(`k${SH.find(s => s.srt === 0).arr}`, C + 3500, .1);
+
+  /* the finished list holds; then everything clears for the next run */
+  to('cu.o', X, 300, 0); to('hv', X, 300, 0); to('fl.o', X, 350, 0); to('tr.o', X + 150, 400, 0);
+  for (let i = 0; i < NV; i++) to(`v${i}.o`, X + 100 + i*40, 350, 0);
+  SH.forEach((s,i) => to(`k${i}.o`, X + 50 + s.srt*20, 300, 0));
+}
+
+/* ---------- dom ---------- */
+const sc = document.getElementById('sc'), stage = document.getElementById('stage');
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.appendChild(d); return d; };
+const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+const note = '<svg class="kd" viewBox="0 0 10 10" aria-hidden="true"><path d="M4 8V1.6l5-1v6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="2.6" cy="8.1" rx="1.7" ry="1.3" fill="currentColor"/><ellipse cx="7.6" cy="7.1" rx="1.7" ry="1.3" fill="currentColor"/></svg>';
+const mic = '<svg class="kd" viewBox="0 0 10 10" aria-hidden="true"><rect x="3.2" y=".6" width="3.6" height="5.6" rx="1.8" fill="currentColor"/><path d="M1.9 4.6a3.1 3.1 0 0 0 6.2 0M5 7.7v1.8M3.2 9.5h3.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>';
+const cal = '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x=".8" y="1.6" width="8.4" height="7.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M.8 4h8.4M3.2.6v2M6.8.6v2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>';
+const tokFace = s => `<div class="slab"><i class="pip" style="--d:${rgb(TONE[s.v])}"></i><span class="it">${when(s)}</span>${s.c ? mic : note}</div>`;
+
+const lblL = el('lbl', 'venues<b class="bd">0</b>'), lblR = el('lbl', 'shows<b class="bd">0</b>');
+const flow = el('flow', '<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.8.8 4 4 .8 7.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const handShapes = '<rect x="4" y="1" width="3.3" height="10.5" rx="1.65"/><rect x="7.2" y="6.2" width="2.9" height="6" rx="1.45"/><rect x="9.9" y="6.9" width="2.8" height="6" rx="1.4"/><rect x="12.5" y="7.9" width="2.5" height="5.6" rx="1.25"/><rect x="4" y="8.6" width="11" height="8.4" rx="3.6"/><rect x="1.3" y="9.2" width="3.2" height="6.4" rx="1.6" transform="rotate(-28 2.9 12.4)"/>';
+const handGlyph = `<svg viewBox="0 0 17 19" aria-hidden="true"><g fill="currentColor">${handShapes}</g></svg>`;
+const eraA = el('era', `${handGlyph}<span>before · by hand</span>`), eraB = el('era now', 'now');
+document.querySelector('#segs .seg.pre span').insertAdjacentHTML('afterbegin', handGlyph);
+const tray = el('tray');
+const vEls = VEN.map((name,i) => el('ven', `<div class="slab"></div><div class="hd"><i class="pip" style="--d:${rgb(TONE[i])}"></i><span>${name}</span>${cal}</div><i class="slot"></i><i class="slot"></i>`));
+const kEls = SH.map(s => el('tok in', tokFace(s)));
+const mEls = HAND.map(si => el('tok in', tokFace(SH[si])));
+const flt = el('flt', '<span>all</span><span>tonight</span>');
+const cur = el('cur', '<svg class="arrow" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.2v13l3.3-3 2.3 5.1 2.2-1-2.3-5h4.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+  + `<svg class="hand" viewBox="0 0 17 19" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round">${handShapes}</g><g fill="#1a1a1a">${handShapes}</g></svg>`);
+
+const q = (list, sel) => list.map(e => e && e.querySelector(sel));
+const vSlab = q(vEls,'.slab'), kSlab = q(kEls,'.slab'), mSlab = q(mEls,'.slab');
+const vSlots = vEls.map(e => [...e.querySelectorAll('.slot')]);
+const [fAll, fTon] = flt.querySelectorAll('span');
+const bL = lblL.querySelector('.bd'), bR = lblR.querySelector('.bd');
+const curSvg = cur.querySelector('.arrow'), curHand = cur.querySelector('.hand');
+const pp = document.getElementById('pp');
+const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b')), knob = document.getElementById('knob');
+segBtns.forEach((b,i) => b.style.setProperty('--d', S[i+1] - S[i]));
+const Z = (list, z) => list.forEach(e => { if (e) e.style.zIndex = z; });
+Z([tray], 0); Z(vEls, 1); Z(kEls, 3); Z([eraA, eraB, flt], 5); Z(mEls, 9); Z([cur], 12);
+
+/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
+let G = null;
+const place = (e,x,y) => { e.style.transform = `translate3d(${x}px,${y}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; };
+function layout() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  if (!W || !H) return;
+  const wide = W >= 440;
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide); sc.classList.toggle('tight', W < 300);
+
+  /* two columns: the venues, and the one list they become */
+  const Lw = Math.round(W*(wide ? .5 : .5)), gut = wide ? 24 : 12, Rx = Lw + gut, Rw = W - Rx;
+  const barH = 22, lane = 34, room = H - barH - lane;
+  const hh = wide ? 20 : 18, tTop = 5, tp = wide ? 8 : 6, cg = wide ? 10 : 7, lp = 7;
+  let cell = wide ? 25 : 23, rg = wide ? 12 : 9;
+  const thOf = c => tTop + hh + 2 + 2*c + 6;
+  const leftOf = (c,g) => 4*thOf(c) + 3*g, listOf = c => 2*lp + N*c;
+  while ((leftOf(cell,rg) > room || listOf(cell) > room) && cell > 15) { cell -= 1; rg = Math.max(5, rg - 1); }
+  const th = thOf(cell), tw = (Lw - cg)/2;
+  const leftH = leftOf(cell,rg), listH = listOf(cell), hMax = Math.max(leftH, listH);
+  const oy = Math.max(0, (room - 4 - hMax)*.75);
+  const y0 = oy + barH + lane;
+  const ly0 = y0 + (hMax - listH)/2, vy0 = y0 + (hMax - leftH)/2;
+  const vX = i => (i % 2)*(tw + cg), vY = i => vy0 + Math.floor(i/2)*(th + rg);
+  const slotY = (i,k) => vY(i) + tTop + hh + 2 + k*cell;
+  const rowY = j => ly0 + lp + j*cell;
+
+  stage.style.setProperty('--cell', cell + 'px'); stage.style.setProperty('--hh', hh + 'px'); stage.style.setProperty('--tp', tp + 'px');
+  vEls.forEach((e,i) => { size(e, tw, th); vSlots[i].forEach((s,k) => { s.style.top = (slotY(i,k) - vY(i) + 1.5) + 'px'; }); });
+
+  /* top line */
+  const lw = lblL.offsetWidth, rw = lblR.offsetWidth;
+  place(lblL, 2, oy); place(lblR, W - rw - 1, oy);
+  place(flow, lw + 12, oy + barH/2); size(flow, W - rw - 11 - lw - 12);
+  const eraY = y0 - 28;
+  place(flt, W - flt.offsetWidth - 1, eraY);
+
+  const tokW = Rw - 2*lp, sw = tw - 2*tp;
+  const inV = s => ({x:vX(s.v) + tp, y:slotY(s.v, s.k), w:sw});
+  const inL = j => ({x:Rx + lp, y:rowY(j), w:tokW});
+  const kA = SH.map(s => [inV(s), inL(s.arr)]);
+  const mA = HAND.map((si,n) => [inV(SH[si]), inL(n)]);
+  const grab = a => ({x:a.x + Math.min(a.w*.45, 58), y:a.y + cell/2 + 1});
+  const fr = flt.getBoundingClientRect(), tr = fTon.getBoundingClientRect(), str = stage.getBoundingClientRect();
+  const cA = [
+    {x:Lw*.55, y:vy0 + leftH*.92},
+    grab(mA[0][0]), grab(mA[0][1]), grab(mA[1][0]), grab(mA[1][1]),
+    {x:Rx + Rw*.35, y:rowY(7)},
+    {x:tr.left - str.left + tr.width*.55, y:tr.top - str.top + tr.height*.6},
+    {x:Rx + lp + tokW*.62, y:rowY(0) + cell*.55},
+  ];
+  const sr = knob.parentElement.getBoundingClientRect();
+  const seg = segBtns.map(b => { const r = b.firstElementChild.getBoundingClientRect(); return {x:r.left - sr.left, y:r.top - sr.top, w:r.width}; });
+  G = {W, Rx, Rw, lp, cell, vX, vY, rowY, ly0, kA, mA, cA, eraX:1, eraY, seg, wide};
+}
+
+/* ---------- render ---------- */
+const lerp = (a,b,k) => a + (b-a)*k;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const along = (A, p) => { const n = Math.max(0, Math.min(Math.floor(p), A.length-2)), f = clamp(p - n), a = A[n], b = A[n+1]; return {x:lerp(a.x,b.x,f), y:lerp(a.y,b.y,f), w:lerp(a.w||0,b.w||0,f)}; };
+function badge(e, key, n, t) {
+  const s = String(n);
+  if (e.textContent !== s) e.textContent = s;
+  e.classList.toggle('on', n > 0);
+  const w = wob(key, t);
+  e.style.transform = `scale(${(1 + w).toFixed(4)},${(1 - w*.7).toFixed(4)})`;
+}
+let stepShown = -1;
+function render(t) {
+  if (!G) return;
+  const gone = t >= T - 450;
+
+  badge(bL, 'bL', gone ? 0 : count(ticks.ven, t), t);
+  badge(bR, 'bR', gone ? 0 : count(ticks.add, t) - count(ticks.rem, t), t);
+  const eo = at('eA.o', t), ef = at('eA.f', t), bf = at('eB.f', t), sat = at('sat', t);
+  eraA.style.opacity = ef >= 1 ? 0 : eo;
+  eraA.style.transform = `translate3d(${G.eraX}px,${(G.eraY + (1 - eo)*5).toFixed(2)}px,0) scaleY(${(1 - ef).toFixed(4)})`;
+  eraB.style.opacity = bf > 0 ? 1 - at('eB.out', t) : 0;
+  eraB.style.transform = `translate3d(${G.eraX}px,${G.eraY}px,0) scaleY(${Math.max(0, bf).toFixed(4)})`;
+  const f = sat < .999 ? `saturate(${sat.toFixed(3)})` : '';
+  if (stage.style.filter !== f) stage.style.filter = f;
+
+  /* the filter: "all" until the tap, then "tonight" */
+  const fo = at('fl.o', t), fs = at('fl.s', t), fw = wob('fl', t);
+  flt.style.opacity = fo;
+  place(flt, G.W - flt.offsetWidth - 1, (G.eraY + (1 - fo)*5).toFixed(2));
+  fTon.style.transform = `scale(${(1 + fw*.3).toFixed(4)},${(1 - fw).toFixed(4)})`;
+  const onBg = () => 'linear-gradient(180deg,#fff,#f7f6f3)';
+  fAll.style.background = fs < .5 ? onBg() : 'none';
+  fAll.style.boxShadow = fs < .5 ? `0 1px 2px rgba(70,52,34,${(.25*(1 - fs*2)).toFixed(3)})` : 'none';
+  fAll.style.color = rgb(mixA(INK, MUTE, fs));
+  fTon.style.background = fs > 0 ? `rgba(26,26,26,${fs.toFixed(3)})` : 'none';
+  fTon.style.color = rgb(mixA(MUTE, [255,255,255], fs));
+
+  /* the list's dish: shrinks to what is left */
+  const nRows = at('trN', t), td = wob('tray', t)*1.6;
+  tray.style.opacity = at('tr.o', t);
+  place(tray, G.Rx, (G.ly0 + td).toFixed(2)); size(tray, G.Rw, (2*G.lp + nRows*G.cell).toFixed(1));
+
+  /* venues */
+  for (let i = 0; i < NV; i++) {
+    const e = vEls[i], o = at(`v${i}.o`, t);
+    e.style.opacity = o;
+    if (o <= 0) continue;
+    const p = at(`v${i}.p`, t), w = wob(`v${i}`, t), l = at(`v${i}.l`, t);
+    e.style.transform = `translate3d(${G.vX(i)}px,${(G.vY(i) - (1 - p)*20 - l*3).toFixed(2)}px,0)`;
+    vSlab[i].style.transform = `scale(${(1 + w*.3).toFixed(4)},${(1 - w).toFixed(4)})`;
+    vSlab[i].style.setProperty('--lift', l.toFixed(3));
+    e.style.zIndex = l > 0 ? 2 : 1;
+  }
+
+  /* each show: in its venue, then across into the list, then into date order, then tonight or gone */
+  SH.forEach((s,i) => {
+    const e = kEls[i], o = at(`k${i}.o`, t), x = at(`k${i}.x`, t);
+    e.style.opacity = o*(1 - x);
+    if (o <= 0 || x >= 1) return;
+    const p = at(`k${i}.p`, t), qq = at(`k${i}.q`, t), w = wob(`k${i}`, t);
+    let pos = along(G.kA[i], p), lift = p > 0 && p < 1 ? Math.sin(Math.PI*p) : 0, y = pos.y - lift*16, dx = 0;
+    if (p < 1) y -= at(`v${s.v}.l`, t)*3;
+    if (qq > 0) {
+      const up = s.srt < s.arr, b = Math.sin(Math.PI*qq);
+      y = lerp(G.rowY(s.arr), G.rowY(s.srt), qq);
+      dx = up ? b*14 : -b*4; lift = Math.max(lift, up ? b*.6 : 0);
+      e.style.zIndex = up ? 7 : 4;
+    } else e.style.zIndex = p > 0 && p < 1 ? 7 : 3;
+    const hv = s.srt === 0 ? at('hv', t) : 0;
+    e.style.transform = `translate3d(${(pos.x + dx).toFixed(2)}px,${(y + x*10 - hv*2).toFixed(2)}px,0) scale(${(1 + lift*.03 - x*.06).toFixed(4)})`;
+    e.style.width = pos.w.toFixed(1) + 'px';
+    e.classList.toggle('in', p < .5);
+    kSlab[i].style.transform = `scale(${(1 + w*.08).toFixed(4)},${(1 - w).toFixed(4)})`;
+    kSlab[i].style.setProperty('--lift', Math.max(lift, hv*.5).toFixed(3));
+  });
+
+  /* the by-hand copies */
+  mEls.forEach((e,n) => {
+    const o = at(`m${n}.o`, t), p = at(`m${n}.p`, t), pos = along(G.mA[n], p), w = wob(`m${n}`, t), s = p > 0 && p < 1 ? Math.sin(Math.PI*p) : 0;
+    e.style.opacity = o;
+    if (o <= 0) return;
+    e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${(pos.y - s*16).toFixed(2)}px,0)`;
+    e.style.width = pos.w.toFixed(1) + 'px';
+    e.classList.toggle('in', p < .5);
+    mSlab[n].style.transform = `scale(${(1 + w*.08).toFixed(4)},${(1 - w).toFixed(4)})`;
+    mSlab[n].style.setProperty('--lift', s.toFixed(3));
+  });
+
+  /* cursor */
+  const cp = at('cu', t), c = along(G.cA, cp);
+  cur.style.opacity = at('cu.o', t);
+  cur.style.transform = `translate3d(${(c.x - 1.5).toFixed(2)}px,${(c.y - 1.2).toFixed(2)}px,0)`;
+  const ch_ = t < S[1] ? 1 : 0, cs = `scale(${(1 - .14*at('cu.d', t)).toFixed(3)})`;
+  curSvg.style.transform = curHand.style.transform = cs;
+  curSvg.style.opacity = 1 - ch_; curHand.style.opacity = ch_;
+
+  /* timeline: past segments full, the current one filling, the rest light */
+  let step = 0;
+  segFill.forEach((e,i) => {
+    if (t >= S[i]) step = i;
+    e.style.clipPath = `inset(0 ${(100 - 100*clamp((t - S[i])/(S[i+1] - S[i]))).toFixed(2)}% 0 0)`;
+  });
+  const sg = G.seg[step], fr = clamp((t - S[step])/(S[step+1] - S[step]));
+  knob.style.transform = `translate3d(${(sg.x + sg.w*fr - 6).toFixed(2)}px,${sg.y - 3}px,0)`;
+  if (step !== stepShown) {
+    stepShown = step;
+    segBtns.forEach((b,i) => {
+      b.classList.toggle('on', i === step);
+      if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+  }
+}
+
+/* ---------- run ---------- */
+build();
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = new URLSearchParams(location.search).get('t');
+let now = 0, last = 0, raf = 0, seen = true, paused = false;
+const wrapT = t => ((t % T) + T) % T;
+function tick(ts) {
+  const dt = Math.max(0, Math.min(64, ts - last)); last = ts;
+  now = (now + dt) % T; render(now);
+  raf = requestAnimationFrame(tick);
+}
+/* one place decides whether the clock runs: not paused, in view, motion allowed */
+function sync() {
+  cancelAnimationFrame(raf); raf = 0;
+  sc.classList.toggle('still', mq.matches);
+  pp.classList.toggle('paused', paused); pp.setAttribute('aria-label', paused ? 'play' : 'pause');
+  layout(); render(now);
+  if (paused || mq.matches || !seen || frozen !== null || document.hidden) return;
+  last = performance.now(); raf = requestAnimationFrame(tick);
+}
+function seek(t) { now = wrapT(t); last = performance.now(); render(now); }
+
+pp.addEventListener('click', () => { paused = !paused; sync(); });
+/* a segment jumps to its start while playing, and to its finished frame while paused */
+segBtns.forEach((b,i) => b.addEventListener('click', () => seek(paused || mq.matches ? RESTS[i] : S[i])));
+
+new ResizeObserver(() => { layout(); render(now); }).observe(stage);
+new IntersectionObserver(es => { seen = es[0].isIntersecting; sync(); }).observe(sc);
+document.addEventListener('visibilitychange', sync);
+mq.addEventListener('change', () => { if (mq.matches) now = REST; sync(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); render(now); });
+
+if (frozen !== null) now = wrapT(+frozen || 0); else if (mq.matches) now = REST;
+sync();
+window.__showcase = {
+  T, S, REST, RESTS,
+  seek(t) { paused = true; sync(); seek(t); },
+  play() { paused = false; sync(); },
+  pause() { paused = true; sync(); },
+  get now() { return now; }, get playing() { return !!raf; },
+};
+})();
+</script>
+</body>
+</html>
