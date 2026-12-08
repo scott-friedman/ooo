@@ -230,23 +230,31 @@ const seqOf = a => a.seq || a.frames.map((_, k) => [k, 1000 / (a.fps || 8)]);
 const seqLen = q => q.reduce((t, [, d]) => t + d, 0);
 function frameAt(q, t) { t %= seqLen(q); for (const [k, d] of q) { if (t < d) return k; t -= d; } return 0; }
 const looping = new Map(); // el -> { q, t0, stopAt }
+// every frame loaded and decoded, so a loop never skips or flashes a frame on its first pass
+const framesReady = imgs => Promise.all([...imgs].map(img => {
+  if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+  return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+}));
 function startLoop(el, it) {
   if (reduce || !it?.anim) return;
   const e = looping.get(el);
   if (e) { e.stopAt = null; return; }
-  for (const img of el.querySelectorAll('img[data-src]')) { img.src = img.dataset.src; img.removeAttribute('data-src'); } // hover-only frames load on first play
-  const q = seqOf(it.anim);
-  looping.set(el, { q, t0: performance.now() - q[0][1], stopAt: null }); // skip the opening rest so it reacts at once
+  const q = seqOf(it.anim), entry = { q, t0: null, stopAt: null };
+  looping.set(el, entry);
+  // the clock starts once every frame is ready, skipping the opening rest so it reacts at once
+  framesReady(el.children).then(() => { if (looping.get(el) === entry) entry.t0 = performance.now() - q[0][1]; });
   if (looping.size === 1) requestAnimationFrame(loopTick);
 }
 function stopLoop(el) {
   const e = looping.get(el); if (!e) return;
+  if (e.t0 === null) { looping.delete(el); setViews(el.children, 0); return; } // never started
   const T = seqLen(e.q); e.stopAt = e.t0 + Math.ceil((performance.now() - e.t0) / T) * T;
 }
 function loopTick(now) {
   for (const [el, e] of looping) {
-    if (e.stopAt && now >= e.stopAt) { setViews(el.children, 0); looping.delete(el); }
-    else { const k = frameAt(e.q, now - e.t0), img = el.children[k]; setViews(el.children, img?.complete && img.naturalWidth ? k : 0); } // rest until a frame has loaded
+    if (e.t0 === null) setViews(el.children, 0); // waiting for its frames
+    else if (e.stopAt && now >= e.stopAt) { setViews(el.children, 0); looping.delete(el); }
+    else setViews(el.children, frameAt(e.q, now - e.t0));
   }
   if (looping.size) requestAnimationFrame(loopTick);
 }
@@ -258,7 +266,10 @@ view.addEventListener('pointerout', e => {
   const t = e.target.closest('.tile'); if (!t || t.contains(e.relatedTarget)) return;
   const el = t.querySelector('.anim'); if (el) stopLoop(el);
 });
+const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
 const animIO = new IntersectionObserver(es => es.forEach(e => {
+  // a loop on screen fetches its frames while the page is idle, so its first hover plays at once
+  if (e.isIntersecting && e.target.querySelector('img[data-src]')) idle(() => framesReady(e.target.children));
   if (!coarse) return;
   if (e.isIntersecting) startLoop(e.target, itemOf(e.target)); else stopLoop(e.target);
 }), { threshold: 0.8 });
@@ -465,8 +476,9 @@ addEventListener('keydown', e => {
 // The detail view is the same icon, big. With angle shots, it turns as you drag across
 // it or move the cursor; a placeholder sprite strip turns the same way. No 3D models.
 let detailItem = null, dragX = null, dAngle = 0.5, dTarget = 0.5;
+let detailT0 = null; // the open item's loop clock: starts when its frames are ready, at the first move
 function showDetail(it) {
-  detailItem = it; dAngle = dTarget = 0.5;
+  detailItem = it; dAngle = dTarget = 0.5; detailT0 = null;
   if (!detailRaf) detailRaf = requestAnimationFrame(detailTick);
   stage.innerHTML = it.anim
     ? `<div class="d-views d-anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</div>`
@@ -474,6 +486,7 @@ function showDetail(it) {
     ? `<div class="d-views">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</div>`
     : it.png ? `<img alt="" src="${esc(it.png)}">`
     : `<div class="d-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></div>`;
+  if (it.anim) { const q = seqOf(it.anim); framesReady(stage.querySelector('.d-anim').children).then(() => { if (detailItem === it) detailT0 = performance.now() - q[0][1]; }); }
 }
 stage.addEventListener('pointerdown', e => { dragX = e.clientX; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointerup', () => { dragX = null; });
@@ -488,7 +501,7 @@ function detailTick() {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.08;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v && v.classList.contains('d-anim')) { if (!reduce) setViews(v.children, frameAt(seqOf(detailItem.anim), performance.now())); }
+    if (v && v.classList.contains('d-anim')) { if (!reduce) setViews(v.children, detailT0 === null ? 0 : frameAt(seqOf(detailItem.anim), performance.now() - detailT0)); }
     else if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
