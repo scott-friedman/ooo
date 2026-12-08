@@ -20,7 +20,7 @@ const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.local
 
 // ---------- tiles ----------
 const tile = (it, opts = {}) => {
-  const sub = it.kind === 'place' ? `${it.when || fmtDate(it.date)} · ${it.where}` : '';
+  const sub = it.kind === 'place' ? it.where : ''; // same as the open view: name, then place
   const art = it.pickup
     ? `<span class="icon flat fig-icon" style="background-image:url('${esc(it.png)}')"></span>`
     : it.anim
