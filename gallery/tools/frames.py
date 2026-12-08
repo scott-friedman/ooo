@@ -30,6 +30,11 @@ def fit(srcs):
     return w, k, cx, cy
 
 def place(im, w, k, cx, cy):
+    # Fade the source's own edges to white first: when an item is shrunk to fit, the
+    # source square's border lands inside the frame and a floor shadow running off it
+    # would show as a hard straight edge.
+    a = np.asarray(im).astype(np.float32)
+    im = Image.fromarray((255 - (255 - a) * mask(im.size[0])).round().astype(np.uint8))
     out = Image.new('RGB', (w, w), 'white')
     sm = im.resize((round(w * k), round(w * k)), Image.LANCZOS)
     out.paste(sm, (round(w / 2 - cx * k), round(w / 2 - cy * k)))
