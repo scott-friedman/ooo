@@ -1,6 +1,6 @@
 // Detail-dialog live panels. Each panel starts with a loading state, fetches data
 // via live.js, and falls back to a quiet "—" when data is unavailable.
-import { API_BASE, getJSON, rtdb, dash, el } from './live.js';
+import { API_BASE, SNAPSHOT, getJSON, rtdb, dash, el } from './live.js';
 
 const FOOBOS_CONCERTS = 'https://foobos.net/api/public/users/scott/concerts';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -236,7 +236,7 @@ async function renderGuitar(root, myGen) {
     e &&
     typeof e === 'object' &&
     typeof e.url === 'string' &&
-    e.url.trim().startsWith('https://') &&
+    (e.url.trim().startsWith('https://') || (SNAPSHOT && e.url.startsWith(SNAPSHOT))) &&
     (e.type === 'dropbox' || e.type === 'audio')
   );
 
@@ -291,6 +291,7 @@ function nonEmpty(v) {
 
 function safeHttpUrl(v) {
   const s = nonEmpty(v);
+  if (s && SNAPSHOT && s.startsWith(SNAPSHOT)) return s; // a file saved with the preview
   return s && /^https?:\/\//i.test(s) ? s : null;
 }
 
@@ -844,6 +845,11 @@ function renderContact(root, myGen) {
       const name = nameInput.value.trim();
       const message = msgInput.value.trim();
       if (!message) return;
+      if (SNAPSHOT) {
+        // A claude.ai preview can't send anything; the live site can.
+        statusEl.textContent = 'notes send from scottfriedman.ooo, not from this preview. email works.';
+        return;
+      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'sending…';

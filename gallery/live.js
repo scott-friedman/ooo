@@ -6,11 +6,21 @@ export const API_BASE =
 
 export const FIREBASE = 'https://scottfriedman-f400d-default-rtdb.firebaseio.com';
 
+// A claude.ai artifact preview may not fetch other hosts. tools/build-preview.sh
+// saves every panel's data under data/ and sets data-snapshot="data/" on <html>;
+// then getJSON reads the saved copy instead of the network.
+export const SNAPSHOT =
+  (typeof document !== 'undefined' && document.documentElement?.dataset?.snapshot) || '';
+
+export function snapKey(url) {
+  return url.replace(/^https?:\/\//, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 150) + '.json';
+}
+
 export async function getJSON(url, { timeout = 6000 } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
+    const res = await fetch(SNAPSHOT ? SNAPSHOT + snapKey(url) : url, { signal: ctrl.signal });
     if (!res.ok) return null;
     return await res.json();
   } catch {
