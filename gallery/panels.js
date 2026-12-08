@@ -451,13 +451,14 @@ function rankedList(entries, countKey, limit) {
   return items.length ? el('ul', { class: 'dp-rows' }, ...items) : null;
 }
 
-function barList(entries, countKey) {
+function barList(entries, countKey, opts = {}) {
   if (!Array.isArray(entries)) return null;
   const rows = [];
   for (const entry of entries) {
     const yr = entry?.year != null ? String(entry.year).trim() : '';
     const count = finiteNum(entry?.[countKey]);
     if (!yr || count == null) continue;
+    if (opts.from && Number(yr) < opts.from) continue;
     rows.push({ yr, count });
   }
   if (!rows.length) return null;
@@ -466,8 +467,8 @@ function barList(entries, countKey) {
   return el('ul', { class: 'dp-bars' },
     rows.map(r => {
       const pct = Math.max(0, Math.min(100, (r.count / max) * 100));
-      return el('li', { class: 'dp-bar-row' },
-        el('span', { class: 'dp-bar-yr' }, r.yr),
+      return el('li', { class: r.yr === opts.partial ? 'dp-bar-row is-partial' : 'dp-bar-row' },
+        el('span', { class: 'dp-bar-yr' }, r.yr === opts.partial ? `${r.yr}*` : r.yr),
         el('span', { class: 'dp-bar-track', 'aria-hidden': 'true' },
           el('span', { class: 'dp-bar-fill', style: `width:${pct.toFixed(1)}%` }),
         ),
@@ -637,8 +638,11 @@ async function renderKef(root, myGen) {
   }
 
   if (!skipAllTime) {
-    const bars = barList(data.perYear, 'plays');
-    if (bars) nodes.push(section('per year', bars));
+    // Scott 12/8: say what the bars count, start at 2019 (little Spotify before that), and mark 2026
+    // as partial: the full history export runs to Apr 4 2026, and live plays are only kept since Dec 7.
+    const bars = barList(data.perYear, 'plays', { from: 2019, partial: '2026' });
+    if (bars) nodes.push(section('songs played per year on spotify', bars,
+      el('p', { class: 'dp-note' }, '* 2026 is missing april to early december for now.')));
   }
 
   if (!nodes.length) {

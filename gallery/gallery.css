@@ -159,6 +159,8 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .dp-bar-n{text-align:right}
 .dp-bar-track{display:block;height:4px;background:var(--line);overflow:hidden}
 .dp-bar-fill{display:block;height:100%;background:var(--mute)}
+.dp-bar-row.is-partial .dp-bar-fill{opacity:.45}
+.dp-bars + .dp-note{margin:6px 0 0;font-size:11px}
 .dp-wo{padding:3px 0}
 .dp-wo-hd{display:flex;align-items:baseline;gap:8px}
 .dp-wo-date{flex:0 0 4.2em;color:var(--mute);font-variant-numeric:tabular-nums}
