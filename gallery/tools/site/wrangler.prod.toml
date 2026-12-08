@@ -1,0 +1,25 @@
+# The gallery at scottfriedman.ooo (and www): an assets-only Cloudflare
+# Worker. The old 3D room keeps narrower routes for the pages still linked
+# from elsewhere (the Denver recap, /alfa, ...), and more specific routes win.
+#   PROD=1 sh gallery/tools/site/deploy.sh
+#
+# Routes on the zone (most specific wins):
+#   ooo-site     scottfriedman.ooo/*, www.scottfriedman.ooo/*   (this)
+#   room         /room/*, /_next/*, /basis/*, /alfa*, /model-credits.txt,
+#                /vinext-client-entry-manifest.json (apex and www), set with
+#                `wrangler triggers deploy` on a copy of the room's config
+#   trip-follow  /9c4280829d785bc530ec887d9d845caf*, /f9133b6c473308ba8bc06d9a801b8785*
+# Back to the room: give this worker `routes = []` and deploy, then run
+# `wrangler triggers deploy` with ~/room/dist/server/wrangler.json.
+# Note: a plain room deploy from ~/room now fails on the scottfriedman.ooo/*
+# route (this worker owns it) instead of taking the site back.
+name = "ooo-site"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [
+  { pattern = "scottfriedman.ooo/*", zone_name = "scottfriedman.ooo" },
+  { pattern = "www.scottfriedman.ooo/*", zone_name = "scottfriedman.ooo" },
+]
+
+[assets]
+directory = "./dist"
