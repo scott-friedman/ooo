@@ -3,6 +3,10 @@
 # gallery.scottfriedman.ooo. The live copy fetches real data (no snapshot).
 set -e
 S=$(cd "$(dirname "$0")" && pwd); G=$(cd "$S/../.." && pwd); D="$S/dist"
+# Never ship a half-finished merge: unmerged files or conflict markers stop the deploy.
+if [ -n "$(git -C "$G" diff --name-only --diff-filter=U)" ] || grep -lq '^<<<<<<< ' "$G"/*.html "$G"/*.css "$G"/*.js; then
+  echo "deploy.sh: unfinished merge in gallery/; finish it first" >&2; exit 1
+fi
 rm -rf "$D"; mkdir -p "$D"
 cp "$G"/index.html "$G"/*.css "$G"/*.js "$D"/
 cp "$G"/*.webp "$D"/ 2>/dev/null || true
