@@ -8,7 +8,7 @@ LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one
 */
 :root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;--cell:clamp(104px,12vw,168px)}
 /* icon size slider (prototype control): sets --cell in px */
-.shuffle{margin-left:auto;margin-right:20px;color:var(--mute);padding:10px 0}.shuffle:hover{color:var(--ink)}
+.shuffle{margin-left:auto;color:var(--mute);padding:10px 0}.shuffle:hover{color:var(--ink)}
 .size{display:flex;align-items:center;gap:8px;color:var(--mute);margin-right:24px}
 .size input{width:110px;accent-color:var(--ink)}
 .shuffle[hidden],.size[hidden]{display:none}
@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:16px;padding:18px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
 .name{font-size:13px}
 .top-loc{font-size:13px;color:var(--mute)}   /* where he lives, beside the name (Scott 12/8) */
-@media (max-width:700px){.top-loc{flex-basis:100%;margin-top:-12px;font-size:12px}}   /* phones: name + pill on one line, location under */
+@media (max-width:700px){.top-loc{order:3;flex-basis:100%;margin-top:-12px;font-size:12px}.shuffle{order:2}}   /* phones: name + pill on one line, location under */
 .layouts,.menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
 .layouts a,.menu a{color:var(--mute);padding:10px 0}
 .layouts a[aria-current]{color:var(--ink)}
@@ -60,13 +60,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .tile .lbl{display:block;height:2.9em;color:var(--ink);opacity:0;transition:opacity .2s}
 .tile .lbl i{display:block;font-style:normal;color:var(--mute)}
 .tile:hover .lbl,.tile:focus-visible .lbl,.show-labels .tile .lbl{opacity:1}
-/* spotlight (resume, until first opened): a warm pool of light behind it and its label showing */
+/* spotlight (resume): a literal stage light, kept soft (Scott 12/8): a warm beam from above with feathered
+   edges and a pool of light on the floor. It warms up once when the page opens, then breathes very slowly. */
 .tile.spot{isolation:isolate}
-.tile.spot::before{content:"";position:absolute;left:-8%;right:-8%;top:-6%;aspect-ratio:1;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.38),rgba(255,206,110,.12) 55%,rgba(255,206,110,0));animation:spot-breathe 3.6s ease-in-out infinite}
-@keyframes spot-breathe{50%{opacity:.6;transform:scale(.96)}}
+.tile.spot::before,.tile.spot::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.tile.spot::before{left:-6%;right:-6%;top:-12%;bottom:12%;
+  background:conic-gradient(from 158deg at 50% -18%,rgba(255,210,130,0) 0deg,rgba(255,210,130,.36) 13deg,rgba(255,210,130,.36) 31deg,rgba(255,210,130,0) 44deg);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 82%,transparent);
+  animation:spot-on 1.6s ease-out both,spot-breathe 6s ease-in-out 1.6s infinite}
+.tile.spot::after{left:6%;right:6%;bottom:9%;height:15%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,198,105,.5),rgba(255,206,120,.18) 62%,rgba(255,206,120,0));
+  animation:spot-on 1.6s ease-out .25s both}
+@keyframes spot-on{0%{opacity:0}35%{opacity:.55}45%{opacity:.35}100%{opacity:1}}
+@keyframes spot-breathe{50%{opacity:.78}}
 .tile.spot .lbl{opacity:1}
 .tile.spot .lbl i{color:#b7791f}
-@media (prefers-reduced-motion:reduce){.tile.spot::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.tile.spot::before,.tile.spot::after{animation:none}}
 /* touch screens never show the hover label, so don't hold space for it */
 @media (hover:none){.tile:not(.spot) .lbl{height:0;overflow:hidden}}
 .tile:hover .icon{scale:1.07}
