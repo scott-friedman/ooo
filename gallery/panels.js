@@ -1121,7 +1121,7 @@ function renderResume(root) {
           'ran order flow for north american retail accounts: launch orders, quotes, fill rates and deliveries.',
           'reached 100% fulfillment on locked-volume campaigns.',
           'built a library of excel tools on live order data that turned manual reconciliation, upload building and customer reporting into one-click steps.',
-          'wrote user guides, an interactive training course and nine account handoff guides so teammates could run the tools.',
+          'cut manual checks down to flagged exceptions and planned new-item orders to land by release day, with shortages and overages shown up front.',
         ], 'lego');
         const tools = [['match', 'reservations vs. real orders'], ['launch', 'new-item order scheduler'], ['upload', 'order forms to one upload file'], ['emails', 'weekly customer update emails']];
         // preview cards (Scott picked option B): a still of each tool, a play badge, its name
