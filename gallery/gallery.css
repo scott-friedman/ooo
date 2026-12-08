@@ -211,7 +211,7 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .d-strip{min-width:0;grid-column:1/-1;grid-row:1;align-self:stretch;margin:0 calc(max(3vw,16px) + 56px);display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .d-strip::-webkit-scrollbar{display:none}
-.d-strip::before,.d-strip::after{content:'';flex:none;width:calc(50% - 34px)}
+.ds-set{display:flex;align-items:center;gap:6px;flex:none}
 .d-strip[hidden]{display:none}
 .d-th{flex:none;width:56px;height:56px;padding:0;opacity:.4;transition:opacity .2s,transform .25s}
 .d-th img,.d-th-sprite{display:block;width:100%;height:100%;object-fit:contain;background-repeat:no-repeat;background-position:50% 0}
@@ -227,7 +227,8 @@ textarea.dp-field{resize:vertical;min-height:84px}
   .detail.is-page:not([hidden]){display:flex;justify-content:center;align-items:flex-start}
   .d-stage{height:56vh}
   .d-info{grid-column:1;grid-row:3}
-  .d-strip{position:sticky;top:0;z-index:3;background:var(--bg);margin:0 60px}
+  /* scrolls away with the page: pinned, it slid over the big icon and clipped it */
+  .d-strip{position:relative;z-index:3;margin:0 60px}
   .d-close{position:fixed}
   .d-th{width:46px;height:46px}
   .d-nav{margin-bottom:4px}
