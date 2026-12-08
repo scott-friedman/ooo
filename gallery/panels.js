@@ -1115,7 +1115,7 @@ function renderResume(root) {
         ], 'lego');
         const tools = [['match', 'quote-to-order reconciliation'], ['launch', 'new-item order scheduling and plan tracking'], ['upload', 'customer order forms to system upload'], ['emails', 'weekly delivery and backorder emails']];
         // preview cards (Scott picked option B): a still of each tool, a play badge, its name
-        li.append(toolCards('see how the tools i built worked', tools));
+        li.append(toolCards('try the tools', tools));
         return li;
       })(),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
