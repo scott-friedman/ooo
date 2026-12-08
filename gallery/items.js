@@ -20,7 +20,7 @@ export const ITEMS = [
   { id: 'tesla', panel: 'tesla', anim: A('model3', 5, '0:700 1:200 0:140 1:600 4:1100'), kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', views: ['icons/model3-gemini-a0.webp', 'icons/model3-gemini-a1.webp', 'icons/model3-gemini-a2.webp', 'icons/model3-gemini-a3.webp', 'icons/model3-gemini-a4.webp'] },
   { id: 'foobos', kind: 'me', name: 'foobos', line: 'the live music guide built on the side.', anim: A('foobos', 4, '0:900 1:110 0:400 2:550 3:320 2:220 3:320 2:450'), png: 'icons/foobos-anim-0.webp' },
   { id: 'records', panel: 'records', kind: 'me', name: 'records', line: 'about 250 of them, heavy on japanese city pop.', anim: A('records', 6, '0:600 1:220 2:280 3:150 4:150 5:150 3:150 4:150 5:150 3:150 4:150 5:500'), png: 'icons/records-anim-0.webp' },
-  { id: 'concerts', kind: 'me', name: 'concerts', line: 'every show, stub by stub. 108 of them phish.', anim: A('concerts', 4, '0:600 1:260 2:260 3:900'), png: 'icons/concerts-anim-0.webp' },
+  { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', line: 'every show, stub by stub. 108 of them phish.', anim: A('concerts', 4, '0:600 1:260 2:260 3:900'), png: 'icons/concerts-anim-0.webp' },
   { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', line: 'the cat. she will hiss at you.', anim: A('tot', 4, '0:900 1:220 2:160 3:800 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
   { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', line: 'push, pull, legs since 2015.', anim: A('lifting', 4, '0:700 1:320 2:320 3:800'), png: 'icons/lifting-anim-0.webp' },
   { id: 'lego', kind: 'me', name: 'lego', line: 'the day job.', anim: A('lego', 4, '0:700 1:320 2:380 3:1100'), png: 'icons/lego-anim-0.webp' },

@@ -228,7 +228,9 @@ const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').f
 
 // ---------- detail view ----------
 const det = $('#detail'), stage = $('#d-stage'), panelEl = $('#d-panel');
-let order = [], idx = 0, lastFocus = null, panelsMod = null, panelSeq = 0;
+const dKind = $('#d-kind'), dName = $('#d-name'), dMeta = $('#d-meta'), dLine = $('#d-line'), dSample = $('#d-sample');
+const dNav = $('.d-nav'), dPrev = $('#d-prev'), dNext = $('#d-next');
+let order = [], idx = 0, lastFocus = null, panelsMod = null, panelSeq = 0, detailMode = 'item';
 view.addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (c) { filterKind = c.dataset.f; render(); return; }
@@ -236,39 +238,84 @@ view.addEventListener('click', e => {
   order = [...view.querySelectorAll('.tile')].map(x => x.dataset.id);
   lastFocus = t; open(order.indexOf(t.dataset.id));
 });
+function mountPanel(kind, item, seq) {
+  import('./panels.js').then(mod => {
+    panelsMod = mod;
+    if (det.hidden || seq !== panelSeq) return;
+    mod.renderPanel(kind, panelEl, item);
+  }).catch(() => {});
+}
 function open(i) {
   idx = (i + order.length) % order.length;
   const it = ITEMS.find(x => x.id === order[idx]);
   const seq = ++panelSeq;
+  detailMode = 'item';
+  det.classList.remove('is-page');
   panelsMod?.stopPanels();
   panelEl.textContent = '';
-  $('#d-kind').textContent = it.kind === 'place' ? 'place' : 'me';
-  $('#d-name').textContent = it.name;
-  $('#d-meta').textContent = it.kind === 'place' ? it.where : '';
-  $('#d-line').textContent = it.line || '';
-  $('#d-sample').hidden = !it.sample;
+  stage.hidden = false;
+  dKind.hidden = false;
+  dMeta.hidden = false;
+  dLine.hidden = false;
+  dNav.hidden = false;
+  dPrev.hidden = false;
+  dNext.hidden = false;
+  dKind.textContent = it.kind === 'place' ? 'place' : 'me';
+  dName.textContent = it.name;
+  dMeta.textContent = it.kind === 'place' ? it.where : '';
+  dLine.textContent = it.line || '';
+  dSample.hidden = !it.sample;
   det.hidden = false; document.body.style.overflow = 'hidden';
   $('#d-close').focus();
   showDetail(it);
-  if (it.panel) {
-    import('./panels.js').then(mod => {
-      panelsMod = mod;
-      if (det.hidden || seq !== panelSeq) return;
-      mod.renderPanel(it.panel, panelEl, it);
-    }).catch(() => {});
-  }
+  if (it.panel) mountPanel(it.panel, it, seq);
+}
+function openPage(kind) {
+  const seq = ++panelSeq;
+  detailMode = 'page';
+  detailItem = null;
+  det.classList.add('is-page');
+  panelsMod?.stopPanels();
+  panelEl.textContent = '';
+  stage.textContent = '';
+  stage.hidden = true;
+  dKind.hidden = true;
+  dMeta.hidden = true;
+  dLine.hidden = true;
+  dSample.hidden = true;
+  dNav.hidden = true;
+  dPrev.hidden = true;
+  dNext.hidden = true;
+  dKind.textContent = '';
+  dMeta.textContent = '';
+  dLine.textContent = '';
+  dName.textContent = kind;
+  det.hidden = false; document.body.style.overflow = 'hidden';
+  $('#d-close').focus();
+  mountPanel(kind, null, seq);
 }
 function close() {
   panelSeq++;
+  detailItem = null;
   panelsMod?.stopPanels();
-  det.hidden = true; document.body.style.overflow = ''; lastFocus?.focus();
+  det.hidden = true; det.classList.remove('is-page'); document.body.style.overflow = ''; lastFocus?.focus();
 }
+document.querySelectorAll('.menu a[href="#about"], .menu a[href="#contact"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    lastFocus = a;
+    openPage(a.getAttribute('href').slice(1));
+  });
+});
 $('#d-close').onclick = close;
-$('#d-prev').onclick = () => open(idx - 1);
-$('#d-next').onclick = () => open(idx + 1);
+dPrev.onclick = () => open(idx - 1);
+dNext.onclick = () => open(idx + 1);
 addEventListener('keydown', e => {
   if (det.hidden) return;
-  if (e.key === 'Escape') close();
+  if (e.key === 'Escape') { close(); return; }
+  if (detailMode !== 'item' || !order.length) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.key === 'ArrowLeft') open(idx - 1);
   if (e.key === 'ArrowRight') open(idx + 1);
 });

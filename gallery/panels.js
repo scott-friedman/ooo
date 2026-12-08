@@ -2,7 +2,9 @@
 // via live.js, and falls back to a quiet "—" when data is unavailable.
 import { API_BASE, getJSON, rtdb, dash, el } from './live.js';
 
+const FOOBOS_CONCERTS = 'https://foobos.net/api/public/users/scott/concerts';
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const STATUS_LABELS = {
   rdy: 'ready',
@@ -283,7 +285,121 @@ async function renderGuitar(root, myGen) {
   root.replaceChildren(list);
 }
 
-function renderRecords(root, item) {
+function nonEmpty(v) {
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
+}
+
+function safeHttpUrl(v) {
+  const s = nonEmpty(v);
+  return s && /^https?:\/\//i.test(s) ? s : null;
+}
+
+function fmtInt(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function fmtHours(h) {
+  const rounded = h >= 100 ? Math.round(h) : Math.round(h * 10) / 10;
+  return `${rounded.toLocaleString('en-US')} h`;
+}
+
+function formatLb(lb) {
+  const n = finiteNum(lb);
+  if (n != null) return String(Math.round(n * 100) / 100);
+  if (typeof lb === 'string') return lb.trim().replace(/\.0+$/, '');
+  return '';
+}
+
+function extractYear(v) {
+  if (typeof v === 'number' && Number.isFinite(v)) return String(Math.trunc(v));
+  if (typeof v === 'string') {
+    const m = v.match(/\b(\d{4})\b/);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+function parseIsoDate(iso) {
+  if (typeof iso !== 'string') return null;
+  const m = iso.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return { y, mo, d };
+}
+
+function formatIsoMonDay(iso) {
+  const p = parseIsoDate(iso);
+  return p ? `${MONTHS[p.mo - 1]} ${p.d}` : (nonEmpty(iso) || '');
+}
+
+function formatIsoMonDayYear(iso) {
+  const p = parseIsoDate(iso);
+  return p ? `${MONTHS[p.mo - 1]} ${p.d} ${p.y}` : (nonEmpty(iso) || '');
+}
+
+function formatUpdatedMonDay(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim())) {
+    return formatIsoMonDay(v.trim());
+  }
+  const d = typeof v === 'number' ? new Date(v < 1e12 ? v * 1000 : v) : new Date(v);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+function section(title, ...children) {
+  return el('div', { class: 'dp-sec' },
+    el('p', { class: 'dp-hd' }, title),
+    ...children,
+  );
+}
+
+function rankedList(entries, countKey, limit) {
+  if (!Array.isArray(entries)) return null;
+  const items = [];
+  for (const entry of entries) {
+    if (items.length >= limit) break;
+    const name = nonEmpty(entry?.name);
+    if (!name) continue;
+    const c = finiteNum(entry?.[countKey]);
+    items.push(el('li', { class: 'dp-row' },
+      el('span', { class: 'dp-item-name' }, name),
+      el('span', { class: 'dp-item-val' }, c != null ? fmtInt(c) : '—'),
+    ));
+  }
+  return items.length ? el('ul', { class: 'dp-rows' }, ...items) : null;
+}
+
+function barList(entries, countKey) {
+  if (!Array.isArray(entries)) return null;
+  const rows = [];
+  for (const entry of entries) {
+    const yr = entry?.year != null ? String(entry.year).trim() : '';
+    const count = finiteNum(entry?.[countKey]);
+    if (!yr || count == null) continue;
+    rows.push({ yr, count });
+  }
+  if (!rows.length) return null;
+  const max = Math.max(0, ...rows.map(r => r.count));
+  if (max <= 0) return null;
+  return el('ul', { class: 'dp-bars' },
+    rows.map(r => {
+      const pct = Math.max(0, Math.min(100, (r.count / max) * 100));
+      return el('li', { class: 'dp-bar-row' },
+        el('span', { class: 'dp-bar-yr' }, r.yr),
+        el('span', { class: 'dp-bar-track', 'aria-hidden': 'true' },
+          el('span', { class: 'dp-bar-fill', style: `width:${pct.toFixed(1)}%` }),
+        ),
+        el('span', { class: 'dp-bar-n' }, fmtInt(r.count)),
+      );
+    }),
+  );
+}
+
+function buildDiscogsLinks(item) {
   const links = [
     el('li', null, el('a', {
       href: 'https://www.discogs.com/user/Friedmannn_/collection',
@@ -291,33 +407,466 @@ function renderRecords(root, item) {
       rel: 'noopener',
     }, 'collection on discogs')),
   ];
-  if (item?.discogs && typeof item.discogs === 'string' && /^https?:\/\//.test(item.discogs)) {
+  const itemUrl = safeHttpUrl(item?.discogs);
+  if (itemUrl) {
     links.push(el('li', null, el('a', {
-      href: item.discogs,
+      href: itemUrl,
       target: '_blank',
       rel: 'noopener',
     }, 'this pressing on discogs')));
   }
-  root.replaceChildren(el('ul', { class: 'dp-links' }, ...links));
+  return el('ul', { class: 'dp-links' }, ...links);
 }
 
-const API_ENDPOINTS = {
-  kef: '/spotify/stats',
-  lifting: '/lifting',
-  tesla: '/tesla/stats',
-};
-
-async function renderApiStub(kind, root, myGen) {
+async function renderRecords(root, item, myGen) {
   setLoading(root);
-  const data = await getJSON(API_BASE + API_ENDPOINTS[kind]);
+  const data = await getJSON(API_BASE + '/records');
   if (myGen !== gen) return;
-  if (data == null) {
+
+  const linksEl = buildDiscogsLinks(item);
+  const records = Array.isArray(data?.records)
+    ? data.records.filter(r => r && typeof r === 'object')
+    : [];
+
+  if (!records.length) {
+    root.replaceChildren(linksEl);
+    return;
+  }
+
+  const count = finiteNum(data?.count) ?? records.length;
+  const emptyNote = el('p', { class: 'dp-empty', hidden: true }, '—');
+
+  const cards = records.map(r => {
+    const artist = nonEmpty(r.artist) || '';
+    const title = nonEmpty(r.title) || '';
+    const label = nonEmpty(r.label) || '';
+    const yearNum = finiteNum(r.year);
+    const yearRaw = nonEmpty(r.year);
+    const yearStr = yearNum != null && yearNum > 0
+      ? String(Math.trunc(yearNum))
+      : (yearRaw && yearRaw !== '0' ? yearRaw : '');
+    const alt = [artist, title].filter(Boolean).join(' – ');
+    const thumbUrl = safeHttpUrl(r.thumb);
+    const thumbBox = el('span', { class: 'dp-rec-thumb' },
+      thumbUrl ? el('img', { src: thumbUrl, loading: 'lazy', alt }) : null,
+    );
+    const meta = [
+      el('span', { class: 'dp-rec-artist' }, artist || '—'),
+      title ? el('span', { class: 'dp-rec-title' }, title) : null,
+      yearStr ? el('span', { class: 'dp-rec-year' }, yearStr) : null,
+    ];
+    const idStr = r.id != null && /^\d+$/.test(String(r.id).trim()) ? String(r.id).trim() : null;
+    const node = idStr
+      ? el('a', {
+          class: 'dp-rec',
+          href: `https://www.discogs.com/release/${idStr}`,
+          target: '_blank',
+          rel: 'noopener',
+        }, thumbBox, ...meta)
+      : el('div', { class: 'dp-rec' }, thumbBox, ...meta);
+    return { node, hay: `${artist} ${title} ${label}`.toLowerCase() };
+  });
+
+  const search = el('input', {
+    type: 'search',
+    class: 'dp-search',
+    placeholder: 'search records',
+    'aria-label': 'search records',
+    onInput: e => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      for (const c of cards) {
+        const match = !q || c.hay.includes(q);
+        c.node.hidden = !match;
+        if (match) shown++;
+      }
+      emptyNote.hidden = shown > 0;
+    },
+  });
+
+  const grid = el('div', { class: 'dp-rec-grid' }, cards.map(c => c.node));
+
+  root.replaceChildren(
+    el('ul', { class: 'dp-rows' }, row('records', fmtInt(count))),
+    search,
+    grid,
+    emptyNote,
+    linksEl,
+  );
+}
+
+async function renderKef(root, myGen) {
+  setLoading(root);
+  const data = await getJSON(API_BASE + '/spotify/stats');
+  if (myGen !== gen) return;
+  if (!data || typeof data !== 'object') {
     setEmpty(root);
     return;
   }
-  // TODO: full layout for kef/lifting/tesla comes in a later step;
-  // the expected JSON shape from the API endpoints is unknown yet.
-  setEmpty(root);
+
+  const nodes = [];
+  const np = data.nowPlaying && typeof data.nowPlaying === 'object' ? data.nowPlaying : null;
+  const npTitle = nonEmpty(np?.track) || nonEmpty(np?.name);
+  const npArtist = nonEmpty(np?.artist);
+  if (npTitle) {
+    nodes.push(el('p', { class: 'dp-note' }, `now playing: ${npTitle}${npArtist ? ` — ${npArtist}` : ''}`));
+  }
+
+  const monthHours = finiteNum(data.month?.hours);
+  const allTimePlays = finiteNum(data.allTime?.plays);
+  const allTimeHours = finiteNum(data.allTime?.hours);
+  const allTimeSince = extractYear(data.allTime?.since);
+  const skipAllTime = allTimePlays === 0;
+
+  const summary = [];
+  if (monthHours != null) {
+    summary.push(row('this month', fmtHours(monthHours)));
+  } else if (data.month && typeof data.month === 'object') {
+    summary.push(row('this month', null));
+  }
+  if (!skipAllTime && (allTimePlays != null || allTimeHours != null)) {
+    const parts = [];
+    if (allTimePlays != null) parts.push(`${fmtInt(allTimePlays)} ${Math.round(allTimePlays) === 1 ? 'play' : 'plays'}`);
+    if (allTimeHours != null) parts.push(fmtHours(allTimeHours));
+    let val = parts.join(' · ');
+    if (allTimeSince) val = val ? `${val} since ${allTimeSince}` : `since ${allTimeSince}`;
+    summary.push(row('all time', val));
+  }
+  if (summary.length) {
+    nodes.push(el('ul', { class: 'dp-rows' }, ...summary));
+  }
+
+  const topMonth = rankedList(data.month?.topArtists, 'plays', 5);
+  if (topMonth) nodes.push(section('top artists this month', topMonth));
+
+  if (!skipAllTime) {
+    const topAll = rankedList(data.allTime?.topArtists, 'plays', 10);
+    if (topAll) nodes.push(section('top artists all time', topAll));
+  }
+
+  if (Array.isArray(data.recent)) {
+    const recentItems = [];
+    for (const r of data.recent) {
+      if (recentItems.length >= 5) break;
+      const track = nonEmpty(r?.track) || nonEmpty(r?.name);
+      const artist = nonEmpty(r?.artist);
+      if (!track && !artist) continue;
+      const text = track && artist ? `${track} — ${artist}` : (track || artist);
+      recentItems.push(el('li', { class: 'dp-recent-item' }, text));
+    }
+    if (recentItems.length) {
+      nodes.push(section('recently played', el('ul', { class: 'dp-recent' }, ...recentItems)));
+    }
+  }
+
+  if (!skipAllTime) {
+    const bars = barList(data.perYear, 'plays');
+    if (bars) nodes.push(section('per year', bars));
+  }
+
+  if (!nodes.length) {
+    setEmpty(root);
+    return;
+  }
+  root.replaceChildren(...nodes);
+}
+
+// Hevy titles carry plan scaffolding ("Mon Dec 7 — A2 BENCH DAY (40-55 min)").
+// Keep the day name only, lowercase to match the site.
+function cleanWorkoutTitle(t) {
+  const s = nonEmpty(t);
+  if (!s) return null;
+  return s
+    .replace(/^[A-Za-z]{3} [A-Za-z]{3} \d{1,2}\s*[—–-]\s*/, '')
+    .replace(/\s*\([^)]*min\)\s*$/i, '')
+    .trim()
+    .toLowerCase() || null;
+}
+
+async function renderLifting(root, myGen) {
+  setLoading(root);
+  const data = await getJSON(API_BASE + '/lifting');
+  if (myGen !== gen) return;
+  if (!data || typeof data !== 'object') {
+    setEmpty(root);
+    return;
+  }
+
+  const yearCount = finiteNum(data.year);
+  const totalCount = finiteNum(data.total);
+  const workouts = Array.isArray(data.workouts)
+    ? data.workouts.filter(w => w && typeof w === 'object').slice(0, 12)
+    : [];
+
+  if (yearCount == null && totalCount == null && !workouts.length) {
+    setEmpty(root);
+    return;
+  }
+
+  const nodes = [
+    el('ul', { class: 'dp-rows' },
+      row('this year', yearCount != null ? `${fmtInt(yearCount)} ${Math.round(yearCount) === 1 ? 'workout' : 'workouts'}` : null),
+      row('logged', totalCount != null ? fmtInt(totalCount) : null),
+    ),
+  ];
+
+  if (workouts.length) {
+    const items = workouts.map(w => {
+      const dateStr = formatIsoMonDay(w.date) || '—';
+      const titleStr = cleanWorkoutTitle(w.title) || '—';
+      const isPr = w.pr === true;
+      const hd = el('div', { class: 'dp-wo-hd' },
+        el('span', { class: 'dp-wo-date' }, dateStr),
+        el('span', { class: 'dp-wo-title' }, titleStr),
+        isPr ? el('span', { class: 'dp-tag' }, 'PR') : null,
+      );
+      let prList = null;
+      if (isPr && Array.isArray(w.prSets)) {
+        const lines = [];
+        for (const s of w.prSets) {
+          if (!s || typeof s !== 'object') continue;
+          const lift = nonEmpty(s.lift) || '';
+          const lb = formatLb(s.lb);
+          const reps = finiteNum(s.reps) != null ? String(s.reps) : (nonEmpty(s.reps) || '');
+          const setPart = lb && reps ? `${lb} lb × ${reps}` : (lb ? `${lb} lb` : (reps ? `× ${reps}` : ''));
+          const text = [lift, setPart].filter(Boolean).join(' ');
+          if (text) lines.push(el('li', { class: 'dp-pr' }, text));
+        }
+        if (lines.length) prList = el('ul', { class: 'dp-prs' }, ...lines);
+      }
+      return el('li', { class: 'dp-wo' }, hd, prList);
+    });
+    nodes.push(section('latest workouts', el('ul', { class: 'dp-workouts' }, ...items)));
+  }
+
+  root.replaceChildren(...nodes);
+}
+
+async function renderTesla(root, myGen) {
+  setLoading(root);
+  const data = await getJSON(API_BASE + '/tesla/stats');
+  if (myGen !== gen) return;
+  if (!data || typeof data !== 'object') {
+    setEmpty(root);
+    return;
+  }
+
+  const odo = finiteNum(data.odometer_mi);
+  const miMonth = finiteNum(data.mi_month);
+  const miYear = finiteNum(data.mi_year);
+  const whMonth = finiteNum(data.wh_per_mi_month);
+  const whLife = finiteNum(data.wh_per_mi_lifetime);
+  const drivesMonth = finiteNum(data.drives_month);
+
+  if (
+    odo == null &&
+    miMonth == null &&
+    miYear == null &&
+    whMonth == null &&
+    whLife == null &&
+    drivesMonth == null
+  ) {
+    setEmpty(root);
+    return;
+  }
+
+  const monthParts = [];
+  if (miMonth != null) monthParts.push(`${fmtInt(miMonth)} mi`);
+  if (drivesMonth != null) {
+    monthParts.push(`${fmtInt(drivesMonth)} ${Math.round(drivesMonth) === 1 ? 'drive' : 'drives'}`);
+  }
+
+  const effParts = [];
+  if (whMonth != null) effParts.push(`${fmtInt(whMonth)} Wh/mi this month`);
+  if (whLife != null) effParts.push(`${fmtInt(whLife)} Wh/mi lifetime`);
+
+  const nodes = [
+    el('ul', { class: 'dp-rows' },
+      row('odometer', odo != null ? `${fmtInt(odo)} mi` : null),
+      row('this month', monthParts.length ? monthParts.join(' · ') : null),
+      row('this year', miYear != null ? `${fmtInt(miYear)} mi` : null),
+      row('efficiency', effParts.length ? effParts.join(' · ') : null),
+    ),
+  ];
+
+  const updated = formatUpdatedMonDay(data.updatedAt);
+  if (updated) {
+    nodes.push(el('p', { class: 'dp-updated' }, `updated ${updated}`));
+  }
+
+  root.replaceChildren(...nodes);
+}
+
+function formatShow(s) {
+  if (!s || typeof s !== 'object') return null;
+  const artist = nonEmpty(s.artist);
+  const place = [nonEmpty(s.venue), nonEmpty(s.city)].filter(Boolean).join(', ');
+  const dateStr = formatIsoMonDayYear(s.date);
+  const parts = [artist, place, dateStr].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
+async function renderConcerts(root, myGen) {
+  setLoading(root);
+  const data = await getJSON(FOOBOS_CONCERTS);
+  if (myGen !== gen) return;
+
+  const foobosLink = el('ul', { class: 'dp-links dp-foot-links' },
+    el('li', null, el('a', {
+      href: 'https://foobos.net',
+      target: '_blank',
+      rel: 'noopener',
+    }, 'concerts on foobos')),
+  );
+
+  if (!data || typeof data !== 'object') {
+    root.replaceChildren(el('p', { class: 'dp-empty' }, '—'), foobosLink);
+    return;
+  }
+
+  const total = finiteNum(data.total);
+  const firstYear = extractYear(data.firstYear);
+  const phish = finiteNum(data.phish);
+  const lastStr = formatShow(data.last);
+  const nextStr = formatShow(data.next);
+  const upcoming = finiteNum(data.upcoming);
+
+  const summary = [
+    row('shows', total != null ? `${fmtInt(total)}${firstYear ? ` since ${firstYear}` : ''}` : null),
+    row('phish', phish != null ? fmtInt(phish) : null),
+    row('last show', lastStr),
+  ];
+  if (nextStr) summary.push(row('next show', nextStr));
+  if (upcoming != null && upcoming > 0) summary.push(row('saved upcoming', fmtInt(upcoming)));
+
+  const nodes = [el('ul', { class: 'dp-rows' }, ...summary)];
+
+  const topArtists = rankedList(data.topArtists, 'shows', 10);
+  if (topArtists) nodes.push(section('top artists', topArtists));
+
+  const topVenues = rankedList(data.topVenues, 'shows', 10);
+  if (topVenues) nodes.push(section('top venues', topVenues));
+
+  const bars = barList(data.perYear, 'shows');
+  if (bars) nodes.push(section('per year', bars));
+
+  nodes.push(foobosLink);
+  root.replaceChildren(...nodes);
+}
+
+function renderAbout(root) {
+  const bio = el('p', { class: 'dp-prose' },
+    'Scott Friedman is a man living in Boston. Born and raised around the city, he enjoys checking out concerts around town, sitting on the Esplanade docks, and running in circles around the Charles River. He plays guitar and bass, once completed a half Ironman, and has a lovely black cat named Tot.',
+  );
+
+  const projects = el('ul', { class: 'dp-proj' },
+    el('li', null,
+      el('a', { href: 'https://foobos.net', target: '_blank', rel: 'noopener' }, 'foobos'),
+      el('p', null, 'Live music and comedy database and iOS app focused on Boston-area events. Updated every day, built and maintained by Scott.'),
+    ),
+    el('li', null,
+      el('a', { href: 'https://indianridgeroad.com/birds/', target: '_blank', rel: 'noopener' }, 'Barry’s Birds'),
+      el('p', null, 'A single Raspberry Pi listens for birds at Barry’s house, names the ones it hears, and shows them on an eink display. Adapted from Teddy Warner’s Avian Visitors.'),
+    ),
+  );
+
+  const resume = el('ul', { class: 'dp-resume' },
+    el('li', null, 'Founder · foobos.net · January 2026 – now.'),
+    el('li', null, 'Supply Execution Manager · The LEGO Group, Massachusetts · October 2023 – now.'),
+    el('li', null, 'Sales and Operations Associate · Tesla Inc, Massachusetts · 2016 – 2023.'),
+    el('li', null, 'Education: University of Massachusetts Amherst — BA, Philosophy and Economics. Class of 2016.'),
+  );
+
+  root.replaceChildren(
+    bio,
+    section('projects', projects),
+    section('resume', resume),
+  );
+}
+
+function renderContact(root, myGen) {
+  const intro = el('p', { class: 'dp-prose' },
+    'Say hello, ask about a project, or tell Scott what you found in the room.',
+  );
+  const mail = el('p', { class: 'dp-mail' },
+    el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'),
+  );
+
+  const nameInput = el('input', {
+    type: 'text',
+    name: 'name',
+    class: 'dp-field',
+    maxlength: 60,
+    placeholder: 'name (optional)',
+    'aria-label': 'name (optional)',
+    autocomplete: 'name',
+  });
+
+  const msgInput = el('textarea', {
+    name: 'message',
+    class: 'dp-field',
+    maxlength: 1000,
+    required: true,
+    rows: 4,
+    placeholder: 'message',
+    'aria-label': 'message',
+  });
+
+  const submitBtn = el('button', { type: 'submit', class: 'dp-submit' }, 'send');
+  const statusEl = el('p', { class: 'dp-status', role: 'status', 'aria-live': 'polite' });
+
+  const form = el('form', {
+    class: 'dp-form',
+    onSubmit: async e => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const message = msgInput.value.trim();
+      if (!message) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'sending…';
+      statusEl.textContent = '';
+
+      try {
+        const res = await fetch(`${API_BASE}/reply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, message }),
+        });
+        if (myGen !== gen) return;
+        if (res.ok) {
+          statusEl.textContent = 'sent. thanks.';
+          nameInput.value = '';
+          msgInput.value = '';
+        } else {
+          let errMsg = '';
+          try {
+            const body = await res.json();
+            if (body && typeof body.error === 'string' && body.error.trim()) {
+              errMsg = body.error.trim();
+            }
+          } catch {}
+          statusEl.textContent = errMsg || "that didn't go through. try email instead.";
+        }
+      } catch {
+        if (myGen !== gen) return;
+        statusEl.textContent = "that didn't go through. try email instead.";
+      } finally {
+        if (myGen === gen) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'send';
+        }
+      }
+    },
+  },
+    el('p', { class: 'dp-hd' }, 'leave a note'),
+    nameInput,
+    msgInput,
+    submitBtn,
+    statusEl,
+  );
+
+  root.replaceChildren(intro, mail, form);
 }
 
 export function stopPanels() {
@@ -334,7 +883,12 @@ export function renderPanel(kind, root, item) {
   const myGen = ++gen;
   if (kind === 'tot') return renderTot(root, myGen);
   if (kind === 'guitar') return renderGuitar(root, myGen);
-  if (kind === 'records') return renderRecords(root, item);
-  if (kind in API_ENDPOINTS) return renderApiStub(kind, root, myGen);
+  if (kind === 'records') return renderRecords(root, item, myGen);
+  if (kind === 'kef') return renderKef(root, myGen);
+  if (kind === 'lifting') return renderLifting(root, myGen);
+  if (kind === 'tesla') return renderTesla(root, myGen);
+  if (kind === 'concerts') return renderConcerts(root, myGen);
+  if (kind === 'about') return renderAbout(root);
+  if (kind === 'contact') return renderContact(root, myGen);
   setEmpty(root);
 }
