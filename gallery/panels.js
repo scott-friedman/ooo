@@ -947,7 +947,7 @@ function renderAbout(root) {
   const resume = el('ul', { class: 'pg-list' },
     job('Founder', 'foobos', '2026 – now'),
     job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026'),
-    job('Sales and Operations', 'Tesla', '2016 – 2023'),
+    job('Delivery and Sales Operations', 'Tesla', '2016 – 2023'),
     job('BA, Philosophy and Economics', 'UMass Amherst', '2016'),
   );
   root.replaceChildren(
