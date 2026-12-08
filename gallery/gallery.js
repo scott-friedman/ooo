@@ -120,8 +120,15 @@ $('#shuffle').addEventListener('click', () => {
   if (reduce) return;
   for (const t of tiles) {
     const a = before.get(t), b = t.getBoundingClientRect();
-    t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }],
-      { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', delay: Math.random() * 80 });
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) continue;
+    t.getAnimations().forEach(x => x.cancel());
+    // start exactly where it was (fill backwards covers the stagger delay), dip a little mid-flight, settle
+    t.animate([
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5}px) scale(.94)`, offset: 0.5 },
+      { transform: 'none' },
+    ], { duration: 760, easing: 'cubic-bezier(.45,0,.2,1)', delay: Math.random() * 90, fill: 'backwards' });
   }
 });
 // icon size slider (for everyone): --cell in px, remembered between visits; capped to the screen on phones
