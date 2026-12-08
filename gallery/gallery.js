@@ -325,7 +325,8 @@ function open(i) {
   dPrev.hidden = false;
   dNext.hidden = false;
   dKind.textContent = it.kind === 'place' ? 'place' : 'me';
-  dName.textContent = it.name;
+  dName.textContent = it.title || it.name; // the resume opens as a resume: his name, not 'resume'
+  det.classList.toggle('is-resume', it.panel === 'resume');
   dMeta.textContent = it.kind === 'place' ? it.where : '';
   dLine.textContent = it.line || '';
   for (const [text, mark] of it.jobs || []) { // earlier roles, one per line, each with a spinning mark
@@ -350,6 +351,7 @@ function openPage(kind) {
   detailMode = 'page';
   detailItem = null;
   det.classList.add('is-page');
+  det.classList.remove('is-resume');
   panelsMod?.stopPanels();
   panelEl.textContent = '';
   stage.textContent = '';

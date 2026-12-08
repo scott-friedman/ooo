@@ -996,7 +996,8 @@ function renderResume(root) {
     bullets.length ? el('ul', null, ...bullets.map(b => el('li', null, b))) : null,
   );
   root.replaceChildren(
-    el('p', { class: 'rs-open' }, el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net')),
+    el('p', { class: 'rs-mail' }, el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'), el('span', { class: 'rs-open' }, 'open to work')),
+    el('p', { class: 'rs-bio' }, 'Builder and operator in Denver. I founded foobos, a live music and comedy guide, after three years in supply chain at LEGO and seven running delivery and sales operations at Tesla. I like turning messy, manual processes into simple tools.'),
     el('span', { class: 'pg-hd' }, 'experience'),
     el('ul', { class: 'pg-list' },
       job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net'),
