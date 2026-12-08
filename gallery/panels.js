@@ -899,14 +899,13 @@ async function renderConcerts(root, myGen) {
   const rec = showList(recent.slice(0, 6));
   if (rec) nodes.push(el('div', { class: up ? 'dp-sec' : 'dp-sec dp-sec-first' }, el('p', { class: 'dp-hd' }, 'recently'), rec));
 
-  // one line of totals: this year, all time, phish
-  const total = finiteNum(data.total), firstYear = extractYear(data.firstYear), phish = finiteNum(data.phish);
+  // one line of totals: this year, all time
+  const total = finiteNum(data.total), firstYear = extractYear(data.firstYear);
   const yr = new Date().getFullYear();
   const thisYear = finiteNum(data.thisYear) ?? (Array.isArray(data.perYear) ? finiteNum(data.perYear.find(e => String(e?.year).trim() === String(yr))?.shows) : null);
   const tally = [
     thisYear != null ? [`${fmtInt(thisYear)}`, `in ${yr}`] : null,
     total != null ? [fmtInt(total), firstYear ? `since ${firstYear}` : 'all time'] : null,
-    phish != null ? [fmtInt(phish), 'phish'] : null,
   ].filter(Boolean);
   if (tally.length) nodes.push(el('ul', { class: 'dp-tally' }, ...tally.map(([n, l]) => el('li', null, el('span', { class: 'dp-tally-n' }, n), el('span', { class: 'dp-tally-l' }, l)))));
 
