@@ -2,7 +2,7 @@
 
 export const API_BASE =
   (typeof document !== 'undefined' && document.documentElement?.dataset?.api) ||
-  'https://room-api.s-friedman.workers.dev';
+  'https://api.scottfriedman.ooo';
 
 export const FIREBASE = 'https://scottfriedman-f400d-default-rtdb.firebaseio.com';
 

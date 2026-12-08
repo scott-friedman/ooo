@@ -13,7 +13,7 @@ import { snapKey } from '../live.js';
 
 const out = process.argv[2];
 if (!out) { console.error('usage: snapshot-data.mjs <out>'); process.exit(1); }
-const API = 'https://room-api.s-friedman.workers.dev';
+const API = 'https://api.scottfriedman.ooo';
 const FB = 'https://scottfriedman-f400d-default-rtdb.firebaseio.com';
 const URLS = [
   `${API}/spotify/stats`, `${API}/lifting`, `${API}/tesla/stats`, `${API}/records`,
