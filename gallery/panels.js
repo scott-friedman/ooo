@@ -656,43 +656,37 @@ async function renderLifting(root, myGen) {
   root.replaceChildren(...nodes);
 }
 
-// Model 3. /tesla/stats (TeslaMate, via the hourly stats job) gives:
+// Model 3. /tesla/stats (TeslaMate via room-api, refreshed every few minutes) gives:
 //   odometer_mi, mi_month, drives_month, wh_per_mi_month, wh_per_mi_lifetime, updatedAt
-//   battery_level (%), charging_state ('Charging' | 'Complete' | 'Stopped' | 'Disconnected' | …),
-//     charger_power_kw (while charging), live_at (ms of that reading)
-//   kwh_used_total (energy the car has used driving), since (first month, 'YYYY-MM')
-//   months: [{ m: 'YYYY-MM', mi, kwh }]  kwh = energy charged that month, at the charger
-//   prices: { elec: { 'YYYY-MM': $/kWh }, gas: { 'YYYY-MM': $/gal } }
-//     U.S. city averages from BLS, via FRED: APU000072610 (electricity), APU000074714 (regular gas)
-// Every part is optional: a missing one just drops its row.
-const GAS_MPG = 32, GAS_CAR = '2025 Honda Accord'; // a gas sedan of the same size and class
+//   battery_level (%, -1 unknown), charging (1/0), charger_power_kw
+//   cost: { since, through, kwh, miles, elecUsd, gasUsd, savedUsd, gallons, mpg,
+//           avgElecPerKwh, avgGasPerGallon, pricesThrough, source, areas? } or null
+//     areas (optional): [{ name, from, to }] when prices follow where the car was
+// The server does the cost math; this only lays it out. A missing part drops its row.
+const fmtUsd = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtMonthYr = m => {
+  const [y, mo] = String(m || '').split('-').map(Number);
+  return y && mo ? new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
+};
 function chargeLine(d) {
   const pct = finiteNum(d.battery_level), kw = finiteNum(d.charger_power_kw);
-  const st = String(d.charging_state || '').toLowerCase();
-  if (pct == null) return null;
-  const parts = [`${Math.round(pct)}%`];
-  if (st === 'charging') parts.push(kw != null && kw > 0 ? `charging at ${kw >= 10 ? Math.round(kw) : kw.toFixed(1)} kW` : 'charging');
-  else if (st === 'complete') parts.push('plugged in, full');
-  else if (st === 'stopped' || st === 'nopower') parts.push('plugged in');
-  return parts.join(' · ');
+  if (pct == null || pct < 0) return null;
+  if (Number(d.charging) === 1) return `${Math.round(pct)}% · charging${kw != null && kw > 0 ? ` at ${kw >= 10 ? Math.round(kw) : +kw.toFixed(1)} kW` : ''}`;
+  return `${Math.round(pct)}%`;
 }
-function energyCost(d) {
-  const months = Array.isArray(d.months) ? d.months : [];
-  const pe = d.prices?.elec || {}, pg = d.prices?.gas || {};
-  const keys = Object.keys(pe).sort(), gkeys = Object.keys(pg).sort();
-  // a month the price series hasn't published yet uses the latest published price
-  const priceAt = (tbl, ks, m) => { let v = null; for (const k of ks) { if (k <= m) v = tbl[k]; else break; } return finiteNum(v ?? tbl[ks[0]]); };
-  let elec = 0, gas = 0, kwh = 0, mi = 0, n = 0;
-  for (const r of months) {
-    const k = finiteNum(r.kwh), miles = finiteNum(r.mi);
-    const e = priceAt(pe, keys, r.m), g = priceAt(pg, gkeys, r.m);
-    if (k == null || miles == null || e == null || g == null) continue;
-    elec += k * e; gas += (miles / GAS_MPG) * g; kwh += k; mi += miles; n++;
-  }
-  return n ? { elec, gas, kwh, mi, from: months[0]?.m } : null;
+function costInfo(c) {
+  const areas = Array.isArray(c.areas) && c.areas.length
+    ? c.areas.map(a => `${a.name}${a.from || a.to ? ` (${fmtMonthYr(a.from)} – ${fmtMonthYr(a.to) || 'now'})` : ''}`).join(', then ')
+    : null;
+  const e = finiteNum(c.avgElecPerKwh), g = finiteNum(c.avgGasPerGallon), mpg = finiteNum(c.mpg);
+  return [
+    'Energy is what the car drew from the wall while charging, so charging losses count. ',
+    `Each month’s kWh is priced at that month’s average residential electricity price ${areas ? `where the car was: ${areas}` : 'in the U.S.'}${e != null ? ` ($${e.toFixed(2)}/kWh on average here)` : ''}. `,
+    `The gas figure prices the same miles in a ${mpg != null ? `${fmtInt(mpg)} mpg` : 'comparable'} gas car at each month’s average price for regular${areas ? ' in the same place' : ''}${g != null ? ` ($${g.toFixed(2)}/gal on average)` : ''}. `,
+    `Prices: ${nonEmpty(c.source) || 'BLS average price data via FRED'}${c.pricesThrough ? `, through ${fmtMonthYr(c.pricesThrough)}; later months use the latest price` : ''}. `,
+    'It assumes every charge was at home rates, so Supercharger stops cost more than shown.',
+  ].join('');
 }
-const fmtUsd = n => '$' + Math.round(n).toLocaleString('en-US');
-const fmtMonthYr = m => { const [y, mo] = String(m).split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toLowerCase(); };
 
 async function renderTesla(root, myGen) {
   setLoading(root);
@@ -705,11 +699,11 @@ async function renderTesla(root, myGen) {
   const whMonth = finiteNum(data.wh_per_mi_month);
   const whLife = finiteNum(data.wh_per_mi_lifetime);
   const drivesMonth = finiteNum(data.drives_month);
-  const kwhUsed = finiteNum(data.kwh_used_total);
   const battery = chargeLine(data);
-  const cost = energyCost(data);
+  const c = data.cost && typeof data.cost === 'object' ? data.cost : null;
+  const kwh = c ? finiteNum(c.kwh) : null;
 
-  if ([odo, miMonth, whMonth, whLife, drivesMonth, kwhUsed, battery, cost].every(v => v == null)) { setEmpty(root); return; }
+  if ([odo, miMonth, whMonth, whLife, drivesMonth, battery, kwh].every(v => v == null)) { setEmpty(root); return; }
 
   const monthParts = [];
   if (miMonth != null) monthParts.push(`${fmtInt(miMonth)} mi`);
@@ -724,34 +718,32 @@ async function renderTesla(root, myGen) {
       row('odometer', odo != null ? `${fmtInt(odo)} mi` : null),
       row('this month', monthParts.length ? monthParts.join(' · ') : null),
       row('efficiency', effParts.length ? effParts.join(' · ') : null),
-      kwhUsed != null ? row('energy used', `${fmtInt(kwhUsed)} kWh`) : null,
+      kwh != null ? row('energy used', `${fmtInt(kwh)} kWh${c.since ? ` since ${fmtMonthYr(c.since)}` : ''}`) : null,
     ),
   ];
 
-  if (cost) {
-    const saved = cost.gas - cost.elec;
-    const info = el('p', { class: 'dp-info', id: 'dp-ev-info', hidden: true },
-      `Electricity: the energy charged each month, measured at the charger so charging losses count, times that month’s U.S. average residential price per kWh. `,
-      `Gas: the same month’s miles divided by ${GAS_MPG} mpg (a ${GAS_CAR}, EPA combined), times that month’s U.S. average price for regular. `,
-      `Both prices are BLS city averages, via FRED. It assumes every charge was at home rates; Supercharging costs more and free chargers cost nothing.`,
-    );
-    const btn = el('button', { type: 'button', class: 'dp-info-btn', 'aria-expanded': 'false', 'aria-controls': 'dp-ev-info', 'aria-label': 'How this is calculated',
-      onClick: () => { info.hidden = !info.hidden; btn.setAttribute('aria-expanded', String(!info.hidden)); } }, 'i');
+  const elecUsd = c ? finiteNum(c.elecUsd) : null, gasUsd = c ? finiteNum(c.gasUsd) : null;
+  if (elecUsd != null && gasUsd != null) {
+    const saved = finiteNum(c.savedUsd) ?? gasUsd - elecUsd;
+    const miles = finiteNum(c.miles), gallons = finiteNum(c.gallons), mpg = finiteNum(c.mpg);
+    const info = el('p', { class: 'dp-info', id: 'dp-ev-info', hidden: true }, costInfo(c));
+    const btn = el('button', {
+      type: 'button', class: 'dp-info-btn', 'aria-expanded': 'false', 'aria-controls': 'dp-ev-info', 'aria-label': 'How this is calculated',
+      onClick: () => { info.hidden = !info.hidden; btn.setAttribute('aria-expanded', String(!info.hidden)); },
+    }, 'i');
     nodes.push(el('section', { class: 'dp-sec' },
-      el('p', { class: 'dp-hd dp-hd-row' }, `electric vs gas since ${fmtMonthYr(cost.from)}`, btn),
+      el('p', { class: 'dp-hd dp-hd-row' }, `electric vs gas${miles != null ? `, same ${fmtInt(miles)} mi` : ''}`, btn),
       el('ul', { class: 'dp-rows' },
-        row('electricity', `${fmtUsd(cost.elec)} · ${fmtInt(cost.kwh)} kWh`),
-        row(`gas, ${GAS_MPG} mpg`, `${fmtUsd(cost.gas)} · ${fmtInt(cost.mi / GAS_MPG)} gal`),
+        row('electricity', `${fmtUsd(elecUsd)}${kwh != null ? ` · ${fmtInt(kwh)} kWh` : ''}`),
+        row(`gas${mpg != null ? `, ${fmtInt(mpg)} mpg` : ''}`, `${fmtUsd(gasUsd)}${gallons != null ? ` · ${fmtInt(gallons)} gal` : ''}`),
         row(saved >= 0 ? 'saved' : 'extra', fmtUsd(Math.abs(saved))),
       ),
       info,
     ));
   }
 
-  const live = finiteNum(data.live_at);
-  const updated = formatUpdatedMonDay(live ?? data.updatedAt);
-  const at = live != null ? new Date(live < 1e12 ? live * 1000 : live).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase() : '';
-  if (updated) nodes.push(el('p', { class: 'dp-updated' }, `updated ${updated}${at ? `, ${at}` : ''}`));
+  const updated = formatUpdatedMonDay(data.updatedAt);
+  if (updated) nodes.push(el('p', { class: 'dp-updated' }, `updated ${updated}`));
   root.replaceChildren(...nodes);
 }
 
@@ -764,50 +756,67 @@ function formatShow(s) {
   return parts.length ? parts.join(' · ') : null;
 }
 
+// Concerts, from foobos (/api/public/users/scott/concerts). Recent and upcoming first, all-time
+// stats folded underneath. Fields: total, firstYear, phish, perYear, topArtists, topVenues,
+// last, next, upcoming (count), and the lists recent: [{ date, artist, venue, city }]
+// (newest first) and upcomingShows: [{ date, artist, venue, city }] (soonest first).
+// Without the lists it falls back to last / next.
+function showList(shows, { weekday } = {}) {
+  const items = shows.filter(x => x && typeof x === 'object' && (nonEmpty(x.artist) || nonEmpty(x.venue))).map(x => {
+    const d = typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(x.date) ? new Date(x.date.slice(0, 10) + 'T12:00:00') : null;
+    const when = d ? d.toLocaleDateString('en-US', { ...(weekday && { weekday: 'short' }), month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() && !weekday && { year: '2-digit' }) }).toLowerCase().replace(',', '') : '';
+    const place = [nonEmpty(x.venue), nonEmpty(x.city)].filter(Boolean).join(', ');
+    return el('li', { class: 'dp-show' },
+      el('span', { class: 'dp-show-date' }, when),
+      el('span', { class: 'dp-show-what' }, el('span', { class: 'dp-show-artist' }, nonEmpty(x.artist) || place), place && nonEmpty(x.artist) ? el('span', { class: 'dp-show-venue' }, place) : null),
+    );
+  });
+  return items.length ? el('ul', { class: 'dp-shows' }, ...items) : null;
+}
+
 async function renderConcerts(root, myGen) {
   setLoading(root);
   const data = await getJSON(FOOBOS_CONCERTS);
   if (myGen !== gen) return;
 
   const foobosLink = el('ul', { class: 'dp-links dp-foot-links' },
-    el('li', null, el('a', {
-      href: 'https://foobos.net',
-      target: '_blank',
-      rel: 'noopener',
-    }, 'concerts on foobos')),
+    el('li', null, el('a', { href: 'https://foobos.net', target: '_blank', rel: 'noopener' }, 'concerts on foobos')),
   );
-
   if (!data || typeof data !== 'object') {
     root.replaceChildren(el('p', { class: 'dp-empty' }, '—'), foobosLink);
     return;
   }
 
-  const total = finiteNum(data.total);
-  const firstYear = extractYear(data.firstYear);
-  const phish = finiteNum(data.phish);
-  const lastStr = formatShow(data.last);
-  const nextStr = formatShow(data.next);
-  const upcoming = finiteNum(data.upcoming);
+  const nodes = [];
+  const upcoming = Array.isArray(data.upcomingShows) && data.upcomingShows.length ? data.upcomingShows : (data.next ? [data.next] : []);
+  const recent = Array.isArray(data.recent) && data.recent.length ? data.recent : (data.last ? [data.last] : []);
+  const up = showList(upcoming.slice(0, 6), { weekday: true });
+  if (up) nodes.push(el('div', { class: 'dp-sec dp-sec-first' }, el('p', { class: 'dp-hd' }, 'coming up'), up));
+  const rec = showList(recent.slice(0, 6));
+  if (rec) nodes.push(el('div', { class: up ? 'dp-sec' : 'dp-sec dp-sec-first' }, el('p', { class: 'dp-hd' }, 'recently'), rec));
 
-  const summary = [
-    row('shows', total != null ? `${fmtInt(total)}${firstYear ? ` since ${firstYear}` : ''}` : null),
-    row('phish', phish != null ? fmtInt(phish) : null),
-    row('last show', lastStr),
-  ];
-  if (nextStr) summary.push(row('next show', nextStr));
-  if (upcoming != null && upcoming > 0) summary.push(row('saved upcoming', fmtInt(upcoming)));
+  // one line of totals: this year, all time, phish
+  const total = finiteNum(data.total), firstYear = extractYear(data.firstYear), phish = finiteNum(data.phish);
+  const yr = new Date().getFullYear();
+  const thisYear = Array.isArray(data.perYear) ? finiteNum(data.perYear.find(e => String(e?.year).trim() === String(yr))?.shows) : null;
+  const tally = [
+    thisYear != null ? [`${fmtInt(thisYear)}`, `in ${yr}`] : null,
+    total != null ? [fmtInt(total), firstYear ? `since ${firstYear}` : 'all time'] : null,
+    phish != null ? [fmtInt(phish), 'phish'] : null,
+  ].filter(Boolean);
+  if (tally.length) nodes.push(el('ul', { class: 'dp-tally' }, ...tally.map(([n, l]) => el('li', null, el('span', { class: 'dp-tally-n' }, n), el('span', { class: 'dp-tally-l' }, l)))));
 
-  const nodes = [el('ul', { class: 'dp-rows' }, ...summary)];
-
-  const topArtists = rankedList(data.topArtists, 'shows', 10);
-  if (topArtists) nodes.push(section('top artists', topArtists));
-
-  const topVenues = rankedList(data.topVenues, 'shows', 10);
-  if (topVenues) nodes.push(section('top venues', topVenues));
-
+  // all-time detail, folded away
+  const all = [];
+  const topArtists = rankedList(data.topArtists, 'shows', 5);
+  if (topArtists) all.push(section('most seen', topArtists));
+  const topVenues = rankedList(data.topVenues, 'shows', 5);
+  if (topVenues) all.push(section('most visited rooms', topVenues));
   const bars = barList(data.perYear, 'shows');
-  if (bars) nodes.push(section('per year', bars));
+  if (bars) all.push(section('shows per year', bars));
+  if (all.length) nodes.push(el('details', { class: 'dp-more' }, el('summary', null, 'all time'), ...all));
 
+  if (!nodes.length) nodes.push(el('p', { class: 'dp-empty' }, '—'));
   nodes.push(foobosLink);
   root.replaceChildren(...nodes);
 }

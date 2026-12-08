@@ -120,6 +120,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .dp-info-btn:hover,.dp-info-btn[aria-expanded=true]{color:var(--ink)}
 .dp-info{margin:8px 0 0;font-size:11px;line-height:1.55;color:var(--mute);max-width:44ch}
 .dp-info[hidden]{display:none}
+.dp-sec-first{margin-top:0;border-top:0;padding-top:0}
+.dp-shows{list-style:none;margin:0;padding:0}
+.dp-show{display:grid;grid-template-columns:6.6em 1fr;gap:8px;padding:4px 0;align-items:baseline}
+.dp-show-date{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
+.dp-show-artist{display:block;color:var(--ink);overflow-wrap:anywhere}
+.dp-show-venue{display:block;color:var(--mute);font-size:11px;overflow-wrap:anywhere}
+.dp-tally{list-style:none;display:flex;gap:28px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+.dp-tally li{display:flex;flex-direction:column}
+.dp-tally-n{font-size:20px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.dp-tally-l{font-size:11px;color:var(--mute)}
+.dp-more{margin-top:14px;border-top:1px solid var(--line)}
+.dp-more summary{cursor:pointer;padding:10px 0 4px;font-size:11px;color:var(--mute);list-style:none}
+.dp-more summary::-webkit-details-marker{display:none}
+.dp-more summary::after{content:" +"}
+.dp-more[open] summary::after{content:" −"}
+.dp-more summary:hover{color:var(--ink)}
+.dp-more .dp-sec:first-of-type{border-top:0;margin-top:0}
 .dp-updated{margin:10px 0 0;font-size:11px;color:var(--mute)}
 .dp-search{display:block;width:100%;margin:10px 0;padding:6px 8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;-webkit-appearance:none;appearance:none}
 .dp-search:focus{border-color:var(--ink);outline:none}
