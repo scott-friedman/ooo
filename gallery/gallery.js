@@ -254,6 +254,12 @@ function syncStrip(first) {
   const r = on?.getBoundingClientRect(), sr = strip.getBoundingClientRect();
   if (on) strip.scrollTo({ left: strip.scrollLeft + r.left - sr.left + r.width / 2 - sr.width / 2, behavior: first || reduce ? 'auto' : 'smooth' });
 }
+// a mouse wheel scrolls up/down; over the row, turn that into left/right (down = right)
+strip.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // trackpad side-swipes already go sideways
+  e.preventDefault();
+  strip.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+}, { passive: false });
 strip.addEventListener('click', e => {
   const b = e.target.closest('.d-th'); if (!b) return;
   const i = order.indexOf(b.dataset.id); if (i >= 0 && i !== idx) open(i);
