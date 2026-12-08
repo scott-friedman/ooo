@@ -203,7 +203,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: every week each customer is told what is arriving and what is short. before, one email at a time was built by hand, row by row, while the other customers waited. the tool takes the highlighted rows, groups them by customer, looks up each customer’s contacts and writes one draft each, with shortages in yellow. a person checks them and sends.</p>
+    <p class="sr">the animation: every week each customer is told what is arriving and what is short. before, one email at a time was built by hand, row by row, while the other customers waited. the tool takes this week’s selected rows, groups them by customer, adds each customer’s contacts and drafts one email each, with shortages in yellow, ready to send.</p>
   </figcaption>
 </figure>
 
@@ -351,12 +351,12 @@ const REST = [9500, 13400, 18200, 22200, 30900];
 const SW0 = S[1] + 1150, SWD = 700;                    // the sweep
 const CAPS = [
   ['every customer needs an update', 600, 2700],
-  ['built by hand, one at a time', 3100, S[1]-450],
-  ['highlight the rows', S[1]+350, S[2]-350],
+  ['emails built by hand, one at a time', 3100, S[1]-450],
+  ['this week’s rows selected', S[1]+350, S[2]-350],
   ['grouped by customer', S[2]+350, S[3]-350],
-  ['contacts looked up', S[3]+350, S[4]-350],
+  ['each customer’s contacts added', S[3]+350, S[4]-350],
   ['shortages in yellow', S[4]+350, S[4]+3900],
-  ['4 drafts, ready to send', S[4]+4300, S[5]-700],
+  ['drafts, ready to send', S[4]+4300, S[5]-700],
 ];
 const ioQ = p => p<.5 ? 2*p*p : 1-2*(1-p)*(1-p), invIoQ = f => f<.5 ? Math.sqrt(f/2) : 1-Math.sqrt((1-f)/2);
 

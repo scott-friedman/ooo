@@ -183,12 +183,12 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
         <button type="button" class="seg"><i><b></b></i><span data-t="compare">compare</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="score">score</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="sort">sort</span></button>
-        <button type="button" class="seg"><i><b></b></i><span data-t="release">release</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="free stock">free stock</span></button>
         <i class="knob" id="knob" aria-hidden="true"></i>
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: customers promise orders ahead of time, and stock is held for each promise. before, each promise was checked against the real orders by eye, one at a time. the tool compares them all at once, scores each match and sorts them into matched, to check and stale. the stale promises release their stock, and a short list is left to check.</p>
+    <p class="sr">the animation: customers promise orders ahead of time, and stock is held for each promise. before, each promise was checked against the real orders by eye, one at a time. the tool compares them all at once, scores how close each match is and sorts them into matched, to check and stale. the stale promises free their stock, and only two are left for a person to check.</p>
   </figcaption>
 </figure>
 
@@ -326,13 +326,13 @@ const METER = {total: P.length};
 const S = [0, 10300, 15700, 20900, 27100, 35300];       // before, compare, score, sort, release; the last is the loop length
 const REST = [9700, 15200, 20400, 26600, 34100];       // a finished frame of each section
 const CAPS = [
-  ['each promise holds stock', 600, 2900],
+  ['each promised order holds stock', 600, 2900],
   ['checked by eye, one by one', 3300, S[1]-450],
-  ['all compared at once', S[1]+350, S[2]-350],
+  ['compared with real orders, all at once', S[1]+350, S[2]-350],
   ['each match scored', S[2]+350, S[3]-350],
   ['sorted into three piles', S[3]+350, S[4]-350],
-  ['stale promises release stock', S[4]+350, S[4]+3700],
-  ['only 2 left to check', S[4]+4100, S[5]-700],
+  ['stale promises free their stock', S[4]+350, S[4]+3700],
+  ['only 2 left for a person to check', S[4]+4100, S[5]-700],
 ];
 const gazes = [];
 

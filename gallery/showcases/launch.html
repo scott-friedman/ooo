@@ -186,14 +186,14 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
       <div class="segs" id="rail" role="group" aria-label="sections">
         <button type="button" class="seg was" aria-current="step"><i><b></b></i><span data-t="before"><svg class="hg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/></svg>before</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="rules">rules</span></button>
-        <button type="button" class="seg"><i><b></b></i><span data-t="weekends">weekends</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="skip days">skip days</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="arrive">arrive</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="plan">plan</span></button>
         <i class="knob" id="knob" aria-hidden="true"></i>
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: orders for a new item must each be sent on the right day to arrive on release day. before, each order was dated by hand from rules kept in people’s heads, and some landed late or on a weekend. the tool uses one rule per customer type, skips weekends, and every order arrives on release day. bars then compare orders with the plan for each group.</p>
+    <p class="sr">the animation: orders for a new item must each be sent on the right day to arrive on release day. before, each send day was picked by hand from rules kept in people’s heads, and some landed late or on a weekend. the tool uses a send rule for each customer type, moves sends off skip days, and every order arrives on release day. bars then check orders against the plan for each group, and one group is short.</p>
   </figcaption>
 </figure>
 
@@ -328,11 +328,11 @@ const REST = [9500, 15600, 20200, 26200, 33100];
 const CAPS = [
   ['goal: arrive on release day', 600, 2700],
   ['send days picked by hand', 3100, S[1]-450],
-  ['one rule per customer type', S[1]+350, S[2]-350],
-  ['weekends skipped', S[2]+350, S[3]-350],
+  ['a send rule for each customer type', S[1]+350, S[2]-350],
+  ['no sends on skip days', S[2]+350, S[3]-350],
   ['all arrive on release day', S[3]+350, S[4]-350],
-  ['orders against the plan', S[4]+350, S[4]+3500],
-  ['one group is short', S[4]+3900, S[5]-700],
+  ['orders checked against the plan', S[4]+350, S[4]+3500],
+  ['one group is short of plan', S[4]+3900, S[5]-700],
 ];
 
 function build() {

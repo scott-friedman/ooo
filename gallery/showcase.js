@@ -99,10 +99,10 @@ function fitFrame(box, id) {
 // the header over the playing tool: the four names as a 2x2 picker, then the picked one's line (before, now and why in one).
 // same names as the resume's play buttons (panels.js); the animations themselves carry no words outside the scene
 export const TOOLS = {
-  match: ['quote-to-order reconciliation', 'once checked by hand, one by one. now one click finds the stale promises holding stock, which showed up as false supply misses and inaccurate demand.'],
-  launch: ['new-item order scheduling and plan tracking', 'once dated by hand, with rules kept in people’s heads. now a rules table anyone can change dates every order, so new items arrive on release day.'],
-  upload: ['customer order forms to system upload', 'once retyped by hand, file by file. now three weekly files become one upload, with no typos.'],
-  emails: ['weekly delivery and backorder emails', 'once built by hand for each account. now every customer hears about shortages the same day.'],
+  match: ['quote-to-order reconciliation', 'stock is held for orders customers promise ahead of time. when the real orders came in different, or never came, that stock sat on hold and threw off demand plans. now one click checks every promise against the real orders, replacing manual audits.'],
+  launch: ['new-item order scheduling and plan tracking', 'send dates for new items were picked by hand, from rules kept in people’s heads. now a rules table anyone can edit dates every order by customer type and priority, so everything arrives on release day, then tracks orders against the plan.'],
+  upload: ['customer order forms to system upload', 'customers’ order forms were typed into the system by hand, which was slow and left room for error. now every form becomes one upload file at once, with built-in checks that set problem rows aside.'],
+  emails: ['weekly delivery and backorder emails', 'each customer’s weekly update on what’s arriving and what’s short was written by hand, so some were slow or missed. now one click drafts an email for every customer, ready to send.'],
   foobos: ['foobos', 'one list of shows, from every venue.'],
   trip: ['boston to denver trip planner', 'a road trip tool so friends and family could follow along.'],
 };
