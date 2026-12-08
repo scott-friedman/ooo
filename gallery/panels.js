@@ -1057,7 +1057,6 @@ function renderResume(root) {
     el('p', { class: 'rs-bio' }, 'An operations person who builds his own tools. Seven years running delivery and sales operations at Tesla, through its biggest growth years in Massachusetts, then three years running retail order flow at LEGO, where I built the Excel tools below to turn manual work into one-click steps. Lately building foobos, a live music guide, solo with AI. Based in Denver and open to work.'),
     el('span', { class: 'pg-hd' }, 'experience'),
     el('ul', { class: 'pg-list' },
-      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net'),
       (() => {
         // the tools built at LEGO open as animated one-pagers on the left (showcase.js)
         const li = job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026', [
@@ -1079,6 +1078,10 @@ function renderResume(root) {
         'ran vehicle delivery across territories, coordinating sales, service, body shops and detailing.',
       ], 'tesla'),
     ),
+    // foobos sits on its own, under the jobs (Scott: "a separate section ... for something i built")
+    el('span', { class: 'pg-hd' }, 'something i built'),
+    el('ul', { class: 'pg-list' },
+      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net')),
     el('span', { class: 'pg-hd' }, 'education'),
     el('ul', { class: 'pg-list' }, job('BA, Philosophy and Economics', 'UMass Amherst', '2016')),
   );
