@@ -1094,8 +1094,15 @@ const renderBirdsOut = root => renderOut(root, {
 function renderResume(root) {
   root.classList.add('rs');
   // each company gets its spinning 3D mark (icons/<mark>-mark.webp, tools/marks/); href links the company
-  // a mark given as a file name is a still picture (foobos: the clay pizza mascot), not a spinning sheet
-  const markEl = m => el('span', { class: m.includes('.') ? 'mark3d still' : 'mark3d', 'aria-hidden': 'true', style: m.includes('.') ? `background-image:url(icons/${m});background-size:contain;background-position:center;animation:none` : `background-image:url(icons/${m}-mark.webp)` });   // a still sets its own size inline, so a cached older stylesheet can't stretch it
+  // a mark given as a file name is a picture of its own: '-spin.webp' is an 8-frame turn (the foobos mascot),
+  // any other file a still. Each sets its size inline, so a cached older stylesheet can't stretch it
+  const markEl = m => {
+    const file = m.includes('.'), spin8 = file && m.endsWith('-spin.webp');
+    const style = !file ? `background-image:url(icons/${m}-mark.webp)`
+      : spin8 ? `background-image:url(icons/${m});background-size:224px 28px`
+      : `background-image:url(icons/${m});background-size:contain;background-position:center;animation:none`;
+    return el('span', { class: spin8 ? 'mark3d spin8' : file ? 'mark3d still' : 'mark3d', 'aria-hidden': 'true', style });
+  };
   const job = (role, org, when, bullets = [], mark = null, href = null) => el('li', { class: 'pg-job' },
     el('span', { class: 'pg-role' }, role, el('span', { class: 'pg-org' },
       href ? el('a', { href, target: '_blank', rel: 'noopener', class: 'rs-co' }, org, mark ? markEl(mark) : null) : org,
@@ -1132,7 +1139,7 @@ function renderResume(root) {
     el('span', { class: 'pg-hd' }, 'something i built'),
     el('ul', { class: 'pg-list' },
       // no demos here (Scott 12/8): foobos and the trip planner play only behind their panels' "see how it works" buttons
-      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'fooboss-clay-mark.webp', 'https://foobos.net')),
+      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'fooboss-clay-spin.webp', 'https://foobos.net')),
     el('span', { class: 'pg-hd' }, 'education'),
     el('ul', { class: 'pg-list' }, job('BA, Philosophy and Economics', 'UMass Amherst', '2016')),
   );

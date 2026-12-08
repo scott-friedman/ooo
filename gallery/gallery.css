@@ -122,6 +122,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 @keyframes mark-spin{0%{background-position:0 0;animation-timing-function:step-end}38%{background-position:0 0;animation-timing-function:steps(36,end)}100%{background-position:-1008px 0}}
 @media (prefers-reduced-motion:reduce){.mark3d{animation:none}}
 .mark3d.still{background-size:contain;background-position:center;animation:none}
+/* the foobos mascot: 8 frames, one turn on the same beat as the other marks (rest, then turn) */
+.mark3d.spin8{background-size:224px 28px;animation-name:mark-spin8}
+@keyframes mark-spin8{0%{background-position:0 0;animation-timing-function:step-end}38%{background-position:0 0;animation-timing-function:steps(8,end)}100%{background-position:-224px 0}}
+@media (prefers-reduced-motion:reduce){.mark3d.spin8{animation:none}}
 .d-panel{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--mute)}
 .d-panel:empty{display:none}
 .d-panel ul{list-style:none;margin:0;padding:0}
