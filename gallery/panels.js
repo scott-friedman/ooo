@@ -709,10 +709,9 @@ async function renderLifting(root, myGen) {
   if (maxes.length) {
     nodes.push(section('max lifts', el('ul', { class: 'dp-max' }, ...maxes.map(m => {
       const lb = finiteNum(m.lb), goal = LIFT_GOALS[m.key];
-      const reps = finiteNum(m.reps);
       return el('li', { class: 'dp-max-row' },
         el('span', { class: 'dp-max-lift' }, m.name),
-        el('span', { class: 'dp-max-val' }, `${formatLb(lb)} lb${reps && reps > 1 ? ` × ${reps}` : ''}`),
+        el('span', { class: 'dp-max-val' }, `${formatLb(lb)} lb`),   // weight only, no reps (Scott 12/8)
         goal ? el('span', { class: 'dp-max-bar', role: 'img', 'aria-label': `${Math.round(Math.min(1, lb / goal) * 100)}% of a ${goal} lb goal` },
           el('i', { style: `width:${Math.min(100, lb / goal * 100).toFixed(1)}%` })) : null,
         goal ? el('span', { class: 'dp-max-goal' }, lb >= goal ? 'goal hit' : `goal ${formatLb(goal)}`) : null,
@@ -737,8 +736,7 @@ async function renderLifting(root, myGen) {
           if (!s || typeof s !== 'object') continue;
           const lift = nonEmpty(s.lift) || '';
           const lb = formatLb(s.lb);
-          const reps = finiteNum(s.reps) != null ? String(s.reps) : (nonEmpty(s.reps) || '');
-          const setPart = lb && reps ? `${lb} lb × ${reps}` : (lb ? `${lb} lb` : (reps ? `× ${reps}` : ''));
+          const setPart = lb ? `${lb} lb` : '';   // weight only, no reps (Scott 12/8)
           const text = [lift, setPart].filter(Boolean).join(' ');
           if (text) lines.push(el('li', { class: 'dp-pr' }, text));
         }
