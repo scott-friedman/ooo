@@ -94,8 +94,8 @@ function fitFrame(box, id) {
 // the header over the playing tool: the four names as a 2x2 picker, then the picked one's line (before, now and why in one).
 // same names as the resume's play buttons (panels.js); the animations themselves carry no words outside the scene
 export const TOOLS = {
-  match: ['quote-to-order reconciliation', 'once checked by hand, quote by quote. now one click finds the stale quotes that showed up as false supply misses and inaccurate demand.'],
-  launch: ['new-item order scheduling and plan tracking', 'once dated by hand, with rules kept in people’s heads. now a rules table anyone can change dates every order, so new items ship on time.'],
+  match: ['quote-to-order reconciliation', 'once checked by hand, one by one. now one click finds the stale promises holding stock, which showed up as false supply misses and inaccurate demand.'],
+  launch: ['new-item order scheduling and plan tracking', 'once dated by hand, with rules kept in people’s heads. now a rules table anyone can change dates every order, so new items arrive on release day.'],
   upload: ['customer order forms to system upload', 'once retyped by hand, file by file. now three weekly files become one upload, with no typos.'],
   emails: ['weekly delivery and backorder emails', 'once built by hand for each account. now every customer hears about shortages the same day.'],
 };
