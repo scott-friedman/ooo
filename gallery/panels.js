@@ -986,8 +986,12 @@ const renderBirds = root => renderOut(root, {
 // Resume, as on Scott's 2026 resume (no address or phone on the site).
 function renderResume(root) {
   root.classList.add('rs');
-  const job = (role, org, when, bullets = []) => el('li', { class: 'pg-job' },
-    el('span', { class: 'pg-role' }, role, el('span', { class: 'pg-org' }, org)),
+  // each company gets its spinning 3D mark (icons/<mark>-mark.webp, tools/marks/); href links the company
+  const markEl = m => el('span', { class: 'mark3d', 'aria-hidden': 'true', style: `background-image:url(icons/${m}-mark.webp)` });
+  const job = (role, org, when, bullets = [], mark = null, href = null) => el('li', { class: 'pg-job' },
+    el('span', { class: 'pg-role' }, role, el('span', { class: 'pg-org' },
+      href ? el('a', { href, target: '_blank', rel: 'noopener', class: 'rs-co' }, org, mark ? markEl(mark) : null) : org,
+      !href && mark ? markEl(mark) : null)),
     el('span', { class: 'pg-when' }, when),
     bullets.length ? el('ul', null, ...bullets.map(b => el('li', null, b))) : null,
   );
@@ -995,14 +999,14 @@ function renderResume(root) {
     el('p', { class: 'rs-open' }, el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net')),
     el('span', { class: 'pg-hd' }, 'experience'),
     el('ul', { class: 'pg-list' },
-      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.']),
-      job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026'),
+      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net'),
+      job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026', [], 'lego'),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
         'helped open the norwell, ma delivery center.',
         'held 99%+ delivery yield and 91%+ customer satisfaction.',
         'launched self-guided test drives, which doubled test drive volume.',
         'built a python tool in 2021 that matched customers to delivery appointments.',
-      ]),
+      ], 'tesla'),
     ),
     el('span', { class: 'pg-hd' }, 'education'),
     el('ul', { class: 'pg-list' }, job('BA, Philosophy and Economics', 'UMass Amherst', '2016')),

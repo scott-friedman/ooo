@@ -1,0 +1,41 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const mode = new URLSearchParams(location.search).get('m');
+const S = 240;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(S, S); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(4, 8, 10); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 1.0); rim.position.set(-8, 2, -6); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+const spin = new THREE.Group(), tilt = new THREE.Group(); tilt.add(spin); scene.add(tilt);
+if (mode === 'lego') {
+  // 2x4 brick: 32 x 9.6 x 16 mm, studs 4.8 dia x 1.7 on an 8 mm pitch
+  const red = new THREE.MeshPhysicalMaterial({ color: 0xc91a09, roughness: 0.22, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.15 });
+  const body = new THREE.Mesh(new RoundedBoxGeometry(32, 9.6, 16, 4, 0.5), red); spin.add(body);
+  const stud = new THREE.CylinderGeometry(2.4, 2.4, 1.8, 40);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const s = new THREE.Mesh(stud, red); s.position.set(-12 + i * 8, 4.8 + 0.9, -4 + j * 8); spin.add(s); }
+  spin.position.y = -0.6; tilt.rotation.x = 0.42; tilt.rotation.z = -0.12;
+  cam.position.set(0, 0, 92); cam.lookAt(0, 0, 0);
+} else if (mode === 'foobos') {
+  const tex = await new THREE.TextureLoader().loadAsync('foobos.png'); tex.colorSpace = THREE.SRGBColorSpace;
+  const ar = tex.image.width / tex.image.height, H = 20, W = H * ar, L = 14, depth = 3.2;
+  for (let k = 0; k < L; k++) {
+    const outer = k === 0 || k === L - 1;
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: outer ? 0xffffff : 0x3d74c8 });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); p.position.z = -depth / 2 + k * depth / (L - 1);
+    if (!outer) { m.map = tex; m.color.set(0x2f62b5); }
+    spin.add(p);
+  }
+  cam.position.set(0, 0, 58); cam.lookAt(0, 0, 0);
+}
+window.frame = a => { spin.rotation.y = a; r.render(scene, cam); return r.domElement.toDataURL('image/png'); };
+window.ready = true;
+</script></body></html>

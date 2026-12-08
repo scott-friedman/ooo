@@ -257,6 +257,10 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .rs .pg-job ul{grid-column:1/-1;margin:6px 0 2px;padding:0 0 0 14px;color:var(--mute);font-size:12px;line-height:1.55}
 .rs .pg-job li+li{margin-top:2px}
 .rs .pg-hd{margin-top:22px}
+.rs .pg-org{display:flex;align-items:center;gap:0;min-height:30px}
+.rs .pg-org .mark3d{margin-left:6px;vertical-align:middle}
+.d-panel a.rs-co{display:inline-flex;align-items:center;padding:0;color:var(--mute)}
+.d-panel a.rs-co:hover{color:var(--ink)}
 .pg-out{list-style:none;margin:0;padding:0}
 .pg-out li:first-child{border-top:0;padding-top:4px}
 .pg-out li{padding:12px 0;border-top:1px solid var(--line)}
