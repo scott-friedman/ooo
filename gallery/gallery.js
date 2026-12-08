@@ -138,7 +138,7 @@ $('#shuffle').addEventListener('click', () => {
 // icon size slider (for everyone): --cell in px, remembered between visits; capped to the screen on phones
 const sizeIn = $('#size');
 const setSize = v => { document.documentElement.style.setProperty('--cell', `min(${v}px, 44vw)`); sizeIn.value = v; };
-setSize(+localStorage.getItem('cell') || 360); // default: biggest
+setSize(+localStorage.getItem('cell') || 240); // default: halfway (120–360)
 sizeIn.addEventListener('input', () => { setSize(sizeIn.value); localStorage.setItem('cell', sizeIn.value); });
 let current = 'random', filterKind = 'all';
 function render() {
