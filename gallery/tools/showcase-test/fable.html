@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quote vs. order matching</title>
+<style>
+/*
+VOICE   quiet, gallery-plain. the clay slabs are the only colour.
+IDEA    a sorting bench: two piles of clay slabs pair up, get scored, and drop into three dishes.
+MOTION  one clock drives everything. slabs fall, squash, lift and settle. nothing snaps.
+*/
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --shade:70,52,34;               /* warm shadow, like the icon renders */
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:500px;margin:0 auto;padding:20px 20px 18px;user-select:none}
+.sc.narrow{padding:18px 16px 16px}
+
+/* ---------- header ---------- */
+.sc-hd{flex:none}
+.sc-hd p{margin:0}
+.sc-title{font-size:13px}
+.sc-sub{color:var(--mute);font-size:11px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:16px 0 14px}
+.stage>*{position:absolute;left:0;top:0}
+.colhd{color:var(--mute);font-size:11px;line-height:16px;white-space:nowrap;opacity:0}
+.colhd span{transition:none}
+
+/* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
+.card{width:var(--cw);height:var(--ch);transform-origin:0 0;opacity:0;will-change:transform,opacity}
+.slab{position:absolute;inset:0;border-radius:14px;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
+  background:var(--c);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.9),
+    inset 0 -3px 0 var(--edge),
+    0 0 0 .5px var(--edge),
+    0 calc(4px + var(--lift)*11px) calc(8px + var(--lift)*14px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc(.34 - var(--lift)*.12))}
+.glyph{position:absolute;left:11px;top:calc(50% - 6.5px);width:10px;height:10px;border-radius:50%;
+  background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
+.order .glyph{border-radius:3px}
+.txt{position:absolute;left:30px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
+.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
+.txt i{display:block;font-style:normal;font-size:10.5px;color:var(--m,var(--mute))}
+.wide .txt b{font-size:12px}.wide .txt i{font-size:11px}
+/* once sorted, the writing becomes two pressed-in lines */
+.lines{position:absolute;left:30px;right:16%;top:calc(50% - 1.5px);transform:translateY(-50%);opacity:0}
+.lines u{display:block;height:5px;border-radius:3px;background:rgba(var(--shade),.13);box-shadow:inset 0 1px 1px rgba(var(--shade),.16),0 1px 0 rgba(255,255,255,.45)}
+.lines u+u{margin-top:6px;width:64%}
+.lines u:first-child{width:44%}
+
+/* scores: three key pips, a match %, a quantity bar */
+.score{height:var(--ch);opacity:0}
+.score>*{position:absolute;top:calc(50% - 1.5px)}
+.pip{width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.26),0 1px 0 #fff}
+.pip b{position:absolute;inset:0;border-radius:50%;background:var(--p,#1a1a1a);box-shadow:0 1px 1.5px rgba(var(--shade),.35);transform:scale(0)}
+.pct{transform:translateY(-50%);font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--ink);opacity:0;white-space:nowrap}
+.bar{height:8px;margin-top:-4px;border-radius:4px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff;opacity:0;overflow:hidden}
+.bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p,#1a1a1a)}
+
+@supports (color:color-mix(in srgb,red,blue)){
+  .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
+  .pip b{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--p,#1a1a1a),#fff 32%),var(--p,#1a1a1a) 62%)}
+  .bar b{background:linear-gradient(180deg,color-mix(in srgb,var(--p,#1a1a1a),#fff 22%),var(--p,#1a1a1a) 70%)}
+  .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
+}
+
+/* the three dishes */
+.tray{border-radius:16px;background:linear-gradient(180deg,#f1efea,#f7f6f3);box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+.tlbl{display:flex;align-items:center;justify-content:center;gap:6px;height:22px;font-size:11px;white-space:nowrap;color:var(--ink)}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
+.cnt{color:var(--mute);font-variant-numeric:tabular-nums;min-width:.6em;opacity:0}
+
+/* the report: a sheet with three folds */
+.sheet{background:#fff;border-radius:16px;padding:4px 14px 7px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;
+  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 22px 30px -22px rgba(var(--shade),.42)}
+.sh-hd,.sec-hd,.row{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.sh-hd{height:30px;justify-content:space-between;font-size:11px;color:var(--mute)}
+.sec{border-top:1px solid var(--line)}
+.sec-hd{height:28px;font-size:12px}
+.sec-hd svg{flex:none;width:8px;height:8px;color:var(--mute)}
+.sec-hd .n{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
+.sec-rows{height:0;overflow:hidden}
+.row{height:21px;padding-left:16px;font-size:11px;color:#3d3d3d}
+.row .m{margin-left:auto;color:var(--mute)}
+
+/* ---------- footer: step ticks + caption ---------- */
+.sc-ft{flex:none}
+.bars{display:flex;gap:5px;margin-bottom:11px}
+.bars i{flex:1;height:2px;background:var(--line);border-radius:1px;overflow:hidden}
+.bars b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.caps{position:relative;height:18px}
+.caps p{position:absolute;left:0;right:0;top:0;margin:0;font-size:13px;line-height:18px;opacity:0;text-wrap:balance}
+.caps .n{display:inline-block;width:1.5em;color:var(--mute);font-variant-numeric:tabular-nums}
+.narrow .caps p{font-size:12.5px}
+.caps .still-cap{display:none}
+.sc.still .caps p{display:none}
+.sc.still .caps .still-cap{display:block;opacity:1}
+</style>
+</head>
+<body>
+<figure class="sc" id="sc" role="img" aria-label="Animated explainer of quote versus order matching. Open quotes and open orders load from the ERP. Lines match on customer, item and week. Each quote gets a match percent and a quantity score. Quotes sort into three bins: close, investigate and past due. A collapsible report comes out.">
+  <header class="sc-hd">
+    <p class="sc-title">quote vs. order matching</p>
+    <p class="sc-sub">before: checked by hand, customer by customer.</p>
+  </header>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <footer class="sc-ft" aria-hidden="true">
+    <div class="bars" id="bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="caps" id="caps">
+      <p><span class="n">1</span>open quotes and open orders load from the ERP.</p>
+      <p><span class="n">2</span>lines match on customer, item and week.</p>
+      <p><span class="n">3</span>each quote gets a match % and a quantity score.</p>
+      <p><span class="n">4</span>quotes sort into close, investigate or past due.</p>
+      <p><span class="n">5</span>out comes a collapsible report.</p>
+      <p class="still-cap">quotes match to orders on customer, item and week, then sort into close, investigate or past due.</p>
+    </div>
+  </footer>
+</figure>
+<noscript><style>.caps .still-cap{display:block;opacity:1}.caps{height:auto}.caps p.still-cap{position:static}</style></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- data: generic on purpose ---------- */
+const Q = [
+  {a:'account a', i:'item 41', w:'wk 32', keys:[1,1,1], qty:1,   bin:0, note:'matched'},
+  {a:'account b', i:'item 07', w:'wk 32', keys:[1,1,1], qty:1,   bin:0, note:'matched'},
+  {a:'account c', i:'item 18', w:'wk 33', keys:[1,1,1], qty:.75, bin:1, note:'qty 75%'},
+  {a:'account a', i:'item 23', w:'wk 33', keys:[1,1,0], qty:1,   bin:1, note:'week off'},
+  {a:'account d', i:'item 12', w:'wk 29', keys:[0,0,0], qty:0,   bin:2, note:'no order'},
+];
+/* orders arrive in a different order, so the match has to find them */
+const O = [
+  {q:1, a:'account b', i:'item 07', w:'wk 32'},
+  {q:3, a:'account a', i:'item 23', w:'wk 34'},
+  {q:0, a:'account a', i:'item 41', w:'wk 32'},
+  {q:2, a:'account c', i:'item 18', w:'wk 33'},
+];
+const BINS = [
+  {name:'close',       tone:[188,220,180], deep:'#79b06c', ink:[92,150,80]},
+  {name:'investigate', tone:[244,213,144], deep:'#dfa635', ink:[206,146,28]},
+  {name:'past due',    tone:[240,171,156], deep:'#d96f5a', ink:[205,96,76]},
+];
+const CLAY = [244,242,237], STONE = [224,222,217], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34];
+const TUCK = 6;                              // how far an order peeks out from under its quote
+
+/* ---------- clock ---------- */
+const S = [0, 2300, 5200, 7700, 10300, 13800]; // step starts; the last is the loop length
+const T = S[5];
+const REST = 12500;                           // the still frame for reduced motion
+
+/* ---------- tiny timeline: every value is a pure function of time ---------- */
+const E = {
+  inQ: p => p*p,
+  outQ: p => 1-(1-p)*(1-p),
+  out3: p => 1-Math.pow(1-p,3),
+  out5: p => 1-Math.pow(1-p,5),
+  io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
+  back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
+};
+const tracks = Object.create(null), hits = Object.create(null);
+const init = (k,v) => { tracks[k] = {v, segs:[]}; };
+const to = (k,t0,dur,v,e=E.out3) => {
+  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
+  const a = tr.segs.length ? tr.segs[tr.segs.length-1].b : tr.v;
+  tr.segs.push({t0, t1:t0+dur, a, b:v, e});
+};
+const at = (k,t) => {
+  const tr = tracks[k]; if (!tr) return 0;
+  let v = tr.v;
+  for (const s of tr.segs) { if (t < s.t0) break; v = t >= s.t1 ? s.b : s.a + (s.b-s.a)*s.e((t-s.t0)/(s.t1-s.t0)); }
+  return v;
+};
+/* a hit is a damped wobble: clay that gives, then recovers */
+const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
+const wob = (k,t) => {
+  const h = hits[k]; if (!h) return 0;
+  let v = 0;
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
+  return v;
+};
+const lands = [[],[],[]];
+
+function build() {
+  /* 1 · load: both piles drop in */
+  to('hq', 400, 360, 1); to('ho', 690, 360, 1);
+  Q.forEach((q,i) => { const t0 = 180 + i*85; to(`q${i}.o`, t0, 140, 1); to(`q${i}.p`, t0, 300, 1, E.inQ); hit(`q${i}`, t0+300, .13); });
+  O.forEach((o,r) => { const t0 = 470 + r*85; to(`o${r}.o`, t0, 140, 1); to(`o${r}.p`, t0, 300, 1, E.inQ); hit(`o${r}`, t0+300, .13); });
+
+  /* 2 · match: each order finds its quote and slides in under it */
+  to('ho', S[1]+60, 240, 0);
+  O.forEach((o,r) => {
+    const t0 = S[1] + 140 + r*150;
+    to(`o${r}.p`, t0, 680, 2, E.io3);
+    to(`o${r}.l`, t0, 300, 1, E.outQ); to(`o${r}.l`, t0+320, 360, 0, E.inQ);
+    hit(`q${o.q}`, t0+640, .07); hit(`o${r}`, t0+660, .05);
+  });
+  to('hk', S[1]+1040, 300, 1);
+  const tc = [S[1]+1500, S[1]+1900, S[1]+2300];
+  Q.forEach((q,i) => {
+    to(`s${i}.o`, S[1]+1080 + i*45, 280, 1);
+    q.keys.forEach((on,j) => { if (on) to(`pip${i}.${j}`, tc[j] + i*45, 340, 1, E.back); });
+  });
+  tc.forEach((t0,j) => { to(`w${j}`, t0-60, 200, 1); if (j < 2) to(`w${j}`, tc[j+1]-60, 200, 0); });
+
+  /* 3 · score: pips become a percent, then the quantity bar fills */
+  to('hk', S[2], 200, 0); to('hm', S[2]+140, 260, 1); to('hy', S[2]+800, 260, 1);
+  Q.forEach((q,i) => {
+    const t0 = S[2] + 200 + i*60;
+    to(`s${i}.po`, t0, 220, 1); to(`s${i}.pv`, t0, 700, Math.round(q.keys.reduce((a,b)=>a+b,0)/3*100), E.out3);
+    to(`s${i}.bo`, S[2]+840 + i*60, 220, 1); to(`s${i}.bv`, S[2]+940 + i*60, 640, q.qty, E.out5);
+  });
+
+  /* 4 · sort: each slab takes its colour, then drops into its dish */
+  to('tl', S[3], 320, 1);
+  to('hq', S[3]+640, 260, 0); to('hm', S[3]+640, 260, 0); to('hy', S[3]+640, 260, 0);
+  Q.forEach((q,i) => {
+    const tk = S[3] + 100 + i*110, tf = S[3] + 780 + i*190, r = O.findIndex(o => o.q === i);
+    const who = [`q${i}`].concat(r >= 0 ? [`o${r}`] : []);
+    who.forEach((k,n) => {
+      to(`${k}.k`, tk, 360, 1, E.io3);
+      to(`${k}.p`, tf, 720, n ? 3 : 2, E.io3);
+      to(`${k}.l`, tf, 320, 1, E.outQ); to(`${k}.l`, tf+340, 380, 0, E.inQ);
+      hit(k, tf+720, .13);
+    });
+    hit(`q${i}`, tk+40, .045);
+    to(`s${i}.o`, tf-90, 200, 0);
+    to(`q${i}.x`, tf+60, 340, 1);
+    hit(`tray${q.bin}`, tf+720, 1);
+    lands[q.bin].push(tf+720);
+  });
+
+  /* 5 · report: a sheet rises and opens fold by fold; then everything clears for the next run */
+  init('sh.y', 1);
+  to('sh.o', S[4]+60, 300, 1); to('sh.y', S[4]+60, 700, 0, E.out5);
+  [0,1,2].forEach(j => to(`sec${j}`, S[4]+560 + j*300, 460, 1, E.io3));
+  const X = T - 960;
+  [2,1,0].forEach((j,n) => to(`sec${j}`, X + n*80, 300, 0, E.io3));
+  to('sh.o', X+400, 260, 0); to('sh.y', X+400, 300, .5, E.inQ);
+  init('cnt', 1); to('cnt', X+440, 280, 0); to('tl', X+440, 300, 0);
+  Q.forEach((q,i) => to(`q${i}.o`, X+440 + i*20, 280, 0));
+  O.forEach((o,r) => to(`o${r}.o`, X+440 + o.q*20, 280, 0));
+}
+
+/* ---------- dom ---------- */
+const sc = document.getElementById('sc'), stage = document.getElementById('stage');
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.appendChild(d); return d; };
+const face = x => `<div class="slab"><i class="glyph"></i><div class="txt"><b>${x.a}</b><i>${x.i} · ${x.w}</i></div><div class="lines"><u></u><u></u></div></div>`;
+
+const trays = BINS.map(() => el('tray'));
+const tlbls = BINS.map(b => el('tlbl', `<i class="dot" style="--d:${b.deep}"></i><span>${b.name}</span><span class="cnt">0</span>`));
+const hq = el('colhd', 'quotes'), ho = el('colhd', 'orders');
+const hk = el('colhd', '<span>customer</span> · <span>item</span> · <span>week</span>');
+const hm = el('colhd', 'match'), hy = el('colhd', 'qty');
+const oEls = O.map(o => el('card order', face(o)));
+const qEls = Q.map(q => el('card quote', face(q)));
+const sEls = Q.map(() => el('score', '<i class="pip"><b></b></i><i class="pip"><b></b></i><i class="pip"><b></b></i><span class="pct">0%</span><i class="bar"><b></b></i>'));
+const chev = '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1.2 2.6 4 5.6l2.8-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const sheet = el('sheet', `<div class="sh-hd"><span>report</span><span>${Q.length} quotes</span></div>` + BINS.map((b,j) => {
+  const rows = Q.filter(q => q.bin === j);
+  return `<div class="sec"><div class="sec-hd">${chev}<i class="dot" style="--d:${b.deep}"></i><span>${b.name}</span><span class="n">${rows.length}</span></div><div class="sec-rows">${rows.map(q => `<div class="row"><span>${q.a} · ${q.i} · ${q.w}</span><span class="m">${q.note}</span></div>`).join('')}</div></div>`;
+}).join(''));
+const part = (list, sel) => list.map(e => e.querySelector(sel));
+const qSlab = part(qEls,'.slab'), oSlab = part(oEls,'.slab'), qTxt = part(qEls,'.txt'), qLines = part(qEls,'.lines'), oTxt = part(oEls,'.txt'), oLines = part(oEls,'.lines');
+const sPips = sEls.map(e => [...e.querySelectorAll('.pip')]), sPct = part(sEls,'.pct'), sBar = part(sEls,'.bar');
+const kWords = [...hk.querySelectorAll('span')], cnts = part(tlbls,'.cnt');
+const secRows = [...sheet.querySelectorAll('.sec-rows')], secChev = [...sheet.querySelectorAll('.sec-hd svg')];
+const bars = [...document.querySelectorAll('#bars b')], caps = [...document.querySelectorAll('#caps p:not(.still-cap)')];
+const capBox = document.getElementById('caps'), stillCap = capBox.querySelector('.still-cap');
+
+/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
+let G = null;
+const place = (e,x,y) => { e.style.transform = `translate3d(${x}px,${y}px,0)`; };
+function layout() {
+  const wide = stage.clientWidth >= 440;
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+  const isStill = sc.classList.contains('still');
+  capBox.style.height = Math.max(18, ...(isStill ? [stillCap] : caps).map(e => e.offsetHeight)) + 'px';
+  const W = stage.clientWidth, H = stage.clientHeight;
+  if (!W || !H) return;
+  const cw = Math.round(Math.max(128, Math.min(188, W*.36)));
+  let ch = H < 420 ? 40 : wide ? 48 : 46;
+  const tg = wide ? 12 : 8, trayW = (W - 2*tg)/3;
+  const s = Math.min(.66, (trayW - 20)/(cw + TUCK));
+  const sgap = TUCK*s + 4, pad = 10;
+  const trayH = Math.round(2*ch*s + sgap + TUCK*s + pad*2);
+  const trayTop = H - 22 - trayH;
+  const headH = 22, avail = trayTop - 20 - headH;
+  const pitch = Math.min(ch + (wide ? 12 : 10), avail/5);
+  if (pitch < ch + 5) ch = Math.floor(pitch - 5);
+  const block = 5*pitch - (pitch - ch);
+  const rowsTop = headH + Math.max(0, (avail - block)*.3);
+  const rowY = i => rowsTop + i*pitch;
+  const ox = W - cw, rx = cw + TUCK + (wide ? 22 : 15), availR = W - rx;
+  const barX = Math.max(88, Math.min(150, availR*.46)), barW = Math.max(40, Math.min(120, availR - barX - 2));
+
+  stage.style.setProperty('--cw', cw + 'px'); stage.style.setProperty('--ch', ch + 'px');
+  trays.forEach((e,j) => { e.style.width = trayW + 'px'; e.style.height = trayH + 'px'; });
+  tlbls.forEach(e => { e.style.width = trayW + 'px'; });
+  sEls.forEach(e => { e.style.width = availR + 'px'; });
+  sPips.forEach(p => p.forEach((e,j) => { e.style.left = j*13 + 'px'; }));
+  sPct.forEach(e => { e.style.left = '46px'; });
+  sBar.forEach(e => { e.style.left = barX + 'px'; e.style.width = barW + 'px'; });
+  place(hq, 2, rowsTop - headH); place(ho, ox + 2, rowsTop - headH); place(hk, rx, rowsTop - headH);
+  place(hm, rx, rowsTop - headH); place(hy, rx + barX, rowsTop - headH);
+  sEls.forEach((e,i) => place(e, rx, rowY(i)));
+
+  const slot = (b,k) => ({x: b*(trayW + tg) + (trayW - (cw + TUCK)*s)/2, y: trayTop + trayH - pad - TUCK*s - ch*s - k*(ch*s + sgap), s});
+  const seen = [0,0,0];
+  const qA = Q.map((q,i) => { const k = seen[q.bin]++; return [{x:0,y:rowY(i)-30,s:1},{x:0,y:rowY(i),s:1},slot(q.bin,k)]; });
+  const oA = O.map((o,r) => { const b = qA[o.q][2]; return [{x:ox,y:rowY(r)-30,s:1},{x:ox,y:rowY(r),s:1},{x:TUCK,y:rowY(o.q)+TUCK,s:1},{x:b.x+TUCK*s,y:b.y+TUCK*s,s}]; });
+
+  const sheetH = 4 + 30 + 3*29 + Q.length*21 + 7;
+  sheet.style.width = W + 'px';
+  G = {W, H, trayW, tg, trayTop, trayH, qA, oA, sheetTop: Math.max(0, (trayTop - 14 - sheetH)*.5)};
+}
+
+/* ---------- render ---------- */
+const lerp = (a,b,k) => a + (b-a)*k;
+const mix = (a,b,k) => `rgb(${Math.round(lerp(a[0],b[0],k))},${Math.round(lerp(a[1],b[1],k))},${Math.round(lerp(a[2],b[2],k))})`;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+function along(A, p, arcs) {
+  const n = Math.min(Math.floor(p), A.length-2), f = clamp(p - n), a = A[n], b = A[n+1];
+  return {x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) - Math.sin(Math.PI*f)*(arcs[n] || 0), s: lerp(a.s,b.s,f)};
+}
+function drawCard(key, e, slab, txt, lines, A, arcs, base, tone, t, sink) {
+  const o = at(key+'.o', t);
+  e.style.opacity = o;
+  if (o <= 0) return;
+  const p = at(key+'.p', t), pos = along(A, p, arcs), w = wob(key, t), k = at(key+'.k', t), lift = at(key+'.l', t);
+  e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${(pos.y + sink).toFixed(2)}px,0) scale(${pos.s.toFixed(4)})`;
+  e.style.zIndex = base === CLAY ? (lift > .01 ? 5 : 2) : (lift > .01 && p > 2.001 ? 4 : 1);
+  slab.style.transform = `scale(${(1 + w*.42).toFixed(4)},${(1 - w).toFixed(4)})`;
+  const c = mixA(base, tone, k);
+  slab.style.setProperty('--c', mix(c, c, 0));
+  slab.style.setProperty('--edge', mix(c, SHADE, base === CLAY ? .13 + k*.05 : .17 + k*.05));
+  slab.style.setProperty('--lift', lift.toFixed(3));
+  txt.style.setProperty('--m', mix(MUTE, [84,80,74], k));
+  return pos;
+}
+function render(t) {
+  if (!G) return;
+  const sink = 0;
+  hq.style.opacity = at('hq',t); ho.style.opacity = at('ho',t); hk.style.opacity = at('hk',t);
+  hm.style.opacity = at('hm',t); hy.style.opacity = at('hy',t);
+  kWords.forEach((e,j) => { e.style.color = mix(MUTE, INK, at('w'+j, t)); });
+
+  Q.forEach((q,i) => {
+    const x = at(`q${i}.x`, t);
+    drawCard(`q${i}`, qEls[i], qSlab[i], qTxt[i], qLines[i], G.qA[i], {0:0, 1:26}, CLAY, BINS[q.bin].tone, t, sink);
+    qTxt[i].style.opacity = 1 - clamp(x*2.4); qLines[i].style.opacity = clamp(x*2.2 - 1.2);
+    const so = at(`s${i}.o`, t);
+    sEls[i].style.opacity = so;
+    if (so > 0) {
+      sEls[i].style.setProperty('--p', mix(INK, BINS[q.bin].ink, at(`q${i}.k`, t)));
+      sPips[i].forEach((p,j) => { p.firstChild.style.transform = `scale(${at(`pip${i}.${j}`, t).toFixed(3)})`; });
+      sPct[i].style.opacity = at(`s${i}.po`, t); sPct[i].textContent = Math.round(at(`s${i}.pv`, t)) + '%';
+      sBar[i].style.opacity = at(`s${i}.bo`, t); sBar[i].firstChild.style.width = (at(`s${i}.bv`, t)*100).toFixed(1) + '%';
+    }
+  });
+  O.forEach((o,r) => {
+    const tone = mixA(BINS[Q[o.q].bin].tone, SHADE, .1);
+    drawCard(`o${r}`, oEls[r], oSlab[r], oTxt[r], oLines[r], G.oA[r], {1:10, 2:26}, STONE, tone, t, sink);
+    const hid = clamp(at(`o${r}.p`, t) - 1.55)*3;          // its writing is covered once it is under the quote
+    oTxt[r].style.opacity = 1 - clamp(hid);
+  });
+
+  const tl = at('tl', t), co = at('cnt', t);
+  trays.forEach((e,j) => {
+    const dip = wob('tray'+j, t)*2.6, x = j*(G.trayW + G.tg);
+    place(e, x, G.trayTop + dip); place(tlbls[j], x, G.trayTop + G.trayH + 2);
+    tlbls[j].style.opacity = .5 + .5*tl;
+    const n = lands[j].filter(x => t >= x).length;
+    cnts[j].textContent = n; cnts[j].style.opacity = n ? co : 0;
+  });
+
+  const so = at('sh.o', t), sy = at('sh.y', t);
+  sheet.style.opacity = so;
+  sheet.style.transform = `translate3d(0,${(G.sheetTop + sy*44).toFixed(2)}px,0) scale(${(1 - sy*.035).toFixed(4)})`;
+  sheet.style.zIndex = 8;
+  secRows.forEach((e,j) => {
+    const v = at('sec'+j, t);
+    e.style.height = (e.childElementCount*21*v).toFixed(2) + 'px'; e.style.opacity = clamp(v*1.4 - .2);
+    secChev[j].style.transform = `rotate(${(-90 + 90*v).toFixed(1)}deg)`;
+  });
+
+  /* caption + step ticks */
+  caps.forEach((e,i) => {
+    const a = clamp((t - S[i])/320), b = clamp((S[i+1] - t)/240), o = Math.min(E.out3(a), b);
+    e.style.opacity = o; e.style.transform = `translate3d(0,${((1 - E.out3(a))*5).toFixed(2)}px,0)`;
+  });
+  const wrap = clamp((T - t)/240);
+  bars.forEach((e,i) => {
+    const f = clamp((t - S[i])/(S[i+1] - S[i]));
+    e.style.transform = `scaleX(${f.toFixed(4)})`; e.style.opacity = (f >= 1 ? .3 : 1)*wrap;
+  });
+}
+
+/* ---------- run ---------- */
+build();
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = new URLSearchParams(location.search).get('t');
+let now = 0, last = 0, raf = 0, seen = true;
+function still(t) {
+  cancelAnimationFrame(raf); raf = 0;
+  sc.classList.add('still'); now = t; layout(); render(t);
+  bars.forEach(e => { e.style.transform = 'scaleX(1)'; e.style.opacity = .3; });
+}
+function tick(ts) {
+  const dt = Math.min(64, ts - last); last = ts;
+  now = (now + dt) % T; render(now);
+  raf = requestAnimationFrame(tick);
+}
+function start() {
+  cancelAnimationFrame(raf); raf = 0;
+  if (frozen !== null) { now = +frozen % T; render(now); return; }
+  if (mq.matches) { still(REST); return; }
+  sc.classList.remove('still'); layout();
+  if (!seen) return;
+  last = performance.now(); raf = requestAnimationFrame(tick);
+}
+new ResizeObserver(() => { if (raf) layout(); else if (sc.classList.contains('still')) still(now); else { layout(); render(now); } }).observe(stage);
+new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) { if (!raf) start(); } else { cancelAnimationFrame(raf); raf = 0; } }).observe(sc);
+mq.addEventListener('change', start);
+layout(); start();
+window.__showcase = { T, S, seek(t) { cancelAnimationFrame(raf); raf = 0; now = ((t % T) + T) % T; render(now); }, play: start };
+})();
+</script>
+</body>
+</html>
