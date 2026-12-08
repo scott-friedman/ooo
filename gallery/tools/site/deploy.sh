@@ -13,10 +13,13 @@ cp "$G"/index.html "$G"/*.css "$G"/*.js "$D"/
 cp "$G"/*.webp "$D"/ 2>/dev/null || true
 rm -f "$D"/models.js
 cp -r "$G"/icons "$G"/sprites "$D"/
+# Icon names carry no content hash, so they can't be immutable: a browser keeps
+# them a day, then shows the cached copy while it fetches any newer one.
+printf '/icons/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n/sprites/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n' > "$D"/_headers
 if [ -n "$PROD" ]; then
   cd "$S" && exec npx --yes wrangler@4 deploy -c wrangler.prod.toml
 fi
 # Unlisted: keep search engines out.
 sed -i.bak 's|<head>|<head>\n<meta name="robots" content="noindex, nofollow">|' "$D"/index.html && rm "$D"/index.html.bak
-printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$D"/_headers
+printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> "$D"/_headers
 cd "$S" && npx --yes wrangler@4 deploy
