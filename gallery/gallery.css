@@ -12,9 +12,6 @@ LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one
 .size{display:flex;align-items:center;gap:8px;color:var(--mute);margin-right:24px}
 .size input{width:110px;accent-color:var(--ink)}
 .shuffle[hidden],.size[hidden]{display:none}
-/* TEMPORARY: the old/new icon toggle sits just left of shuffle */
-.iconset{margin-left:auto;color:var(--mute);padding:10px 0}.iconset:hover{color:var(--ink)}
-.iconset+.shuffle{margin-left:18px}.iconset.on{color:var(--ink)}
 /* header (Scott 12/8): just the name and an "open to work" button that opens the resume */
 .menu a.top-open{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:15px;font-size:12px;color:#8a5200;
   background:linear-gradient(180deg,#fff4dc,#fbe7bd);box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0d9a8,0 3px 6px -3px rgba(120,80,20,.3);transition:transform .15s,box-shadow .15s}
@@ -43,7 +40,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:16px;padding:18px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
 .name{font-size:13px}
 .top-loc{font-size:13px;color:var(--mute)}   /* where he lives, beside the name (Scott 12/8) */
-@media (max-width:700px){.top-loc{order:3;flex-basis:100%;margin-top:-12px;font-size:12px}.shuffle{order:2}.iconset{order:4;margin:-14px 0 0;padding:4px 0;font-size:12px}.iconset+.shuffle{margin-left:auto}}   /* phones: name + pill on one line, location under */
+@media (max-width:700px){.top-loc{order:3;flex-basis:100%;margin-top:-12px;font-size:12px}.shuffle{order:2}}   /* phones: name + pill on one line, location under */
 .layouts,.menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
 .layouts a,.menu a{color:var(--mute);padding:10px 0}
 .layouts a[aria-current]{color:var(--ink)}
