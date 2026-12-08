@@ -798,7 +798,7 @@ async function renderConcerts(root, myGen) {
   // one line of totals: this year, all time, phish
   const total = finiteNum(data.total), firstYear = extractYear(data.firstYear), phish = finiteNum(data.phish);
   const yr = new Date().getFullYear();
-  const thisYear = Array.isArray(data.perYear) ? finiteNum(data.perYear.find(e => String(e?.year).trim() === String(yr))?.shows) : null;
+  const thisYear = finiteNum(data.thisYear) ?? (Array.isArray(data.perYear) ? finiteNum(data.perYear.find(e => String(e?.year).trim() === String(yr))?.shows) : null);
   const tally = [
     thisYear != null ? [`${fmtInt(thisYear)}`, `in ${yr}`] : null,
     total != null ? [fmtInt(total), firstYear ? `since ${firstYear}` : 'all time'] : null,
