@@ -68,7 +68,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .spot-beam .bm-breathe{animation:beam-breathe 4s ease-in-out infinite}
 @keyframes beam-breathe{0%,100%{opacity:.72}50%{opacity:1}}
 .tile.spot{isolation:isolate}
-.tile.spot::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:2%;right:2%;bottom:8%;height:17%;border-radius:50%;
+.tile.spot::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:var(--pool-l,2%);width:var(--pool-w,96%);top:var(--pool-t,75%);height:var(--pool-h,17%);border-radius:50%;
   background:radial-gradient(closest-side,rgba(255,190,90,.62),rgba(255,204,115,.24) 62%,rgba(255,206,120,0));
   animation:spot-on 1.6s ease-out .25s both}
 @keyframes spot-on{0%{opacity:0}35%{opacity:.6}45%{opacity:.35}100%{opacity:1}}

@@ -687,6 +687,13 @@ function placeBeam() {
   Object.assign(beam.style, { left: `${x0}px`, top: `${y0}px`, width: `${w}px`, height: `${h}px`, transformOrigin: `${ax - x0}px ${ay - y0}px` });
   beam.setAttribute('viewBox', `0 0 ${w} ${h}`);
   beam.querySelector('polygon').setAttribute('points', [[ax - pw - x0, ay - y0], [ax + pw - x0, ay - y0], [cx + half - x0, fy - y0], [cx - half - x0, fy - y0]].map(q => q.map(v => v.toFixed(1)).join(',')).join(' '));
+  // the pool of light on the floor sits exactly where the beam lands, as wide as the beam's foot
+  // (it used to hang from the tile's bottom, under the label: on phones that left a dark gap)
+  const tr = tile.getBoundingClientRect(), poolW = half * 2.2, poolH = poolW * 0.2;
+  tile.style.setProperty('--pool-l', `${(cx - tr.left - poolW / 2).toFixed(1)}px`);
+  tile.style.setProperty('--pool-w', `${poolW.toFixed(1)}px`);
+  tile.style.setProperty('--pool-t', `${(fy - sy - tr.top - poolH / 2).toFixed(1)}px`);
+  tile.style.setProperty('--pool-h', `${poolH.toFixed(1)}px`);
   beamH = fy - ay; beamFY = fy; beamHB = document.querySelector('.top').getBoundingClientRect().bottom;
   followBeam();
 }
