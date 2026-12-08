@@ -1007,17 +1007,18 @@ const renderBoston = root => renderOut(root, {
 });
 // Built on Twarner491's AvianVisitors (CC BY-NC-SA 4.0): credit it plainly, then what this fork changed.
 const AV = 'https://github.com/Twarner491/AvianVisitors';
-// The birds worker renders the latest day's song to one audio file each night (overwritten, so
-// only one exists): GET /api/day-song -> { date: 'YYYY-MM-DD', url }. When it answers, the
-// '#play' link becomes an inline player like the guitar songs; until then the link stays.
+// The birds worker records the newest full day's song each night, overwriting one file:
+// GET /api/day-song.json -> { date: 'YYYY-MM-DD', seconds, url: '/api/day-song?d=…' } (WAV, CORS *).
+// When it answers, a play row like the guitar songs goes in above the '#play' link; a 404 hides it.
 const AVIAN_API = 'https://avian-worker.s-friedman.workers.dev';
 async function birdSongRow(root, myGen) {
   const link = root.querySelector('a[href$="#play"]'); if (!link) return;
-  let j; try { const r = await fetch(`${AVIAN_API}/api/day-song`, { cache: 'no-cache' }); if (!r.ok) return; j = await r.json(); } catch { return; }
-  if (myGen !== gen || !j?.url || !link.isConnected) return;
+  let j; try { const r = await fetch(`${AVIAN_API}/api/day-song.json`, { cache: 'no-cache' }); if (!r.ok) return; j = await r.json(); } catch { return; }
+  if (myGen !== gen || typeof j?.url !== 'string' || !link.isConnected) return;
   const src = /^https:\/\//.test(j.url) ? j.url : AVIAN_API + j.url;
-  const day = j.date ? new Date(j.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toLowerCase() : 'the latest day';
-  link.replaceWith(el('ul', { class: 'dp-clips pg-song' }, clipRow(src, `the song for ${day}`)));
+  const wd = j.date ? new Date(j.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase() : 'the latest day';
+  const sec = finiteNum(j.seconds), len = sec ? ` · ${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}` : '';
+  link.before(el('ul', { class: 'dp-clips pg-song' }, clipRow(src, `${wd}’s song${len}`)));
 }
 const renderBirdsOut = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
