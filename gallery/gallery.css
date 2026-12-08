@@ -453,7 +453,10 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 .sc-tabs button{padding:6px 12px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--mute);background:transparent;transition:color .2s,border-color .2s,background .2s}
 .sc-tabs button:hover{color:var(--ink);border-color:var(--mute)}
 .sc-tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.sc-frame-wrap .sc-kicker{margin:0 0 8px 20px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.sc-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px 20px}
+.sc-frame-wrap .sc-kicker{margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.sc-x{padding:4px 0;font-size:12px;color:var(--mute)}
+.sc-x:hover{color:var(--ink)}
 /* computer: the resume is two even halves, the LEGO tools playing on the left and the resume on the right, all on one screen */
 @media(min-width:701px){
   .detail.is-resume{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -467,8 +470,7 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
   .detail.is-resume .d-show{padding:12px 84px 12px 4vw}
   .detail.is-resume .d-info{position:relative;z-index:3}
   .detail.is-resume .sc-frame-wrap{max-width:680px}
-  .detail.is-resume .sc-frame{min-height:0}
-  .detail.is-resume .sc-nav{margin:6px 0 0;justify-content:flex-end}
+  .detail.is-resume .sc-frame{min-height:560px;max-height:640px}
   .rs-bio{max-width:none;line-height:1.5}
   .rs .pg-job{padding:7px 0}
   .rs .pg-job ul{margin:3px 0 0;line-height:1.42}
@@ -489,7 +491,7 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 }
 @media(max-width:700px){
   .detail.is-resume .d-info{margin-left:0;padding-left:60px}
-  .sc-frame{min-height:780px;max-height:none}
+  .sc-frame{min-height:620px;max-height:none}
   /* phone: the showcase takes the big icon's place, at its own full height */
   .detail.sc-on{grid-template-rows:var(--strip-h) auto auto}
   .detail.sc-on .d-stage{display:none}

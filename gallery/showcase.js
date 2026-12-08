@@ -86,11 +86,10 @@ export function renderShowcase(root, id, { onPick, onClose }) {
   const s = SHOWCASES.find(x => x.id === id) || SHOWCASES[0];
   root.innerHTML = `
     <div class="sc sc-frame-wrap">
-      <p class="sc-kicker">tools i built at lego</p>
+      <div class="sc-top"><p class="sc-kicker">tools i built at lego</p><button type="button" class="sc-x" data-a="close">${matchMedia('(max-width:700px)').matches ? 'back to resume' : 'close ×'}</button></div>
       <div class="sc-tabs" role="tablist">${SHOWCASES.map(x => `<button type="button" role="tab" data-id="${x.id}" aria-selected="${x.id === s.id}">${TAB[x.id]}</button>`).join('')}</div>
       <iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${s.title}: how it works" loading="eager"></iframe>
-      <p class="sc-nav"><button type="button" data-a="close">${matchMedia('(max-width:700px)').matches ? 'back to resume' : 'close ×'}</button></p>
     </div>`;
   root.querySelector('.sc-tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.id !== s.id) onPick(b.dataset.id); };
-  root.querySelector('.sc-nav').onclick = e => { if (e.target.closest('button')) onClose(); };
+  root.querySelector('.sc-x').onclick = onClose;
 }
