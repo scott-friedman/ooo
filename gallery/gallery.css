@@ -7,6 +7,9 @@ TYPE    one small grotesque at 11-13px, lowercase; detail title at 28px
 LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one full-screen object
 */
 :root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;--cell:clamp(104px,12vw,168px)}
+/* icon size slider (prototype control): sets --cell in px */
+.size{display:flex;align-items:center;gap:8px;color:var(--mute);margin-left:auto;margin-right:24px}
+.size input{width:110px;accent-color:var(--ink)}
 /* light only on purpose: the icon renders are shot on white, like a product page */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -17,8 +20,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
 .name{font-size:13px}
-.layouts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
-.layouts a{color:var(--mute);padding:10px 0}
+.layouts,.menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
+.layouts a,.menu a{color:var(--mute);padding:10px 0}
 .layouts a[aria-current]{color:var(--ink)}
 .proto{margin:0;padding:0 max(3vw,16px) 28px;color:var(--mute);font-size:11px}
 

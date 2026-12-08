@@ -9,7 +9,7 @@ import sys, glob, os, re
 import numpy as np
 from PIL import Image
 
-SIZE, FADE, KEEP = 640, 0.10, 0.075  # fade band, and the margin the object itself must stay inside (fractions of the side)
+SIZE, FADE, KEEP = 768, 0.10, 0.075  # fade band, and the margin the object itself must stay inside (fractions of the side)
 
 def mask(n):
     d = np.minimum.outer(np.minimum(np.arange(n), np.arange(n)[::-1]), np.minimum(np.arange(n), np.arange(n)[::-1])) / n

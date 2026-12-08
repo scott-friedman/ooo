@@ -33,6 +33,8 @@ const grid = list => `<div class="grid">${list.map(i => tile(i)).join('')}</div>
 
 // ---------- layouts ----------
 const L = {
+  // the site: every item in one grid, shuffled on each visit, no labels or sections
+  random() { return `<section class="sec">${grid(shuffled)}</section>`; },
   sections() {
     return `<section class="sec"><h2>me</h2>${grid(me)}</section>
       <section class="sec show-labels"><h2>places <span>${places.length} collected</span></h2>${grid(places)}</section>`;
@@ -107,10 +109,16 @@ function layoutAtlas() {
   watchTiles();
 }
 
-let current = 'sections', filterKind = 'all';
+const shuffled = [...ITEMS].map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+// icon size slider: --cell in px, remembered between visits; phones keep the default
+const sizeIn = $('#size');
+const setSize = v => { document.documentElement.style.setProperty('--cell', `min(${v}px, 44vw)`); sizeIn.value = v; };
+setSize(+localStorage.getItem('cell') || 220);
+sizeIn.addEventListener('input', () => { setSize(sizeIn.value); localStorage.setItem('cell', sizeIn.value); });
+let current = 'random', filterKind = 'all';
 function render() {
   const h = location.hash.slice(1);
-  current = L[h] && h[0] !== '_' ? h : 'sections';
+  current = L[h] && h[0] !== '_' ? h : 'random';
   document.querySelectorAll('.layouts a').forEach(a => a.toggleAttribute('aria-current', a.dataset.l === current));
   view.innerHTML = L[current]();
   if (current === 'atlas') layoutAtlas();

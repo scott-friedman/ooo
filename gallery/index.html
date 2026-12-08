@@ -9,19 +9,16 @@
 </head>
 <body>
 <header class="top">
-  <a class="name" href="#sections">scott friedman</a>
-  <nav class="layouts" aria-label="Layout prototypes">
-    <a href="#sections" data-l="sections">sections</a>
-    <a href="#mixed" data-l="mixed">mixed</a>
-    <a href="#filter" data-l="filter">filter</a>
-    <a href="#shelves" data-l="shelves">shelves</a>
-    <a href="#atlas" data-l="atlas">atlas</a>
+  <a class="name" href="#">scott friedman</a>
+  <label class="size" title="icon size"><span>size</span><input id="size" type="range" min="120" max="360" step="4" value="220"></label>
+  <nav class="menu" aria-label="Menu">
+    <a href="#about">about</a>
+    <a href="#contact">contact</a>
   </nav>
 </header>
 
 <main id="view" aria-live="polite"></main>
 
-<p class="proto">layout prototype. not live.</p>
 
 <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-name">
   <button class="d-close" id="d-close" aria-label="Close">close</button>

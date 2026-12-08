@@ -18,8 +18,6 @@ export const ITEMS = [
   { id: 'mandolin', anim: A('mandolin', 4, '0:700 1:170 2:220 3:650'), png: 'icons/mandolin-anim-0.webp', kind: 'me', name: '1916 gibson a-4', line: 'a hundred-year-old teardrop mandolin that still gets played.', png: 'icons/mandolin.webp' },
   { id: 'kef', anim: A('kef', 4, '0:350 1:110 2:130 3:170'), kind: 'me', name: 'kef ls50 wireless ii', line: 'the speakers that play the phish and king gizzard archive.', png: 'icons/kef-ls50w2.webp' },
   { id: 'tesla', anim: A('model3', 5, '0:700 1:200 0:140 1:600 4:1100'), kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', views: ['icons/model3-gemini-a0.webp', 'icons/model3-gemini-a1.webp', 'icons/model3-gemini-a2.webp', 'icons/model3-gemini-a3.webp', 'icons/model3-gemini-a4.webp'] },
-  { id: 'remarkable', kind: 'me', name: 'remarkable 2', line: 'the paper tablet where notes, sketches and the morning paper land.', png: 'icons/remarkable.webp' },
-  { id: 'forerunner', kind: 'me', name: 'forerunner 165', line: 'the watch that feeds every workout into the wiki.', png: 'icons/forerunner165.webp' },
   { id: 'foobos', kind: 'me', name: 'foobos', line: 'the live music guide built on the side.', anim: A('foobos', 4, '0:900 1:110 0:400 2:550 3:320 2:220 3:320 2:450'), png: 'icons/foobos-anim-0.webp' },
   { id: 'records', kind: 'me', name: 'records', line: 'about 250 of them, heavy on japanese city pop.', anim: A('records', 6, '0:600 1:220 2:280 3:150 4:150 5:150 3:150 4:150 5:150 3:150 4:150 5:500'), png: 'icons/records-anim-0.webp' },
   { id: 'concerts', kind: 'me', name: 'concerts', line: 'every show, stub by stub. 108 of them phish.', anim: A('concerts', 4, '0:600 1:260 2:260 3:900'), png: 'icons/concerts-anim-0.webp' },
@@ -30,9 +28,15 @@ export const ITEMS = [
   { id: 'denver', kind: 'me', name: 'denver', line: 'the new home, as of december 2026.', anim: A('denver', 4, '0:900 1:520 2:520 3:1500'), png: 'icons/denver-anim-0.webp' },
   { id: 'birds', kind: 'me', name: 'barry’s birds', line: 'a pi and a mic that name the birds outside. top bird: the tufted titmouse, 26,070 times.', anim: A('birds', 4, '0:600 1:150 2:280 3:550'), png: 'icons/birds-anim-0.webp' },
 
+  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas, nv', date: '2026-05-01', when: 'may 1–2', line: 'two nights of phish inside the giant screen.', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:1100 1:80 2:110 1:80 0:700 3:650 0:220 4:650 0:220'), ll: [36.1209, -115.1622], group: 'las vegas' },
+];
+
+// Off the site for now (12/7); move back into ITEMS to show again.
+export const PARKED = [
+  { id: 'remarkable', kind: 'me', name: 'remarkable 2', line: 'the paper tablet where notes, sketches and the morning paper land.', png: 'icons/remarkable.webp' },
+  { id: 'forerunner', kind: 'me', name: 'forerunner 165', line: 'the watch that feeds every workout into the wiki.', png: 'icons/forerunner165.webp' },
   { id: 'union-station', kind: 'place', name: 'union station', where: 'denver, co', date: '2026-12-05', when: 'dec 2026', line: 'the front door of the new home city.', png: 'icons/union-station.webp', ll: [39.7527, -105.0003], group: 'denver' },
   { id: 'num-pang', kind: 'place', name: 'num pang', where: 'boston, ma', date: '2026-07-10', line: 'the cambodian sandwich worth a drive.', png: 'icons/num-pang.webp', ll: [42.3555, -71.0605], group: 'boston' },
   { id: 'shinola', kind: 'place', name: 'shinola', where: 'boston, ma', date: '2026-05-27', line: 'a watch-and-leather shop stop on boston drives.', png: 'icons/shinola.webp', ll: [42.3497, -71.0815], group: 'boston' },
-  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas, nv', date: '2026-05-01', when: 'may 1–2', line: 'two nights of phish inside the giant screen.', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:1100 1:80 2:110 1:80 0:700 3:650 0:220 4:650 0:220'), ll: [36.1209, -115.1622], group: 'las vegas' },
   { id: 'prudential', kind: 'place', name: 'prudential center', where: 'boston, ma', date: '2025-11-25', line: 'the most-driven-to landmark in the tesla’s boston years.', png: 'icons/prudential.webp', ll: [42.3471, -71.0825], group: 'boston' },
 ];
