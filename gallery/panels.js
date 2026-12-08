@@ -724,7 +724,8 @@ async function renderLifting(root, myGen) {
 //   battery_level (%, -1 unknown), charging (1/0), charger_power_kw
 //   cost: { since, through, kwh, miles, elecUsd, gasUsd, savedUsd, gallons, mpg,
 //           avgElecPerKwh, avgGasPerGallon, pricesThrough, source, areas? } or null
-//     areas (optional): [{ name, from, to }] when prices follow where the car was
+//     regions: [{ region, since, through, kwh, miles, elecUsd, gasUsd, avgElecPerKwh, avgGasPerGallon }]
+//     pricesThrough: { electricity, gas } ('YYYY-MM'); superchargeShare / superchargePerKwh optional
 // The server does the cost math; this only lays it out. A missing part drops its row.
 const fmtUsd = n => '$' + Math.round(n).toLocaleString('en-US');
 const fmtMonthYr = m => {
@@ -744,18 +745,38 @@ function superchargeNote(c) {
   if (share == null || share <= 0) return 'It assumes every charge was at home rates, so Supercharger stops cost more than shown.';
   return `It assumes ${Math.round(share * 100)}% of the energy came from Superchargers${rate != null ? ` at about $${rate.toFixed(2)}/kWh` : ', which cost more than home'} and the rest from home at the residential price.`;
 }
+const REGION_NAME = { massachusetts: 'Massachusetts', colorado: 'Colorado' };
+const regionName = r => REGION_NAME[String(r || '').toLowerCase()] || nonEmpty(r) || '';
 function costInfo(c) {
-  const areas = Array.isArray(c.areas) && c.areas.length
-    ? c.areas.map(a => `${a.name}${a.from || a.to ? ` (${fmtMonthYr(a.from)} – ${fmtMonthYr(a.to) || 'now'})` : ''}`).join(', then ')
-    : null;
-  const e = finiteNum(c.avgElecPerKwh), g = finiteNum(c.avgGasPerGallon), mpg = finiteNum(c.mpg);
+  const regions = Array.isArray(c.regions) ? c.regions.filter(r => r && r.region) : [];
+  const pt = c.pricesThrough;
+  const through = pt && typeof pt === 'object'
+    ? [pt.electricity && `electricity through ${fmtMonthYr(pt.electricity)}`, pt.gas && `gas through ${fmtMonthYr(pt.gas)}`].filter(Boolean).join(', ')
+    : (pt ? `through ${fmtMonthYr(pt)}` : '');
+  const mpg = finiteNum(c.mpg);
+  const where = regions.length > 1
+    ? `Charging is priced at the average residential electricity price for that month where the car was: ${regions.map(r => `${regionName(r.region)}${r.since || r.through ? ` (${fmtMonthYr(r.since)} – ${(r.through !== c.through && fmtMonthYr(r.through)) || 'now'})` : ''}`).join(', then ')} (EIA). `
+    : `Each month’s kWh is priced at that month’s average residential electricity price${regions.length ? ` in ${regionName(regions[0].region)}` : ''}. `;
   return [
-    'Energy is what the car drew from the wall while charging, so charging losses count. ',
-    `Each month’s kWh is priced at that month’s average residential electricity price ${areas ? `where the car was: ${areas}` : 'in the U.S.'}${e != null ? ` ($${e.toFixed(2)}/kWh on average here)` : ''}. `,
-    `The gas figure prices the same miles in a ${mpg != null ? `${fmtInt(mpg)} mpg` : 'comparable'} gas car at each month’s average price for regular${areas ? ' in the same place' : ''}${g != null ? ` ($${g.toFixed(2)}/gal on average)` : ''}. `,
-    `Prices: ${nonEmpty(c.source) || 'BLS average price data via FRED'}${c.pricesThrough ? `, through ${fmtMonthYr(c.pricesThrough)}; later months use the latest price` : ''}. `,
+    'Energy is what the car drew from the wall while charging (TeslaMate), charging losses included. ',
+    where,
+    `The gas figure prices the same miles in a ${mpg != null ? `${fmtInt(mpg)} mpg` : 'comparable'} gas car at that month’s local average price for regular (BLS). `,
+    `The newest months use the latest published price${through ? ` (${through})` : ''}. `,
     superchargeNote(c),
   ].join('');
+}
+// one small line per area under the totals
+function regionLines(c) {
+  const regions = Array.isArray(c.regions) ? c.regions.filter(r => r && r.region) : [];
+  if (regions.length < 2) return null;
+  return el('ul', { class: 'dp-regions' }, regions.map(r => {
+    const kwh = finiteNum(r.kwh), e = finiteNum(r.avgElecPerKwh), g = finiteNum(r.avgGasPerGallon);
+    return el('li', null, [
+      regionName(r.region).toLowerCase(),
+      kwh != null ? `${fmtInt(kwh)} kWh${e != null ? ` at $${e.toFixed(2)}` : ''}` : null,
+      g != null ? `gas $${g.toFixed(2)}/gal` : null,
+    ].filter(Boolean).join(' · '));
+  }));
 }
 
 async function renderTesla(root, myGen) {
@@ -808,6 +829,7 @@ async function renderTesla(root, myGen) {
         row(`gas${mpg != null ? `, ${fmtInt(mpg)} mpg` : ''}`, `${fmtUsd(gasUsd)}${gallons != null ? ` · ${fmtInt(gallons)} gal` : ''}`),
         row(saved >= 0 ? 'saved' : 'extra', fmtUsd(Math.abs(saved))),
       ),
+      regionLines(c),
       info,
     ));
   }

@@ -242,3 +242,5 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 .lb-bar button{padding:10px 0;min-height:44px;color:var(--mute)}
 .lb-bar button:hover{color:var(--ink)}
 .lb-count{font-variant-numeric:tabular-nums}
+.dp-regions{list-style:none;margin:6px 0 0;padding:0;font-size:11px;color:var(--mute)}
+.dp-regions li{padding:1px 0}
