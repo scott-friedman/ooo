@@ -26,7 +26,7 @@ export const ITEMS = [
   { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', line: 'push, pull, legs since 2015.', anim: A('lifting', 4, '0:700 1:320 2:320 3:800'), png: 'icons/lifting-anim-0.webp' },
   { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager at the lego group, 2023 to 2026.', anim: A('lego', 4, '0:700 1:320 2:380 3:1100'), png: 'icons/lego-anim-0.webp' },
   { id: 'boston', kind: 'me', name: 'boston', line: 'lived here from 1994 to 2026.', anim: A('boston', 4, '0:800 1:420 2:420 3:1300'), png: 'icons/boston-anim-0.webp' },
-  { id: 'denver', kind: 'me', name: 'denver', line: 'the new home, as of december 2026.', anim: A('denver', 4, '0:900 1:520 2:520 3:1500'), png: 'icons/denver-anim-0.webp' },
+  { id: 'denver', kind: 'me', name: 'denver', line: 'lived here december 2026 to [unknown]', anim: A('denver', 4, '0:900 1:520 2:520 3:1500'), png: 'icons/denver-anim-0.webp' },
   { id: 'birds', panel: 'birds', kind: 'me', name: 'barry’s birds', line: 'a raspberry pi and a microphone in barry’s backyard that name every bird they hear. the regular is the tufted titmouse.', anim: A('birds', 4, '0:600 1:150 2:280 3:550'), png: 'icons/birds-anim-0.webp' },
 
   { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas', date: '2026-05-01', when: 'may 1–2', line: '', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:1100 1:80 2:110 1:80 0:700 3:650 0:220 4:650 0:220'), ll: [36.1209, -115.1622], group: 'las vegas' },
