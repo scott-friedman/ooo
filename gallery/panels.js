@@ -547,7 +547,7 @@ async function renderRecords(root, item, myGen) {
   const search = el('input', {
     type: 'search',
     class: 'dp-search',
-    placeholder: 'search records',
+    placeholder: `search ${fmtInt(count)} records`,
     'aria-label': 'search records',
     onInput: e => {
       const q = e.target.value.trim().toLowerCase();
@@ -564,7 +564,6 @@ async function renderRecords(root, item, myGen) {
   const grid = el('div', { class: 'dp-rec-grid' }, cards.map(c => c.node));
 
   root.replaceChildren(
-    el('ul', { class: 'dp-rows' }, row('records', fmtInt(count))),
     search,
     grid,
     emptyNote,
