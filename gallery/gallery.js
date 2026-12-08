@@ -156,33 +156,44 @@ function tick() {
 if (reduce) setInterval(tick, 500); else requestAnimationFrame(tick);
 
 // ---------- stop-motion loops ----------
-// An item with anim plays its frames at anim.fps (default 8): once through and back
-// on hover in the grid (or when it scrolls into view on a phone), and on repeat in
-// the detail view.
-// mode "pingpong" (default) plays 0..n-1..0, for actions that undo themselves (a blink,
-// a woofer pump); "build" plays 0..n-1, holds the last frame, then resets (a pen
-// writing, windows lighting up). hold = extra beats on the last frame.
-const animSeq = a => {
-  const n = a.frames.length, up = [...Array(n).keys()], hold = Array(a.hold ?? (a.mode === 'build' ? 3 : 0)).fill(n - 1);
-  return a.mode === 'build' ? [...up, ...hold] : [...up, ...hold, ...up.slice(1, -1).reverse(), 0];
-};
-const playing = new WeakMap();
-function playOnce(el, it) {
-  if (playing.get(el) || reduce) return;
-  const seq = animSeq(it.anim).slice(1);
-  playing.set(el, true); let i = 0;
-  const step = () => {
-    setViews(el.children, seq[i]);
-    if (++i < seq.length) setTimeout(step, 1000 / (it.anim.fps || 8)); else playing.set(el, false);
-  };
-  step();
+// An item with anim is a stop-motion loop: anim.frames are the distinct images (frame 0 =
+// the resting icon) and anim.seq is the timeline, a list of [frame, ms]. In the grid it
+// loops while hovered (on a phone: while on screen) and finishes its cycle back on frame 0
+// when you leave; in the detail view it loops for as long as it's open.
+const seqOf = a => a.seq || a.frames.map((_, k) => [k, 1000 / (a.fps || 8)]);
+const seqLen = q => q.reduce((t, [, d]) => t + d, 0);
+function frameAt(q, t) { t %= seqLen(q); for (const [k, d] of q) { if (t < d) return k; t -= d; } return 0; }
+const looping = new Map(); // el -> { q, t0, stopAt }
+function startLoop(el, it) {
+  if (reduce || !it?.anim) return;
+  const e = looping.get(el);
+  if (e) { e.stopAt = null; return; }
+  const q = seqOf(it.anim);
+  looping.set(el, { q, t0: performance.now() - q[0][1], stopAt: null }); // skip the opening rest so it reacts at once
+  if (looping.size === 1) requestAnimationFrame(loopTick);
 }
+function stopLoop(el) {
+  const e = looping.get(el); if (!e) return;
+  const T = seqLen(e.q); e.stopAt = e.t0 + Math.ceil((performance.now() - e.t0) / T) * T;
+}
+function loopTick(now) {
+  for (const [el, e] of looping) {
+    if (e.stopAt && now >= e.stopAt) { setViews(el.children, 0); looping.delete(el); }
+    else setViews(el.children, frameAt(e.q, now - e.t0));
+  }
+  if (looping.size) requestAnimationFrame(loopTick);
+}
+const itemOf = el => ITEMS.find(x => x.id === el.closest('.tile').dataset.id);
 view.addEventListener('pointerover', e => {
-  const t = e.target.closest('.tile'); const el = t?.querySelector('.anim'); if (!el) return;
-  playOnce(el, ITEMS.find(x => x.id === t.dataset.id));
+  const el = e.target.closest('.tile')?.querySelector('.anim'); if (el) startLoop(el, itemOf(el));
+});
+view.addEventListener('pointerout', e => {
+  const t = e.target.closest('.tile'); if (!t || t.contains(e.relatedTarget)) return;
+  const el = t.querySelector('.anim'); if (el) stopLoop(el);
 });
 const animIO = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting && coarse) playOnce(e.target, ITEMS.find(x => x.id === e.target.closest('.tile').dataset.id));
+  if (!coarse) return;
+  if (e.isIntersecting) startLoop(e.target, itemOf(e.target)); else stopLoop(e.target);
 }), { threshold: 0.8 });
 const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').forEach(el => animIO.observe(el)); };
 
@@ -242,7 +253,7 @@ function detailTick() {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.08;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v && v.classList.contains('d-anim')) { const q = animSeq(detailItem.anim), f = Math.floor(performance.now() / (1000 / (detailItem.anim.fps || 8))) % q.length; setViews(v.children, q[f]); }
+    if (v && v.classList.contains('d-anim')) { if (!reduce) setViews(v.children, frameAt(seqOf(detailItem.anim), performance.now())); }
     else if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
