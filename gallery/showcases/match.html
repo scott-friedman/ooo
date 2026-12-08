@@ -51,7 +51,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .meter{display:none!important}   /* by-hand / tool counters off (Scott 12/8: confusing) */
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
-.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
+.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
 .narrow .cap{font-size:13.5px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
@@ -188,7 +188,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: customers promise orders ahead of time, and stock is held for each promise. before, each promise was checked against the real orders by eye, one at a time. the tool compares them all at once, scores how close each match is and sorts them into matched, to check and no order. the matched and no-order promises close, the no-order stock is free again, and only two are left for a person to check.</p>
+    <p class="sr">the animation: customers promise orders ahead of time, and stock is held for each promise. before, each promise was checked against the real orders by eye, one at a time. the tool compares them all at once, scores how close each match is and sorts them into matched, to check and no order. the matched and no-order promises close, the no-order stock is free again, and the last two are flagged with what to check.</p>
   </figcaption>
 </figure>
 
@@ -323,16 +323,16 @@ const TUCK = 6;                               // how far an order peeks out from
 const METER = {total: P.length};
 
 /* ---------- clock ---------- */
-const S = [0, 10300, 15700, 20900, 27100, 35300];       // before, compare, score, sort, close; the last is the loop length
+const S = [0, 10300, 15700, 20900, 27100, 35600];       // before, compare, score, sort, close; the last is the loop length
 const REST = [9700, 15200, 20400, 26600, 34100];       // a finished frame of each section
 const CAPS = [
-  ['each promised order holds stock', 600, 2900],
-  ['checked by eye, one by one', 3300, S[1]-450],
-  ['compared with real orders, all at once', S[1]+350, S[2]-350],
-  ['each match scored', S[2]+350, S[3]-350],
-  ['sorted into three piles', S[3]+350, S[4]-350],
-  ['matched and no-order promises close', S[4]+350, S[4]+3700],
-  ['only 2 left for a person to check', S[4]+4100, S[5]-700],
+  ['before, each promised order held stock', 600, 3700],
+  ['and was checked by eye, one by one', 4100, S[1]-450],
+  ['now, one click compares them all at once', S[1]+350, S[2]-350],
+  ['scores how close each match is', S[2]+350, S[3]-350],
+  ['sorts them into three piles', S[3]+350, S[4]-350],
+  ['closes the matched and no-order ones', S[4]+350, S[4]+3450],
+  ['and flags the last 2, with what to check', S[4]+3800, S[5]-700],
 ];
 const gazes = [];
 

@@ -51,7 +51,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .meter{display:none!important}   /* by-hand / tool counters off (Scott 12/8: confusing) */
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
-.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
+.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
 .narrow .cap{font-size:13.5px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
@@ -193,7 +193,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: orders for a new item must each be sent on the right day to arrive on release day. before, each send day was picked by hand from rules kept in people’s heads, and some landed late or on a weekend. the tool uses a send rule for each customer type, moves weekend sends to monday, and every order is set to arrive on release day. bars then check orders against the plan for each group, and one group is short.</p>
+    <p class="sr">the animation: orders for a new item must each be sent on the right day to arrive on release day. before, each send day was picked by hand from rules kept in people’s heads, and some landed late or on a weekend. the tool uses a send rule for each customer type, moves weekend sends to monday, and every order is set to arrive on release day. bars then check orders against the plan for each group: one group is short, and one is over.</p>
   </figcaption>
 </figure>
 
@@ -314,7 +314,7 @@ function renderTop(t) {
 const TYPES = [                               // how long an order takes to arrive depends on who it is for
   {name:'big stores',  one:'big store',  lead:9, plan:2, tone:[186,207,226], deep:[111,155,193]},
   {name:'small shops', one:'small shop', lead:6, plan:3, tone:[244,214,150], deep:[219,166,58]},
-  {name:'online',      one:'online',     lead:3, plan:2, tone:[236,186,170], deep:[209,127,104]},
+  {name:'online',      one:'online',     lead:3, plan:1, tone:[236,186,170], deep:[209,127,104]},
 ];
 const DAYS = ['m','t','w','t','f','s','s','m','t','w','t','f','s'], NC = DAYS.length, WKND = [5,6,12], LAUNCH = 11;
 /* six orders for a new item. `rule` is the send day its rule gives; `send` is that day moved off the weekend, always later (to monday) */
@@ -326,13 +326,13 @@ const METER = {total: ORD.length};
 const S = [0, 10100, 16100, 20700, 26700, 34300];       // before, rules, weekdays, arrive, plan; the last is the loop length
 const REST = [9500, 15600, 20200, 26200, 33100];
 const CAPS = [
-  ['goal: arrive on release day', 600, 2700],
-  ['send days picked by hand', 3100, S[1]-450],
-  ['a send rule for each customer type', S[1]+350, S[2]-350],
-  ['weekend sends move to monday', S[2]+350, S[3]-350],
-  ['all set to arrive on release day', S[3]+350, S[4]-350],
-  ['orders checked against the plan', S[4]+350, S[4]+3500],
-  ['one group is short of plan', S[4]+3900, S[5]-700],
+  ['before, every order had to be accounted for and tracked manually', 600, 5100],
+  ['processing days were picked by hand, with no strict rules', 5450, S[1]-450],
+  ['now, a rules table dates each customer type', S[1]+350, S[2]-350],
+  ['purposefully arranges processing dates', S[2]+350, S[3]-350],
+  ['so all are set to arrive by release day', S[3]+350, S[4]-350],
+  ['then checks orders against the plan', S[4]+350, S[4]+3500],
+  ['and shows shortages and overages', S[4]+3900, S[5]-700],
 ];
 
 function build() {
@@ -392,7 +392,7 @@ function build() {
   ORD.forEach((o,i) => to('ok'+i, ta + 120 + i*70, 320, 1, E.back));
   to('now.o', ta+500, 400, 0);
 
-  /* 5 · plan: orders against the plan, one bar per customer type. one bar stops short */
+  /* 5 · plan: orders against the plan, one bar per customer type. one group is short, one is over */
   const d = S[4];
   init('pl.y', 1); to('pl.o', d+300, 420, 1); to('pl.y', d+300, 760, 0, E.out5);
   TYPES.forEach((g,gi) => { const t0 = d + 1000 + gi*380; to('pb'+gi, t0, 800, ORD.filter(o => o.g === gi).length/g.plan); to('pn'+gi, t0+300, 300, 1); });
@@ -511,7 +511,7 @@ function renderScene(t) {
   if (show(plan, pO)) plan.style.transform = `translate3d(${(G.W - G.planW).toFixed(2)}px,${(G.bandTop + pY*22).toFixed(2)}px,0) scale(${(1 - pY*.04).toFixed(4)})`;
   TYPES.forEach((g,gi) => {
     pBar[gi].style.width = (at('pb'+gi, t)*100).toFixed(1) + '%'; pOf[gi].style.opacity = at('pn'+gi, t);
-    const short = ORD.filter(o => o.g === gi).length < g.plan;
+    const short = ORD.filter(o => o.g === gi).length !== g.plan;   // off plan either way: short (small shops) or over (online)
     pOf[gi].style.color = short ? mix(MUTE, AMBER.text, gap) : '';
     pOf[gi].style.fontWeight = short && gap > .5 ? 500 : 400;
     pOf[gi].style.transform = short ? `scale(${(1 + gw*.3).toFixed(3)})` : '';

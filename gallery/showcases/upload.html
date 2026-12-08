@@ -50,7 +50,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .meter{display:none!important}   /* by-hand / tool counters off (Scott 12/8: confusing) */
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
-.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
+.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
 .narrow .cap{font-size:13.5px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
@@ -321,12 +321,12 @@ const METER = {total: CELLS.length};
 const S = [0, 10100, 15300, 19300, 24900, 31700];       // before, read, extras, skip, upload; the last is the loop length
 const REST = [9500, 14800, 18800, 24400, 30500];
 const CAPS = [
-  ['a stack of order forms, every week', 600, 2500],
-  ['typed in by hand, cell by cell', 2900, S[1]-450],
-  ['every form read at once', S[1]+350, S[2]-350],
-  ['one-off extra lines added', S[2]+350, S[3]-350],
-  ['blank and text amounts skipped', S[3]+350, S[4]-350],
-  ['one clean file to upload', S[4]+350, S[5]-700],
+  ['before, a stack of order forms came in weekly', 600, 4500],
+  ['and was typed in by hand, cell by cell', 4900, S[1]-450],
+  ['now, one click reads every form at once', S[1]+350, S[2]-350],
+  ['adds the one-off extra lines', S[2]+350, S[3]-350],
+  ['skips blank and text amounts', S[3]+350, S[4]-350],
+  ['and builds one clean file to upload', S[4]+350, S[5]-700],
 ];
 const TAPS = [];
 

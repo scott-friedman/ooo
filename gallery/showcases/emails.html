@@ -51,7 +51,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .meter{display:none!important}   /* by-hand / tool counters off (Scott 12/8: confusing) */
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
-.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
+.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
 .narrow .cap{font-size:13.5px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
@@ -350,13 +350,13 @@ const S = [0, 10100, 13900, 18700, 22700, 32100];       // before, select, group
 const REST = [9500, 13400, 18200, 22200, 30900];
 const SW0 = S[1] + 1150, SWD = 700;                    // the sweep
 const CAPS = [
-  ['every customer needs an update', 600, 2700],
-  ['emails built by hand, one at a time', 3100, S[1]-450],
-  ['this week’s rows selected', S[1]+350, S[2]-350],
-  ['grouped by customer', S[2]+350, S[3]-350],
-  ['each customer’s contacts added', S[3]+350, S[4]-350],
-  ['shortages in yellow', S[4]+350, S[4]+3900],
-  ['drafts, ready to send', S[4]+4300, S[5]-700],
+  ['before, every customer needed a weekly update', 600, 3900],
+  ['built by hand, one email at a time', 4300, S[1]-450],
+  ['now, highlight the rows and click', S[1]+350, S[2]-350],
+  ['it groups them by customer', S[2]+350, S[3]-350],
+  ['adds each customer’s contacts', S[3]+350, S[4]-350],
+  ['marks shortages in yellow', S[4]+350, S[4]+3900],
+  ['and opens drafts, ready to send', S[4]+4300, S[5]-700],
 ];
 const ioQ = p => p<.5 ? 2*p*p : 1-2*(1-p)*(1-p), invIoQ = f => f<.5 ? Math.sqrt(f/2) : 1-Math.sqrt((1-f)/2);
 
