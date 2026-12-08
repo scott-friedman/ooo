@@ -176,13 +176,13 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
         <button type="button" class="seg was" aria-current="step"><i><b></b></i><span data-t="before"><svg class="hg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/></svg>before</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="read">read</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="extras">extras</span></button>
-        <button type="button" class="seg"><i><b></b></i><span data-t="check">check</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="skip">skip</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="upload">upload</span></button>
         <i class="knob" id="knob" aria-hidden="true"></i>
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: customers send a stack of order forms every week. before, every amount was typed into the system by hand, cell by cell. the tool reads every form at once, adds one-off extra lines, sets problem rows aside to be checked, and builds one clean file to upload.</p>
+    <p class="sr">the animation: customers send a stack of order forms every week. before, every amount was typed into the system by hand, cell by cell. the tool reads every form at once, adds one-off extra lines, skips blank or text amounts, and builds one clean file to upload.</p>
   </figcaption>
 </figure>
 
@@ -318,14 +318,14 @@ const TYPED = [{s:0,r:0,v:'12'}, {s:0,r:1,v:'8'}, {s:0,r:2,v:'42',typo:1}, {s:1,
 const METER = {total: CELLS.length};
 
 /* ---------- clock ---------- */
-const S = [0, 10100, 15300, 19300, 24900, 31700];       // before, read, extras, check, file; the last is the loop length
+const S = [0, 10100, 15300, 19300, 24900, 31700];       // before, read, extras, skip, upload; the last is the loop length
 const REST = [9500, 14800, 18800, 24400, 30500];
 const CAPS = [
   ['a stack of order forms, every week', 600, 2500],
   ['typed in by hand, cell by cell', 2900, S[1]-450],
   ['every form read at once', S[1]+350, S[2]-350],
   ['one-off extra lines added', S[2]+350, S[3]-350],
-  ['problem rows set aside to check', S[3]+350, S[4]-350],
+  ['blank and text amounts skipped', S[3]+350, S[4]-350],
   ['one clean file to upload', S[4]+350, S[5]-700],
 ];
 const TAPS = [];
@@ -405,7 +405,7 @@ const fl = foot.querySelector('.fl'), fr = foot.querySelector('.fr'), rowsCnt = 
 const hpills = STORES.map((f,s) => el('hpill', 'store ' + (s + 1)));
 const wells = [0,1,2,3].map(() => STORES.map(() => el('well')));
 const rlabs = ITEMS.map(n => el('rlab', n));
-const ckTray = el('tray'), ckHd = el('ckhd', `<i class="dot" style="--d:${rgb(AMBER.deep)}"></i><span>check these</span><i class="cnt" style="--d:${rgb(AMBER.deep)}">0</i>`), ckCnt = ckHd.querySelector('.cnt');
+const ckTray = el('tray'), ckHd = el('ckhd', `<i class="dot" style="--d:${rgb(AMBER.deep)}"></i><span>skipped</span><i class="cnt" style="--d:${rgb(AMBER.deep)}">0</i>`), ckCnt = ckHd.querySelector('.cnt');
 const rsEls = PROB.map(p => el('rs', `<span>store ${p.s + 1} · ${ITEMS[p.r]}</span><span class="m">${WHY[p.v]}</span>`));
 const forms = FORMS.map((f,i) => {
   const ss = STORES.map((x,s) => x === i ? s : -1).filter(s => s >= 0);

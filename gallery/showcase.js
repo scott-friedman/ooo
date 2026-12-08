@@ -1,77 +1,6 @@
 // LEGO tools showcase: while the resume is open, picking one of these plays a one-pager on
-// the left (the resume icon shrinks into the corner). Each has a small animated scene in the
-// clay palette, then the workflow as numbered steps that light up in turn.
+// the left (the resume icon shrinks into the corner).
 // Public-safe: no system names, report codes, internal labels, volumes, coworkers or paths.
-
-const S = (cls, n = 1, fn = () => '') => [...Array(n).keys()].map(k => `<i class="${cls}" style="--k:${k}">${fn(k)}</i>`).join('');
-
-export const SHOWCASES = [
-  {
-    id: 'match',
-    title: 'quote vs. order matching',
-    sub: 'which open quotes are already covered by an order, and can be closed?',
-    steps: [
-      'open quotes and open orders load from the ERP',
-      'lines pair up on customer, item and week',
-      'each pair is scored on line match and quantity agreement',
-      'quotes sort into close, investigate and past due',
-      'one collapsible report, ready to work top to bottom',
-    ],
-    scene: () => `
-      <div class="sc-col sc-q">${S('sc-card q', 4)}</div>
-      <div class="sc-col sc-o">${S('sc-card o', 4)}</div>
-      <div class="sc-bins"><b class="g">close</b><b class="a">investigate</b><b class="r">past due</b></div>`,
-  },
-  {
-    id: 'launch',
-    title: 'launch order manager',
-    sub: 'when should each launch order be processed, and is every customer group on plan?',
-    steps: [
-      'pull live launch orders and quotes',
-      'filter to the launch items',
-      'a rules table gives each order its processing day',
-      'compare planned vs. ordered for each customer group',
-      'a sharing tab rebalances quotes between groups',
-    ],
-    scene: () => `
-      <div class="sc-rules">${S('sc-rule', 3)}</div>
-      ${S('sc-drop', 5)}
-      <div class="sc-cal">${S('sc-day', 10)}</div>
-      <div class="sc-bars">${S('sc-bar', 3, k => `<u style="--w:${[92, 64, 78][k]}%"></u>`)}</div>`,
-  },
-  {
-    id: 'upload',
-    title: 'order forms → one upload file',
-    sub: 'three weekly customer files used to be retyped by hand. now they become one clean upload.',
-    steps: [
-      'pick the week’s order forms',
-      'read each location’s tab through a column map',
-      'add any manual extras',
-      'one column per PO, with ship dates worked out',
-      'one upload file, plus a list of rows that need a look',
-    ],
-    scene: () => `
-      <div class="sc-sheets">${S('sc-sheet', 3, () => S('l', 4))}</div>
-      <div class="sc-funnel"></div>
-      <div class="sc-grid">${S('sc-row', 5)}</div>
-      ${S('sc-bad', 2)}`,
-  },
-  {
-    id: 'emails',
-    title: 'one-click customer emails',
-    sub: 'weekly fill rate and delivery updates, one email per account, drafted not sent.',
-    steps: [
-      'highlight the rows to report',
-      'group them by account',
-      'look up each account’s contacts',
-      'build tables, with backorders in yellow',
-      'open them as drafts to check and send',
-    ],
-    scene: () => `
-      <div class="sc-tab">${S('sc-tr', 6)}</div>
-      <div class="sc-envs">${S('sc-env', 3)}</div>`,
-  },
-];
 
 // The showcases themselves are Fable-designed one-pagers (gallery/showcases/<id>.html: the
 // animation on top, all copy below, with step dots and pause). Here they play in a frame on
@@ -100,9 +29,9 @@ function fitFrame(box, id) {
 // same names as the resume's play buttons (panels.js); the animations themselves carry no words outside the scene
 export const TOOLS = {
   match: ['quote-to-order reconciliation', 'stock is held for orders customers promise ahead of time. when the real orders came in different, or never came, that stock sat on hold and threw off demand plans. now one click checks every promise against the real orders, replacing manual audits.'],
-  launch: ['new-item order scheduling and plan tracking', 'send dates for new items were picked by hand, from rules kept in people’s heads. now a rules table anyone can edit dates every order by customer type and priority, so everything arrives on release day, then tracks orders against the plan.'],
-  upload: ['customer order forms to system upload', 'customers’ order forms were typed into the system by hand, which was slow and left room for error. now every form becomes one upload file at once, with built-in checks that set problem rows aside.'],
-  emails: ['weekly delivery and backorder emails', 'each customer’s weekly update on what’s arriving and what’s short was written by hand, so some were slow or missed. now one click drafts an email for every customer, ready to send.'],
+  launch: ['new-item order scheduling and plan tracking', 'send dates for new items were picked by hand, from rules kept in people’s heads. now a rules table anyone can edit dates every order by customer type and priority, so everything is set to arrive on release day, then tracks orders against the plan.'],
+  upload: ['customer order forms to system upload', 'customers’ order forms were typed into the system by hand, which was slow and left room for error. now every form becomes one upload file at once, and blank or text amounts are skipped automatically.'],
+  emails: ['weekly delivery and backorder emails', 'each customer’s weekly update on what’s arriving and what’s short was written by hand, so some were slow or missed. now one click drafts every customer’s emails, ready to send.'],
   foobos: ['foobos', 'one list of shows, from every venue.'],
   trip: ['boston to denver trip planner', 'a road trip tool so friends and family could follow along.'],
 };

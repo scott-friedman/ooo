@@ -203,7 +203,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: every week each customer is told what is arriving and what is short. before, one email at a time was built by hand, row by row, while the other customers waited. the tool takes this week’s selected rows, groups them by customer, adds each customer’s contacts and drafts one email each, with shortages in yellow, ready to send.</p>
+    <p class="sr">the animation: every week each customer is told what is arriving and what is short. before, one email at a time was built by hand, row by row, while the other customers waited. the tool takes this week’s selected rows, groups them by customer, adds each customer’s contacts and drafts their emails, with shortages in yellow, ready to send.</p>
   </figcaption>
 </figure>
 
@@ -445,7 +445,7 @@ const person = '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7
 const plane = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.9 4.9 9.1.9 6.6 9.1 4.9 5.7z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M4.9 5.7 9.1.9" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>';
 const tokFace = r => `<div class="slab">${r.bo ? '<i class="hl"></i>' : ''}<span class="it">${r.item}</span><span class="st">${r.st}</span></div>`;
 const tone = j => rgb(CUST[j].tone);
-const hdL = el('colhd', 'this week’s report'), hdR = el('colhd', 'one email per customer');
+const hdL = el('colhd', 'this week’s report'), hdR = el('colhd', 'drafts per customer');
 const waits = CUST.map((c,j) => el('wait', `<i class="pip" style="--d:${tone(j)}"></i><span>${c.name}</span><span class="w">waiting</span>`));
 const trays = CUST.map(() => el('tray'));
 const dEls = CUST.map(() => el('paper draft'));

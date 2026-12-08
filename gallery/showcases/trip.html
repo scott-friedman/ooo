@@ -177,7 +177,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
     </ol>
     <nav class="tl" aria-label="steps">
       <div class="segs" id="segs">
-        <button type="button" class="seg"><span class="trk"><b></b></span><i class="knob"></i><span class="lb" data-l="car">car</span></button>
+        <button type="button" class="seg"><span class="trk"><b></b></span><i class="knob"></i><span class="lb" data-l="logs">logs</span></button>
         <button type="button" class="seg"><span class="trk"><b></b></span><i class="knob"></i><span class="lb" data-l="plan">plan</span></button>
         <button type="button" class="seg"><span class="trk"><b></b></span><i class="knob"></i><span class="lb" data-l="drive">drive</span></button>
         <button type="button" class="seg"><span class="trk"><b></b></span><i class="knob"></i><span class="lb" data-l="ride along">ride along</span></button>
@@ -222,7 +222,7 @@ const FACTS = [['73 kwh','usable battery'], ['319 mi','range at 100%'], ['31 min
 const TOTALS = [['2,064','miles',1], ['4','days',0], ['9','states',0], ['16','charges',0], ['$257','to charge',0], ['59','song requests',0], ['77','messages',0]];   // the last flag tints a tile with the accent
 const SONGS = [['rocky mountain high','john denver'], ['gold soundz','pavement'], ['oh! tengo suerte','masayoshi takanaka']];
 const CHAT = [['cosmic otter','safe travels'], ['jolly comet','is tot driving?'], [null,'yes tot is driving']];
-const SAY = ["read the car's logs", 'test six routes', 'drive, and share it live', 'friends ride along', 'the trip'];
+const SAY = ["read the car's logs", 'test six routes', 'drive, and share it live', 'friends ride along', 'the trip, by the numbers'];
 const CLAY = [244,242,237], SHADE = [70,52,34], SOFT = [246,227,220];
 
 /* ---------- clock ---------- */
@@ -390,7 +390,7 @@ const sawArea = svg('polygon', {fill:'#dc8973', 'fill-opacity':.13, 'clip-path':
 const saw = [svg('polyline', {stroke:'#d27f69', 'stroke-width':1.7}, sawG)];
 
 const s1car = slabEl('s1car', `<i class="cg"><svg viewBox="0 0 24 12"><path d="M1.6 8.7V7.4c0-1 .7-1.6 1.8-1.8l3.3-.5 2.4-2.8c.5-.6 1.1-.9 1.9-.9h4.2c.9 0 1.6.3 2.2.9L20 5l1.4.4c.9.3 1.4.9 1.4 1.8v1.5c0 .5-.3.8-.8.8H2.4c-.5 0-.8-.3-.8-.8z" fill="rgba(70,52,34,.2)"/><circle cx="6.6" cy="9.4" r="2" fill="#f4f2ed" stroke="rgba(70,52,34,.34)" stroke-width="1"/><circle cx="18" cy="9.4" r="2" fill="#f4f2ed" stroke="rgba(70,52,34,.34)" stroke-width="1"/></svg></i><div class="txt"><b>20 months of logs</b><i>from the car itself</i></div>`);
-const s1hdL = el('colhd', 'highway use by temperature'), s1hdR = el('colhd', 'wh/mi');
+const s1hdL = el('colhd', 'highway use by temperature'), s1hdR = el('colhd', 'energy per mile');
 const rows = TEMPS.map(x => el('met', `<span class="ml">${x[0]}</span><i class="bar" style="--p:${x[2]}"><b></b></i><span class="mv">0</span>`));
 const rowFill = rows.map(e => e.querySelector('.bar b')), rowVal = rows.map(e => e.querySelector('.mv'));
 const facts = FACTS.map(x => slabEl('tile', `<b>${x[0]}</b><i>${x[1]}</i>`));

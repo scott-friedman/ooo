@@ -183,12 +183,12 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
         <button type="button" class="seg"><i><b></b></i><span data-t="compare">compare</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="score">score</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="sort">sort</span></button>
-        <button type="button" class="seg"><i><b></b></i><span data-t="free stock">free stock</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="close">close</span></button>
         <i class="knob" id="knob" aria-hidden="true"></i>
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: customers promise orders ahead of time, and stock is held for each promise. before, each promise was checked against the real orders by eye, one at a time. the tool compares them all at once, scores how close each match is and sorts them into matched, to check and stale. the stale promises free their stock, and only two are left for a person to check.</p>
+    <p class="sr">the animation: customers promise orders ahead of time, and stock is held for each promise. before, each promise was checked against the real orders by eye, one at a time. the tool compares them all at once, scores how close each match is and sorts them into matched, to check and no order. the matched and no-order promises close, the no-order stock is free again, and only two are left for a person to check.</p>
   </figcaption>
 </figure>
 
@@ -317,13 +317,13 @@ const P = [                                   // what customers said they would 
 const O = [                                   // what they really ordered, in the order it came in
   {p:3, w:'wk 34', n:30}, {p:1}, {p:0}, {p:2, n:15},
 ].map(o => ({c:P[o.p].c, i:P[o.p].i, w:P[o.p].w, n:P[o.p].n, ...o}));
-const BINS = [{name:'matched', ...GREEN}, {name:'to check', ...AMBER}, {name:'stale', ...RED}];
+const BINS = [{name:'matched', ...GREEN}, {name:'to check', ...AMBER}, {name:'no order', ...RED}];
 const VISITS = [[0,[0,1,2]], [1,[0,1]]];      // by eye: a promise, and the orders looked at until its own turns up
 const TUCK = 6;                               // how far an order peeks out from under its promise
 const METER = {total: P.length};
 
 /* ---------- clock ---------- */
-const S = [0, 10300, 15700, 20900, 27100, 35300];       // before, compare, score, sort, release; the last is the loop length
+const S = [0, 10300, 15700, 20900, 27100, 35300];       // before, compare, score, sort, close; the last is the loop length
 const REST = [9700, 15200, 20400, 26600, 34100];       // a finished frame of each section
 const CAPS = [
   ['each promised order holds stock', 600, 2900],
@@ -331,7 +331,7 @@ const CAPS = [
   ['compared with real orders, all at once', S[1]+350, S[2]-350],
   ['each match scored', S[2]+350, S[3]-350],
   ['sorted into three piles', S[3]+350, S[4]-350],
-  ['stale promises free their stock', S[4]+350, S[4]+3700],
+  ['matched and no-order promises close', S[4]+350, S[4]+3700],
   ['only 2 left for a person to check', S[4]+4100, S[5]-700],
 ];
 const gazes = [];
@@ -406,11 +406,11 @@ function build() {
   const d = S[4];
   to('rise', d+150, 950, 1, E.io3);           // the dishes come up to the stock bar, so the two can be read together
   P.forEach((p,i) => {
-    if (p.bin !== 2) return;
-    const t0 = d + 1700 + (i - 4)*550;
-    to(`p${i}.g`, t0, 520, 1, E.inQ);
-    to(`blk${i}.g`, t0+80, 560, 1, E.inQ);
-    tick('bin2', t0+380, -1);
+    if (p.bin === 1) return;
+    const t0 = d + 1300 + (p.bin ? 800 + (i - 4)*450 : i*450);
+    to(`p${i}.g`, t0, 520, 1, E.inQ);                       // the promise closes (a matched one takes its order with it)
+    if (p.bin === 2) to(`blk${i}.g`, t0+80, 560, 1, E.inQ);   // only the no-order stock is freed; a matched order keeps its stock
+    tick('bin'+p.bin, t0+380, -1);
   });
   to('free', d+2900, 450, 1);
   to('todo', d+4300, 500, 1, E.io3); hit('tray1', d+4350, -1.4);
@@ -563,7 +563,7 @@ function renderScene(t) {
   });
   O.forEach((o,r) => {
     const bin = BINS[P[o.p].bin];
-    drawCard('o'+r, oEls[r], oSlab[r], oTxt[r], G.oA[r], {1:10, 3:26}, STONE, mixA(bin.tone, SHADE, .1), t, 0, up);
+    drawCard('o'+r, oEls[r], oSlab[r], oTxt[r], G.oA[r], {1:10, 3:26}, STONE, mixA(bin.tone, SHADE, .1), t, at(`p${o.p}.g`, t), up);
     oTxt[r].style.opacity = oQn[r].style.opacity = 1 - clamp((at(`o${r}.p`, t) - 2.5)*3);
   });
   show(freeEl, at('free', t));

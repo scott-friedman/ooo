@@ -22,8 +22,6 @@ printf '/icons/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate
 if [ -n "$PROD" ]; then
   cd "$S" && exec npx --yes wrangler@4 deploy -c wrangler.prod.toml
 fi
-# Test copy only: design trials for Scott to compare (gallery.scottfriedman.ooo/showcase-trial/).
-[ -d "$G"/tools/showcase-trial ] && cp -r "$G"/tools/showcase-trial "$D"/showcase-trial
 # the open-to-work button trials (gallery.scottfriedman.ooo/simmer/)
 [ -d "$G"/tools/simmer ] && cp -r "$G"/tools/simmer "$D"/simmer
 # Unlisted: keep search engines out.
