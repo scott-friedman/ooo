@@ -1059,9 +1059,11 @@ function fitEmbed(box, EMBED_H = 540) {
   embedFit = new ResizeObserver(fit);
   requestAnimationFrame(() => { const sc = box.closest('.d-info'); if (sc) embedFit.observe(sc); fit(); });
 }
-// the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address
+// the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address.
+// Hidden until 93.scottfriedman.ooo serves it: flip to true once it's set up.
+const OLD_SITE_LIVE = false;
 const renderBoston = root => renderOut(root, {
-  links: [['the old 3d site', 'https://93.scottfriedman.ooo']],
+  links: OLD_SITE_LIVE ? [['the old 3d site', 'https://93.scottfriedman.ooo']] : [],
 });
 // Built on Twarner491's AvianVisitors (CC BY-NC-SA 4.0): credited in one plain line.
 const AV = 'https://github.com/Twarner491/AvianVisitors';
