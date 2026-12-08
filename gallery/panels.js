@@ -144,7 +144,7 @@ function photoStrip(photos) {
   );
 }
 
-const totOffline = (root, strip) => root.replaceChildren(...[strip, el('p', { class: 'dp-note' }, 'tot’s toilet is offline. check back later.')].filter(Boolean));
+const totOffline = (root, strip) => root.replaceChildren(...[strip, el('p', { class: 'dp-note' }, 'tot’s toilet is offline.')].filter(Boolean));
 
 async function renderTot(root, myGen) {
   setLoading(root);
@@ -614,8 +614,6 @@ async function renderKef(root, myGen) {
     nodes.push(el('ul', { class: 'dp-rows' }, ...summary));
   }
 
-  const topMonth = rankedList(data.month?.topArtists, 'plays', 5);
-  if (topMonth) nodes.push(section('top artists this month', topMonth));
 
   if (!skipAllTime) {
     const topAll = rankedList(data.allTime?.topArtists, 'plays', 10);
@@ -641,7 +639,7 @@ async function renderKef(root, myGen) {
     // Scott 12/8: say what the bars count, start at 2019 (little Spotify before that), and mark 2026
     // as partial: the full history export runs to Apr 4 2026, and live plays are only kept since Dec 7.
     const bars = barList(data.perYear, 'plays', { from: 2019, partial: '2026' });
-    if (bars) nodes.push(section('songs played per year on spotify', bars,
+    if (bars) nodes.push(section('plays per year', bars,
       el('p', { class: 'dp-note' }, '* 2026 is missing april to early december for now.')));
   }
 
@@ -701,7 +699,7 @@ async function renderLifting(root, myGen) {
   const nodes = [
     el('ul', { class: 'dp-rows' },
       row('this year', yearCount != null ? `${fmtInt(yearCount)} ${Math.round(yearCount) === 1 ? 'workout' : 'workouts'}` : null),
-      row('logged', totalCount != null ? fmtInt(totalCount) : null),
+      row('all time', totalCount != null ? fmtInt(totalCount) : null),
     ),
   ];
 
@@ -774,32 +772,13 @@ function chargeLine(d) {
   if (Number(d.charging) === 1) return `${Math.round(pct)}% · charging${kw != null && kw > 0 ? ` at ${kw >= 10 ? Math.round(kw) : +kw.toFixed(1)} kW` : ''}`;
   return `${Math.round(pct)}%`;
 }
-// cost.superchargeShare (0–1) and cost.superchargePerKwh ($) when the server blends in
-// Supercharger rates; without them the note says every charge was priced at home rates.
-function superchargeNote(c) {
-  const share = finiteNum(c.superchargeShare), rate = finiteNum(c.superchargePerKwh);
-  if (share == null || share <= 0) return 'It assumes every charge was at home rates, so Supercharger stops cost more than shown.';
-  return `It assumes ${Math.round(share * 100)}% of the energy came from Superchargers${rate != null ? ` at about $${rate.toFixed(2)}/kWh` : ', which cost more than home'} and the rest from home at the residential price.`;
-}
 const REGION_NAME = { massachusetts: 'Massachusetts', colorado: 'Colorado' };
 const regionName = r => REGION_NAME[String(r || '').toLowerCase()] || nonEmpty(r) || '';
 function costInfo(c) {
-  const regions = Array.isArray(c.regions) ? c.regions.filter(r => r && r.region) : [];
-  const pt = c.pricesThrough;
-  const through = pt && typeof pt === 'object'
-    ? [pt.electricity && `electricity through ${fmtMonthYr(pt.electricity)}`, pt.gas && `gas through ${fmtMonthYr(pt.gas)}`].filter(Boolean).join(', ')
-    : (pt ? `through ${fmtMonthYr(pt)}` : '');
-  const mpg = finiteNum(c.mpg);
-  const where = regions.length > 1
-    ? `Charging is priced at the average residential electricity price for that month where the car was: ${regions.map(r => `${regionName(r.region)}${r.since || r.through ? ` (${fmtMonthYr(r.since)} – ${(r.through !== c.through && fmtMonthYr(r.through)) || 'now'})` : ''}`).join(', then ')} (EIA). `
-    : `Each month’s kWh is priced at that month’s average residential electricity price${regions.length ? ` in ${regionName(regions[0].region)}` : ''}. `;
-  return [
-    'Energy is what the car drew from the wall while charging (TeslaMate), charging losses included. ',
-    where,
-    `The gas figure prices the same miles in a ${mpg != null ? `${fmtInt(mpg)} mpg` : 'comparable'} gas car at that month’s local average price for regular (BLS). `,
-    `The newest months use the latest published price${through ? ` (${through})` : ''}. `,
-    superchargeNote(c),
-  ].join('');
+  // Scott 12/8 (less is more): two sentences. Sources stay named; the details live in room-api.
+  const share = finiteNum(c.superchargeShare), mpg = finiteNum(c.mpg);
+  return `Charging is priced at the local home electricity rate each month${share > 0 ? `, with ${Math.round(share * 100)}% at Superchargers` : ''}. `
+    + `Gas prices the same miles in a ${mpg != null ? `${fmtInt(mpg)} mpg` : 'comparable'} car at the local average (EIA, BLS).`;
 }
 // one small line per area under the totals
 function regionLines(c) {
@@ -836,8 +815,8 @@ async function renderTesla(root, myGen) {
   if (miMonth != null) monthParts.push(`${fmtInt(miMonth)} mi`);
   if (drivesMonth != null) monthParts.push(`${fmtInt(drivesMonth)} ${Math.round(drivesMonth) === 1 ? 'drive' : 'drives'}`);
   const effParts = [];
-  if (whMonth != null) effParts.push(`${fmtInt(whMonth)} Wh/mi this month`);
   if (whLife != null) effParts.push(`${fmtInt(whLife)} Wh/mi lifetime`);
+  else if (whMonth != null) effParts.push(`${fmtInt(whMonth)} Wh/mi this month`);
 
   const nodes = [
     el('ul', { class: 'dp-rows' },
@@ -845,7 +824,6 @@ async function renderTesla(root, myGen) {
       row('odometer', odo != null ? `${fmtInt(odo)} mi` : null),
       row('this month', monthParts.length ? monthParts.join(' · ') : null),
       row('efficiency', effParts.length ? effParts.join(' · ') : null),
-      kwh != null ? row('energy used', `${fmtInt(kwh)} kWh${c.since ? ` since ${fmtMonthYr(c.since)}` : ''}`) : null,
     ),
   ];
 
@@ -962,9 +940,9 @@ async function renderConcerts(root, myGen) {
   const topArtists = rankedList(data.topArtists, 'shows', 5);
   if (topArtists) all.push(section('most seen', topArtists));
   const topVenues = rankedList(data.topVenues, 'shows', 5);
-  if (topVenues) all.push(section('most visited rooms', topVenues));
+  if (topVenues) all.push(section('venues', topVenues));
   const bars = barList(data.perYear, 'shows');
-  if (bars) all.push(section('shows per year', bars));
+  if (bars) all.push(section('per year', bars));
   if (all.length) nodes.push(el('details', { class: 'dp-more' }, el('summary', null, 'all time'), ...all));
 
   if (!nodes.length) nodes.push(el('p', { class: 'dp-empty' }, '—'));
@@ -1014,7 +992,7 @@ function renderOut(root, { links, notes = [] }) {
       note ? el('p', null, note) : null,
     ))),
     ...notes.map(([label, lines]) => el('section', { class: 'pg-notes' },
-      el('span', { class: 'pg-hd' }, label), el('ul', null, ...lines.map(noteLine)))),
+      label ? el('span', { class: 'pg-hd' }, label) : null, el('ul', null, ...lines.map(noteLine)))),
   );
 }
 // foobos and the trip planner keep their animations behind a "see how it works" button (Scott 12/8);
@@ -1035,13 +1013,13 @@ const renderFoobos = root => {
   renderOut(root, {
     links: [
       ['foobos.net', 'https://foobos.net'],
-      ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos'],
+      ['app store', 'https://apps.apple.com/us/search?term=foobos'],
     ],
   });
   howItWorks(root.querySelector('.pg-out li'), 'showcases/foobos.html', 'how foobos works', 500);
 };
 const renderDenver = root => {
-  renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785', 'i made a road trip tool so friends and family could follow along. click to check it out.']] });
+  renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785', 'a road trip tool so friends and family could follow along.']] });
   howItWorks(root.querySelector('.pg-out li'), 'showcases/trip.html', 'how the denver trip planner worked', 540);
 };
 // computer: the animation scales down so all of it, scrubber and pause included, fits on screen
@@ -1089,7 +1067,7 @@ const renderBirdsOut = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
   notes: [
     // #play opens the birds site's play tab (songs are composed live, so they can't play in here); birdSongRow adds the latest one above it
-    ['listen', [[['▸ play the latest day’s song', 'https://indianridgeroad.com/birds/#play']]]],
+    ['', [[['▸ play on the birds site', 'https://indianridgeroad.com/birds/#play']]]],
     // Scott 12/8: simplify. the credit stays, as one line (CC BY-NC-SA asks for attribution and a note that it was changed)
     ['credit', [['adapted from ', ['avianvisitors', AV], ' by ', ['twarner491', 'https://github.com/Twarner491'], ' (', ['cc by-nc-sa 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'], ').']]],
   ],
@@ -1116,17 +1094,17 @@ function renderResume(root) {
     bullets.length ? el('ul', null, ...bullets.map(b => el('li', null, b))) : null,
   );
   root.replaceChildren(
-    el('p', { class: 'rs-mail' }, el('span', { class: 'rs-loc' }, 'Denver, Colorado'), el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'), el('span', { class: 'rs-open' }, 'open to work')),
-    el('p', { class: 'rs-bio' }, 'I am an operations guy who likes building my own tools, reducing manual friction and making people happy. I spent seven years running delivery and sales operations at Tesla through its biggest growth years in Massachusetts, then three years running retail order flow at the LEGO Group. There, I built Excel tools and processes to turn manual work into one-click steps. Lately, I\'ve been building foobos, a live music guide to help plan your nights out. Based in Denver, Colorado and open to work locally, or remote.'),
+    el('p', { class: 'rs-mail' }, el('span', { class: 'rs-loc' }, 'Denver, Colorado'), el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net')),
+    el('p', { class: 'rs-bio' }, 'I\'m an operations guy who builds his own tools to cut manual work and make people happy. Seven years running delivery and sales operations at Tesla through its biggest growth years in Massachusetts, then three running retail order flow at the LEGO Group. Lately, building foobos, a live music guide. Based in Denver, open to work locally or remote.'),
     el('span', { class: 'pg-hd' }, 'experience'),
     el('ul', { class: 'pg-list' },
       (() => {
         // the tools built at LEGO open as animated one-pagers on the left (showcase.js)
         const li = job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026', [
-          'ran order flow for north american retail accounts: launch orders, quotes, fill rates and deliveries.',
+          'ran order flow for north american retail accounts, from launch orders to delivery.',
           'reached 100% fulfillment on locked-volume campaigns.',
-          'built a library of excel tools on live order data that turned manual reconciliation, upload building and customer reporting into one-click steps.',
-          'cut manual checks down to flagged exceptions and planned new-item orders to land by release day, with shortages and overages shown up front.',
+          'built excel tools on live order data that turned reconciliation, uploads and customer reports into one click.',
+          'cut manual checks down to flagged exceptions and planned new-item orders to land by release day.',
         ], 'lego');
         const tools = [['match', 'reservations vs. real orders'], ['launch', 'new-item order scheduler'], ['upload', 'order forms to one upload file'], ['emails', 'weekly customer update emails']];
         // preview cards (Scott picked option B): a still of each tool, a play badge, its name
@@ -1134,17 +1112,16 @@ function renderResume(root) {
         return li;
       })(),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
-        'opened the norwell, ma delivery center: built its delivery processes from scratch, onboarded and trained the new team, and kept delivery yield above 99% and customer satisfaction above 91%.',
-        'grew with tesla in massachusetts, from about 900 teslas registered in the state at the start of 2016 to more than 15,000 new ones delivered there in 2023 alone.',
-        'launched solo test drives, with no employee in the car: test drive volume doubled and satisfaction stayed above 90%.',
-        'ran vehicle delivery across territories, coordinating sales, service, body shops and detailing.',
+        'opened the norwell, ma delivery center: built its processes, trained the team, and held delivery yield above 99% and satisfaction above 91%.',
+        'grew with tesla in massachusetts, from about 900 teslas registered there in 2016 to 15,000+ delivered in 2023 alone.',
+        'launched solo test drives: volume doubled and satisfaction stayed above 90%.',
       ], 'tesla'),
     ),
     // foobos sits on its own, under the jobs (Scott: "a separate section ... for something i built")
     el('span', { class: 'pg-hd' }, 'something i built'),
     el('ul', { class: 'pg-list' },
       // no demos here (Scott 12/8): foobos and the trip planner play only behind their panels' "see how it works" buttons
-      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'fooboss-clay-spin.webp', 'https://foobos.net')),
+      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for five cities, built and run solo.'], 'fooboss-clay-spin.webp', 'https://foobos.net')),
     el('span', { class: 'pg-hd' }, 'education'),
     el('ul', { class: 'pg-list' }, job('BA, Philosophy and Economics', 'UMass Amherst', '2016')),
   );
