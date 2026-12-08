@@ -28,7 +28,7 @@ export const ITEMS = [
   { id: 'denver', kind: 'me', name: 'denver', line: 'the new home, as of december 2026.', anim: A('denver', 4, '0:900 1:520 2:520 3:1500'), png: 'icons/denver-anim-0.webp' },
   { id: 'birds', kind: 'me', name: 'barry’s birds', line: 'a pi and a mic that name the birds outside. top bird: the tufted titmouse, 26,070 times.', anim: A('birds', 4, '0:600 1:150 2:280 3:550'), png: 'icons/birds-anim-0.webp' },
 
-  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas, nv', date: '2026-05-01', when: 'may 1–2', line: 'two nights of phish inside the giant screen.', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:1100 1:80 2:110 1:80 0:700 3:650 0:220 4:650 0:220'), ll: [36.1209, -115.1622], group: 'las vegas' },
+  { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas', date: '2026-05-01', when: 'may 1–2', line: '', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:1100 1:80 2:110 1:80 0:700 3:650 0:220 4:650 0:220'), ll: [36.1209, -115.1622], group: 'las vegas' },
 ];
 
 // Off the site for now (12/7); move back into ITEMS to show again.

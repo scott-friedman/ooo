@@ -110,10 +110,10 @@ function layoutAtlas() {
 }
 
 const shuffled = [...ITEMS].map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-// icon size slider: --cell in px, remembered between visits; phones keep the default
+// icon size slider (for everyone): --cell in px, remembered between visits; capped to the screen on phones
 const sizeIn = $('#size');
 const setSize = v => { document.documentElement.style.setProperty('--cell', `min(${v}px, 44vw)`); sizeIn.value = v; };
-setSize(+localStorage.getItem('cell') || 220);
+setSize(+localStorage.getItem('cell') || 360); // default: biggest
 sizeIn.addEventListener('input', () => { setSize(sizeIn.value); localStorage.setItem('cell', sizeIn.value); });
 let current = 'random', filterKind = 'all';
 function render() {
@@ -220,7 +220,7 @@ function open(i) {
   const it = ITEMS.find(x => x.id === order[idx]);
   $('#d-kind').textContent = it.kind === 'place' ? 'place' : 'me';
   $('#d-name').textContent = it.name;
-  $('#d-meta').textContent = it.kind === 'place' ? `collected ${it.when || fmtDate(it.date)} · ${it.where}` : '';
+  $('#d-meta').textContent = it.kind === 'place' ? it.where : '';
   $('#d-line').textContent = it.line || '';
   $('#d-sample').hidden = !it.sample;
   det.hidden = false; document.body.style.overflow = 'hidden';
