@@ -17,7 +17,7 @@ LAYOUT  one short line at the top of the stage names the step. the other words s
 */
 :root{
   color-scheme:light;
-  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --bg:#fff;--ink:#1f1b16;--mute:#6e675e;--line:#ebe7e0;
   --shade:70,52,34;               /* warm shadow */
   --acc:#dc8973;--acc-deep:#bd6a55;--acc-soft:#f6e3dc;   /* the one accent */
   --r:12px;
@@ -131,7 +131,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .tl{display:flex;align-items:center;gap:12px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
 .segs{flex:1 1 auto;display:flex;gap:4px}
 .seg{position:relative;flex:1 1 0;min-width:min-content;display:block;margin:0;padding:0;border:0;background:none;text-align:left;font:inherit;letter-spacing:0;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
-.seg .trk{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background .2s ease}
+.seg .trk{display:block;height:6px;border-radius:3px;background:#e9e5de;overflow:hidden;transition:background .2s ease}
 .seg .trk b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .seg .knob{position:absolute;left:-6px;top:-3px;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 2px 4px -1px rgba(var(--shade),.5);opacity:0;pointer-events:none;will-change:transform}
 .seg[aria-current="step"] .knob{opacity:1}
@@ -580,7 +580,7 @@ function render(t, crisp) {
     e.style.transform = `translate3d(${e._x.toFixed(2)}px,${e._y.toFixed(2)}px,0) scale(${(pv <= 0 ? 0 : E.back(pv)).toFixed(3)})`;
     e._pv = pv;
   });
-  lbls.forEach((e,n) => { e.style.opacity = e._hide ? 0 : lo; e.style.color = n === LABELS.length - 1 && D.pos >= NS ? '#1a1a1a' : ''; });
+  lbls.forEach((e,n) => { e.style.opacity = e._hide ? 0 : lo; e.style.color = n === LABELS.length - 1 && D.pos >= NS ? '#1f1b16' : ''; });
   [[rcA,'rcA'],[rcB,'rcB']].forEach(([e,k]) => { const v = at(k, t); e.style.opacity = clamp(v*1.6); place(e, e._x, e._y + (1 - Math.min(1, v))*5); });
 
   /* 2 · plan */

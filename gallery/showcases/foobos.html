@@ -17,7 +17,7 @@ MOTION  one clock drives everything, so pause and the timeline are just a seek.
 */
 :root{
   color-scheme:light;
-  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --bg:#fff;--ink:#1f1b16;--mute:#6e675e;--line:#ebe7e0;
   --shade:70,52,34;
 }
 *{box-sizing:border-box;min-width:0}
@@ -34,7 +34,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 /* the top line reads left to right: rows become drafts */
 .lbl{display:flex;align-items:center;gap:6px;height:22px;font-size:11px;color:var(--mute);white-space:nowrap}
 .flow{height:1px;background:var(--line)}
-.flow svg{position:absolute;right:-1px;top:-3.5px;width:5px;height:8px;color:#d6d6d6}
+.flow svg{position:absolute;right:-1px;top:-3.5px;width:5px;height:8px;color:#d8d2c8}
 
 /* before and now: a clay chip over the sheet says which one you are watching */
 .era{display:flex;align-items:center;gap:5px;height:20px;padding:0 9px 0 8px;border-radius:10px;font-size:11px;white-space:nowrap;color:#6b6b6b;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
@@ -118,7 +118,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .segs{position:relative;flex:1 1 auto;display:flex;gap:4px}
 .tl button{font:inherit;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .seg{flex:var(--d) 1 0px;min-width:min-content;background:none;font-size:14px!important;line-height:18px!important;color:var(--mute);white-space:nowrap;text-align:left;transition:color .2s ease}
-.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background .2s ease}
+.seg i{display:block;height:6px;border-radius:3px;background:#e9e5de;overflow:hidden;transition:background .2s ease}
 .seg b{display:block;height:100%;background:var(--ink);clip-path:inset(0 100% 0 0);will-change:clip-path}
 .seg span{display:flex;align-items:center;gap:5px;padding:5px 8px 0 0}
 .seg span svg{flex:none;width:11px;height:12px}
@@ -126,7 +126,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg em{display:inline-flex;flex-direction:column;font-style:normal}
 .seg em::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:400}
 .seg:hover{color:var(--ink)}
-.seg:hover i{background:#d6d6d6}
+.seg:hover i{background:#d8d2c8}
 .seg.on{color:var(--ink);font-weight:400}
 /* the first segment is the "before": hatched, not solid, and set apart from the tool's own steps */
 .seg.pre{margin-right:6px}
@@ -329,8 +329,8 @@ const vEls = VEN.map((name,i) => el('ven', `<div class="slab"></div><div class="
 const kEls = SH.map(s => el('tok in', tokFace(s)));
 const mEls = HAND.map(si => el('tok in', tokFace(SH[si])));
 const flt = el('flt', '<span>all</span><span>tonight</span>');
-const cur = el('cur', '<svg class="arrow" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.2v13l3.3-3 2.3 5.1 2.2-1-2.3-5h4.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>'
-  + `<svg class="hand" viewBox="0 0 17 19" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round">${handShapes}</g><g fill="#1a1a1a">${handShapes}</g></svg>`);
+const cur = el('cur', '<svg class="arrow" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.2v13l3.3-3 2.3 5.1 2.2-1-2.3-5h4.6z" fill="#1f1b16" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+  + `<svg class="hand" viewBox="0 0 17 19" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round">${handShapes}</g><g fill="#1f1b16">${handShapes}</g></svg>`);
 
 const q = (list, sel) => list.map(e => e && e.querySelector(sel));
 const vSlab = q(vEls,'.slab'), kSlab = q(kEls,'.slab'), mSlab = q(mEls,'.slab');

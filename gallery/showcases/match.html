@@ -19,7 +19,7 @@ PLAYER  right under the stage: one timeline bar with a knob, cut into sections s
 */
 :root{
   color-scheme:light;
-  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --bg:#fff;--ink:#1f1b16;--mute:#6e675e;--line:#ebe7e0;
   --shade:70,52,34;               /* warm shadow */
 }
 *{box-sizing:border-box;min-width:0}
@@ -93,14 +93,14 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg{flex:1 1 0;min-width:min-content;display:block;margin:0;padding:5px 0 1px;border:0;background:none;text-align:left;
   font:inherit;font-size:var(--ls,14px);line-height:18px;letter-spacing:0;color:var(--mute);white-space:nowrap;cursor:pointer;
   transition:color .2s ease;-webkit-tap-highlight-color:transparent}
-.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background .2s ease}
+.seg i{display:block;height:6px;border-radius:3px;background:#e9e5de;overflow:hidden;transition:background .2s ease}
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .seg span{display:inline-block;margin-top:6px;padding-right:var(--lp,9px)}
 /* the label keeps the width of its medium-weight form, so nothing shifts when a section becomes current */
 .seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:400}
 .seg:hover,.seg[aria-current="step"]{color:var(--ink)}
 .seg[aria-current="step"] span{font-weight:400}
-.seg:hover i{background:#d7d7d7}
+.seg:hover i{background:#d8d2c8}
 .seg:focus-visible,.play:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px;border-radius:3px}
 /* the first section is the "before": a hatched piece, set apart by a wider gap, with a small hand in its label */
 .seg.was{margin-right:6px}
@@ -157,7 +157,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 /* how well a pair matches: a bar and one or two words */
 .score{height:var(--ch);padding-bottom:3px;display:flex;align-items:center;gap:8px;font-size:11px;white-space:nowrap;opacity:0}
 .score .bar{flex:none;width:var(--bw);height:7px;border-radius:4px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff;overflow:hidden}
-.score .bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p,#1a1a1a)}
+.score .bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p,#1f1b16)}
 .score .why{opacity:0;color:var(--ink)}
 .narrow .score{font-size:11px;gap:6px}
 .tlbl{display:flex;align-items:center;justify-content:center;gap:6px;height:22px;font-size:12px;white-space:nowrap;color:var(--ink);opacity:0}
@@ -256,7 +256,7 @@ const squash = (e,w,kx=.42) => { e.style.transform = `scale(${(1 + w*kx).toFixed
 const setText = (e,s) => { if (e._s !== s) { e._s = s; e.textContent = s; } };
 const CLAY = [244,242,237], STONE = [226,224,219], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], PAPER = [251,250,247];
 const GREEN = {tone:[188,220,180], deep:[121,176,108], text:[63,115,53]}, AMBER = {tone:[244,213,144], deep:[223,166,53], text:[138,98,16]}, RED = {tone:[240,171,156], deep:[217,111,90], text:[164,74,55]};
-const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v2.7M14 10v1.7M18 11v1" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1f1b16" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v2.7M14 10v1.7M18 11v1" fill="none" stroke="#1f1b16" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const YES = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M4.4 7.8 6.6 10l4.1-4.6"/></svg>', NO = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M5 5l5 5M10 5l-5 5"/></svg>';
 
 /* ---------- the top of every scene: the scoreboard and the line of words ---------- */
@@ -442,14 +442,14 @@ const sEls = P.map(p => el('score', `<i class="bar"><b></b></i><span class="why"
 const NS = 'http://www.w3.org/2000/svg';
 const gaze = document.createElementNS(NS, 'svg'); gaze.setAttribute('class', 'gaze');
 const gline = document.createElementNS(NS, 'line');
-gline.setAttribute('stroke', '#8a8a8a'); gline.setAttribute('stroke-width', '1.5'); gline.setAttribute('stroke-linecap', 'round'); gline.setAttribute('stroke-dasharray', '.1 4.5');
+gline.setAttribute('stroke', '#958e84'); gline.setAttribute('stroke-width', '1.5'); gline.setAttribute('stroke-linecap', 'round'); gline.setAttribute('stroke-dasharray', '.1 4.5');
 gaze.appendChild(gline); bench.appendChild(gaze);
 const ptEls = P.map((p,i) => el(slots[i] ? 'mark no' : 'mark', slots[i] ? NO : YES));
 const chEls = VISITS.map(([pi, rows]) => rows.map((r,n) => { const yes = n === rows.length - 1, e = el(yes ? 'mark' : 'mark no', yes ? YES : NO); e._r = r; return e; }));
 const TODO = P.filter(p => p.bin === 1);
 const list = el('paper list', `<div class="lh"><i class="dot" style="--d:${rgb(AMBER.deep)}"></i><span>to check</span><i class="cnt on" style="--d:${rgb(AMBER.deep)}">${TODO.length}</i></div>` + TODO.map(p => `<div class="li"><span>${p.c} · ${p.i}</span><span class="m">${p.why}</span></div>`).join(''));
 const lis = [...list.querySelectorAll('.li')];
-const loupe = el('loupe', '<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="11" cy="11" r="7.2" fill="rgba(255,255,255,.72)" stroke="#1a1a1a" stroke-width="1.8"/><path d="M16.4 16.4 22.6 22.6" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/></svg>');
+const loupe = el('loupe', '<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="11" cy="11" r="7.2" fill="rgba(255,255,255,.72)" stroke="#1f1b16" stroke-width="1.8"/><path d="M16.4 16.4 22.6 22.6" stroke="#1f1b16" stroke-width="3" stroke-linecap="round"/></svg>');
 
 const part = (list, sel) => list.map(e => e.querySelector(sel));
 const pSlab = part(pEls,'.slab'), oSlab = part(oEls,'.slab'), pTxt = part(pEls,'.txt'), oTxt = part(oEls,'.txt'), pLines = part(pEls,'.lines');
