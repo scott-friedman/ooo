@@ -124,7 +124,8 @@ function layoutAtlas() {
 }
 
 const shuffle = a => a.map(i => [Math.random(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-let shuffled = pinSpot(shuffle([...ITEMS]));
+// the figurine is a cursor toy, so touch screens (no cursor) don't get his tile at all (Scott 12/8)
+let shuffled = pinSpot(shuffle(ITEMS.filter(it => FINE || !it.pickup)));
 // shuffle button: reorder the tiles in place and glide each one to its new spot (FLIP)
 $('#shuffle').addEventListener('click', () => {
   const g = view.querySelector('.grid'); if (!g) return;
@@ -584,10 +585,10 @@ function detailTick() {
 // The figurine of Scott sits in the grid like any icon. With a mouse, clicking him picks him
 // up: he flies from his spot to the pointer and becomes the cursor, held by the top of his
 // head (the click point). His spot stays empty; clicking it flies him back. Text fields
-// keep the normal text cursor. Touch screens have no cursor, so tapping him opens about.
+// keep the normal text cursor. Touch screens have no cursor, so they never show his tile.
 const FIG_W = 46, FIG_R = 720 / 401, HX = FIG_W * 0.357, HY = 1; // cursor width, image h/w, click point
 const fig = new Image();
-fig.src = 'scott.webp'; fig.className = 'fig'; fig.alt = ''; fig.hidden = true;
+if (FINE) fig.src = 'scott.webp'; fig.className = 'fig'; fig.alt = ''; fig.hidden = true;
 fig.setAttribute('aria-hidden', 'true');
 fig.style.width = FIG_W + 'px'; fig.style.setProperty('--hx', HX + 'px'); fig.style.setProperty('--hy', HY + 'px');
 document.body.append(fig);
