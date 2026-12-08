@@ -63,7 +63,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 /* spotlight (resume): a beam of light from the "open to work" pill down onto the resume (Scott 12/8: "more
    obvious and radiating from the open to work button"). The beam is an SVG cone (gallery.js placeBeam) that
    warms up once and breathes with the pill's glow; a pool of light sits on the floor under the icon. */
-.spot-beam{position:absolute;z-index:6;pointer-events:none;overflow:visible;mix-blend-mode:multiply}
+.spot-beam{position:fixed;z-index:6;pointer-events:none;overflow:visible;mix-blend-mode:multiply;will-change:transform,opacity}
 .spot-beam polygon{animation:spot-on 1.6s ease-out both}
 .spot-beam .bm-breathe{animation:beam-breathe 4s ease-in-out infinite}
 @keyframes beam-breathe{0%,100%{opacity:.72}50%{opacity:1}}
