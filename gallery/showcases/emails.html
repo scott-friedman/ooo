@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>one-click customer emails</title>
+<style>
+/*
+VOICE   quiet, gallery-plain. clay rows, one blue for the selection, one yellow for backorders.
+IDEA    cause on the left, effect on the right. a sheet of clay rows stays put; what the tool
+        makes of them builds up beside it: three dishes, their contacts, three tables, three drafts.
+        first a cursor does one account by hand, a row at a time. then one sweep does them all.
+MOTION  one clock drives everything, so pause and the step dots are just a seek.
+*/
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --shade:70,52,34;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:500px;margin:0 auto;padding:16px 20px 14px;user-select:none;-webkit-user-select:none}
+.sc.narrow{padding:12px 16px 10px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 12px}
+.narrow .stage{margin:0 0 9px}
+.stage>*{position:absolute;left:0;top:0}
+
+/* the top line reads left to right: rows, the idea of this step, drafts */
+.lbl{display:flex;align-items:center;gap:6px;height:22px;font-size:11px;color:var(--mute);white-space:nowrap}
+.flow{height:1px;background:var(--line)}
+.flow svg{position:absolute;right:-1px;top:-3.5px;width:5px;height:8px;color:#d6d6d6}
+.key{height:20px;line-height:20px;padding:0 10px;border-radius:10px;font-size:10.5px;white-space:nowrap;color:var(--ink);opacity:0;
+  background:linear-gradient(180deg,#fbfaf8,#f1efea);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.3)}
+.key.hand{color:var(--mute)}
+
+/* a count badge: an empty dimple at zero, a filled bead once it ticks */
+.bd{display:inline-block;flex:none;min-width:17px;height:16px;padding:0 5px;border-radius:8px;font-weight:400;font-size:10.5px;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
+  color:var(--mute);background:#f1efea;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.2),0 1px 0 #fff}
+.bd.on{color:#fff;background:var(--b,var(--ink));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(var(--shade),.3)}
+
+/* a clay slab: lit from above, a thick lower edge, a contact shadow that grows as it lifts.
+   --flat presses it into a table cell: square corners, a hairline for an edge, no shadow. */
+.slab{position:absolute;inset:0;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;--flat:0;--r:13px;
+  border-radius:calc(var(--r) - var(--flat)*(var(--r) - 2px));
+  background:var(--c);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,calc(.9 - var(--flat)*.9)),
+    inset 0 calc(-3px + var(--flat)*2px) 0 var(--edge),
+    0 0 0 .5px var(--edge),
+    0 calc(4px + var(--lift)*11px - var(--flat)*4px) calc(8px + var(--lift)*14px - var(--flat)*8px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc((.34 - var(--lift)*.12)*(1 - var(--flat))))}
+.pip{flex:none;width:8px;height:8px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
+@supports (color:color-mix(in srgb,red,blue)){
+  .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
+  .pip{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
+}
+
+/* left: the sheet */
+.row{width:var(--lw);height:var(--ch);opacity:0;will-change:transform,opacity}
+.row .pip{position:absolute;left:11px;top:calc(50% - 5.5px)}
+.row .txt{position:absolute;left:27px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
+.row .txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
+.row .txt i{display:block;font-style:normal;font-size:10.5px;color:#6f6c67}
+.narrow .row .txt b{font-size:11px}
+.narrow .row .txt i{font-size:10px}
+
+/* a row's copy on its way to a draft, and then a table cell */
+.tok{height:var(--cell);opacity:0;will-change:transform,opacity}
+.tok .slab{--r:7px;inset:calc((1 - var(--flat))*1.5px) 0}
+.tok .hl{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#fdf1c2,#f8de86);box-shadow:inset 0 -1px 0 rgba(176,128,20,.26);clip-path:inset(0 100% 0 0)}
+.tok span{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:10.5px;line-height:1.2}
+.wide .tok span{font-size:11px}
+.tok .it{left:9px;color:#3d3d3d}
+.tok .st{right:9px;color:var(--mute)}
+
+/* the by-hand slip: one account, filled in a row at a time */
+.slip{background:#fff;border-radius:12px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;
+  box-shadow:0 0 0 1px var(--line),0 2px 3px rgba(var(--shade),.06),0 16px 24px -14px rgba(var(--shade),.5)}
+.slip .hd{position:absolute;left:var(--pad);right:var(--pad);top:6px;height:20px;display:flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap}
+.slip .hd .m{color:var(--mute)}
+.slip .slot{position:absolute;left:var(--pad);right:var(--pad);height:calc(var(--cell) - 3px);border-radius:7px;background:rgba(var(--shade),.045);box-shadow:inset 0 1px 2px rgba(var(--shade),.12)}
+
+/* the pointer and its selection box */
+.cur{width:14px;height:18px;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 1px 1.5px rgba(var(--shade),.4))}
+.cur svg{display:block;width:14px;height:18px;transform-origin:1px 1px}
+.marq{border-radius:4px;border:1px solid rgba(64,112,180,.6);background:rgba(120,165,225,.10);opacity:0}
+
+/* right: one dish per account, its name and count, the people it goes to */
+.tray{border-radius:14px;opacity:0;background:linear-gradient(180deg,#f1efea,#f7f6f3);box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+.tag{display:flex;align-items:center;gap:5px;height:20px;font-size:11px;white-space:nowrap;opacity:0}
+.tag .ring{position:absolute;left:-3px;top:3px;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--d);opacity:0}
+.tag .bd{margin-left:1px;--b:var(--d)}
+.chip{height:18px;opacity:0;will-change:transform,opacity}
+.chip .cb{display:flex;align-items:center;gap:5px;height:18px;padding:0 8px 0 2px;border-radius:9px;background:#f8f7f4;transform-origin:50% 100%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 5px -3px rgba(var(--shade),.32)}
+.chip svg{flex:none;width:14px;height:14px;color:var(--d)}
+.chip u{display:block;width:14px;height:4px;border-radius:2px;background:rgba(var(--shade),.14);box-shadow:inset 0 1px 1px rgba(var(--shade),.16),0 1px 0 rgba(255,255,255,.5)}
+.narrow .chip .cb{padding:0 2px}
+.narrow .chip u{display:none}
+
+/* the table's outline, the draft that opens around it, and the summary */
+.tbl{border-radius:3px;box-shadow:0 0 0 1px rgba(var(--shade),.2);opacity:0;pointer-events:none}
+.draft{background:#fff;border-radius:14px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;
+  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 18px 26px -20px rgba(var(--shade),.42)}
+.draft .ft{position:absolute;left:var(--pad);right:var(--pad);bottom:7px;height:20px;display:flex;align-items:center;justify-content:space-between;opacity:0;white-space:nowrap}
+.draft .ft em{font-style:normal;color:var(--mute);font-size:10.5px}
+.snd{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 9px 0 8px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px #dedcd7;color:var(--mute);font-size:10.5px}
+.snd svg{width:9px;height:9px}
+.sum{display:flex;align-items:center;gap:6px;height:20px;padding:0 10px 0 7px;border-radius:10px;font-size:10.5px;white-space:nowrap;opacity:0;transform-origin:100% 50%;
+  background:linear-gradient(180deg,#fbfaf8,#f1efea);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.3)}
+.sum svg{width:10px;height:10px}
+.sum s{text-decoration:none;color:#c9c5bd}
+
+/* ---------- the caption card: every word, in one block under the stage ---------- */
+.card{flex:none}
+.card p,.card dl,.card dd,.card dt{margin:0}
+.card-title{font-size:16px;line-height:21px;letter-spacing:0}
+.bn{display:grid;grid-template-columns:auto 1fr;column-gap:9px;row-gap:1px;margin-top:5px!important;font-size:11.5px;line-height:16px}
+.bn dt{font-size:10.5px;color:var(--mute)}
+.bn dd{text-wrap:pretty}
+.bn .before{color:var(--mute)}
+.bn .now{color:var(--ink)}
+.rule{height:1px;background:var(--line);margin:9px 0 8px}
+.narrow .card-title{font-size:15px;line-height:20px}
+.narrow .bn{font-size:11px;line-height:15px;column-gap:7px;margin-top:4px!important}
+.narrow .bn dt{font-size:10px}
+.narrow .rule{margin:7px 0 6px}
+
+/* the live step row: number and caption, then the player (hairline, step dots, pause) */
+.caps{position:relative;height:18px}
+.caps p{position:absolute;left:0;right:0;top:0;padding-left:1.5em;font-size:13px;line-height:18px;opacity:0;text-wrap:balance}
+.caps .n{position:absolute;left:0;top:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.caps .hand{color:var(--mute)}
+.narrow .caps p{font-size:12.5px;line-height:17px}
+.track{height:2px;margin-top:6px;background:var(--line);border-radius:1px;overflow:hidden}
+.track b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.ctl{display:flex;align-items:center;justify-content:space-between;height:26px}
+.rail{display:flex;gap:13px}
+.ctl button{font:inherit;font-size:11px;color:var(--mute);border:0;background:none;padding:0;margin:0;height:26px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
+.ctl button:hover{color:var(--ink)}
+.rail button{display:inline-flex;align-items:center;gap:5px}
+.rail i{width:5px;height:5px;border-radius:50%;background:var(--line);transition:background .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.rail button.done i{background:#c9c9c9}
+.rail button.on{color:var(--ink)}
+.rail button.on i{background:var(--ink);transform:scale(1.3)}
+.ctl button:focus-visible{outline:1px solid var(--mute);outline-offset:2px;border-radius:4px}
+.narrow .track{margin-top:5px}
+.narrow .rail{gap:8px}
+.narrow .ctl button{font-size:10.5px}
+.narrow .rail button{gap:4px}
+.sc.still .pp{display:none}
+
+.why{margin-top:3px!important;font-size:11.5px;line-height:16px;text-wrap:pretty}
+.why span{color:var(--mute)}
+.narrow .why{font-size:11px;line-height:15px;margin-top:2px!important}
+
+@media (prefers-reduced-motion:reduce){.rail i,.ctl button{transition:none}}
+</style>
+</head>
+<body>
+<figure class="sc" id="sc" aria-label="Animated explainer of one-click customer emails. Highlight the rows to send. They group by account. Each account's contacts are found. A table is built, with backorders in yellow. One draft opens per account, and nothing is sent automatically.">
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <figcaption class="card">
+    <p class="card-title">one-click customer emails</p>
+    <dl class="bn">
+      <dt>before:</dt><dd class="before">weekly delivery and backorder emails were built by hand for each account.</dd>
+      <dt>now:</dt><dd class="now">highlight the rows, and a ready-to-send draft opens for each account.</dd>
+    </dl>
+    <div class="rule" aria-hidden="true"></div>
+    <div class="caps" id="caps">
+      <p class="hand"><span class="n">&ndash;</span>by hand, one at a time.</p>
+      <p><span class="n">1</span>highlight the rows to send.</p>
+      <p><span class="n">2</span>group them by account.</p>
+      <p><span class="n">3</span>find each account's contacts.</p>
+      <p><span class="n">4</span>build a table, with backorders in yellow.</p>
+      <p><span class="n">5</span>open one draft per account. nothing is sent automatically.</p>
+    </div>
+    <div class="track" aria-hidden="true"><b id="fill"></b></div>
+    <nav class="ctl" aria-label="steps">
+      <div class="rail" id="rail">
+        <button type="button"><i></i>highlight</button>
+        <button type="button"><i></i>group</button>
+        <button type="button"><i></i>contacts</button>
+        <button type="button"><i></i>table</button>
+        <button type="button"><i></i>drafts</button>
+      </div>
+      <button type="button" class="pp" id="pp">pause</button>
+    </nav>
+    <p class="why"><span>why it matters:</span> every customer hears about shortages the same day, and nothing goes out without a final look.</p>
+  </figcaption>
+</figure>
+<noscript><style>.caps p:last-child{opacity:1}</style></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- data: generic on purpose ---------- */
+const ACC = [
+  {name:'account a', tone:[95,143,196],  contacts:2},
+  {name:'account b', tone:[98,166,114],  contacts:1},
+  {name:'account c', tone:[170,124,196], contacts:2},
+  {name:'account d', tone:[176,172,164], contacts:0},
+];
+/* the sheet as it arrives: accounts mixed together, one row for a later week */
+const ROWS = [
+  {acc:0, item:'item 41', st:'wk 32',     bo:0},
+  {acc:1, item:'item 07', st:'backorder', bo:1},
+  {acc:0, item:'item 23', st:'backorder', bo:1},
+  {acc:2, item:'item 18', st:'wk 32',     bo:0},
+  {acc:1, item:'item 12', st:'wk 32',     bo:0},
+  {acc:2, item:'item 30', st:'wk 32',     bo:0},
+  {acc:3, item:'item 55', st:'wk 33',     bo:0, skip:1},
+];
+const NG = 3, PICK = ROWS.filter(r => !r.skip).length;
+const seenIn = [0,0,0];
+ROWS.forEach(r => { if (!r.skip) r.k = seenIn[r.acc]++; });
+const HAND = [0, 2];                          // the two rows the cursor copies by hand
+/* the key idea of each beat, shown between "rows" and "drafts" */
+const KEYS = ['by hand', 'highlight rows', 'group by account', 'find contacts', 'backorders in yellow', 'one draft per account'];
+
+const CLAY = [244,242,237], SEL = [204,222,244], PAPER = [251,250,247], SHADE = [70,52,34];
+const MUTE = [138,138,138], AMBER = [128,92,14], SELDEEP = 'rgb(84,130,190)';
+
+/* ---------- clock ---------- */
+const S = [0, 3350, 5450, 7350, 9550, 14850]; // step starts; the last is the loop length
+const T = S[5];
+const REST = T - 1250;                        // the still frame: three drafts and the summary
+const restOf = i => i < 4 ? S[i+1] - 250 : REST;
+const SW0 = 2500, SWD = 380;                  // the sweep
+const HANDEND = 2290;                         // the by-hand beat ends; the sweep begins
+const KEYWIN = [[260,HANDEND-50],[HANDEND+40,S[1]],[S[1],S[2]],[S[2],S[3]],[S[3],S[4]],[S[4],T]];
+/* the caption has the same six beats: by hand first, then the five steps */
+const CAPWIN = [[0,HANDEND],[HANDEND,S[1]],[S[1],S[2]],[S[2],S[3]],[S[3],S[4]],[S[4],T]];
+
+/* ---------- tiny timeline: every value is a pure function of time ---------- */
+const E = {
+  inQ: p => p*p,
+  outQ: p => 1-(1-p)*(1-p),
+  ioQ: p => p<.5 ? 2*p*p : 1-2*(1-p)*(1-p),
+  out3: p => 1-Math.pow(1-p,3),
+  out5: p => 1-Math.pow(1-p,5),
+  io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
+  back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
+};
+const invIoQ = f => f<.5 ? Math.sqrt(f/2) : 1-Math.sqrt((1-f)/2);
+const tracks = Object.create(null), hits = Object.create(null);
+const init = (k,v) => { tracks[k] = {v, segs:[]}; };
+const to = (k,t0,dur,v,e=E.out3) => {
+  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
+  const a = tr.segs.length ? tr.segs[tr.segs.length-1].b : tr.v;
+  tr.segs.push({t0, t1:t0+dur, a, b:v, e});
+};
+const at = (k,t) => {
+  const tr = tracks[k]; if (!tr) return 0;
+  let v = tr.v;
+  for (const s of tr.segs) { if (t < s.t0) break; v = t >= s.t1 ? s.b : s.a + (s.b-s.a)*s.e((t-s.t0)/(s.t1-s.t0)); }
+  return v;
+};
+/* a hit is a damped wobble: clay that gives, then recovers */
+const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
+const wob = (k,t) => {
+  const h = hits[k]; if (!h) return 0;
+  let v = 0;
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
+  return v;
+};
+/* the moments each badge ticks */
+const ticks = {rows:[], drafts:[], g:[[],[],[]]};
+const count = (list,t) => { let n = 0; for (const x of list) if (t >= x) n++; return n; };
+
+function build() {
+  /* 1a · the sheet drops in */
+  ROWS.forEach((r,i) => { const t0 = 90 + i*45; to(`r${i}.o`, t0, 130, 1); to(`r${i}.p`, t0, 260, 1, E.inQ); hit(`r${i}`, t0+260, .11); });
+
+  /* 1b · by hand: the cursor carries one row at a time into a single draft. slow on purpose. */
+  init('sl.y', 1);
+  to('sl.o', 280, 220, 1); to('sl.y', 280, 420, 0, E.out5);
+  to('cu.o', 380, 160, 1); to('cu', 380, 330, 1, E.io3);
+  HAND.forEach((ri,n) => {
+    const t0 = 720 + n*850;                                  // press
+    to('cu.d', t0, 80, 1); hit(`r${ri}`, t0+10, .05);
+    to(`m${n}.o`, t0+40, 90, 1);
+    to(`m${n}.p`, t0+60, 480, 1, E.io3); to('cu', t0+60, 480, 2 + n*2, E.io3);
+    to('cu.d', t0+540, 90, 0); hit(`m${n}`, t0+540, .1);     // drop
+    if (!n) to('cu', t0+570, 270, 3, E.io3);
+  });
+  /* give up on that: the slip goes away */
+  to('sl.o', 2200, 200, 0); to('sl.y', 2200, 240, -1, E.inQ);
+  HAND.forEach((ri,n) => to(`m${n}.o`, 2200, 180, 0));
+
+  /* 1c · the tool's way: one sweep takes every row at once */
+  to('cu', 2200, 270, 5, E.io3);
+  to('cu.d', SW0-30, 70, 1); to('mq.o', SW0-20, 60, 1);
+  to('cu', SW0, SWD, 6, E.ioQ);
+  ROWS.forEach((r,i) => {
+    if (r.skip) { to('dim', SW0+SWD, 300, 1); return; }
+    const ts = SW0 + invIoQ((i+.45)/PICK)*SWD - 30;
+    to(`r${i}.s`, ts, 140, 1); ticks.rows.push(ts+40); hit('bL', ts+40, .09);
+  });
+  to('cu.d', SW0+SWD+20, 80, 0); to('mq.o', SW0+SWD+20, 160, 0);
+  to('cu.o', S[1]+20, 220, 0);
+
+  /* 2 · group: a dish per account; every highlighted row sends a copy across, all at once */
+  const A = S[1];
+  for (let j = 0; j < NG; j++) { init(`g${j}.y`, 1); to(`tr${j}.o`, A+j*60, 300, 1); to(`g${j}.o`, A+60+j*60, 280, 1); to(`g${j}.y`, A+60+j*60, 400, 0, E.out5); }
+  ROWS.forEach((r,i) => {
+    if (r.skip) return;
+    const t0 = A + 300 + i*75;
+    hit(`r${i}`, t0, .05);
+    to(`k${i}.o`, t0, 110, 1); to(`k${i}.p`, t0+30, 720, 1, E.io3); hit(`k${i}`, t0+750, .12);
+    hit(`tray${r.acc}`, t0+750, 1); hit(`b${r.acc}`, t0+750, .14); ticks.g[r.acc].push(t0+750);
+  });
+
+  /* 3 · contacts: a ping from each account, then its people arrive */
+  const B = S[2];
+  for (let j = 0; j < NG; j++) {
+    const t0 = B + 120 + j*240;
+    to(`g${j}.ping`, t0, 560, 1, E.out3);
+    for (let n = 0; n < ACC[j].contacts; n++) {
+      const tc = t0 + 180 + n*140;
+      to(`c${j}.${n}.o`, tc, 160, 1); to(`c${j}.${n}.p`, tc, 520, 1, E.out5); hit(`c${j}.${n}`, tc+330, .12);
+    }
+  }
+
+  /* 4 · table: the copies press flat and close up; backorders take the yellow */
+  const C = S[3];
+  let nb = 0;
+  ROWS.forEach((r,i) => { if (!r.skip) to(`k${i}.f`, C + 100 + r.acc*90, 560, 1, E.io3); });
+  for (let j = 0; j < NG; j++) to(`t${j}.o`, C + 520 + j*90, 300, 1);
+  [0,1,2].forEach(j => ROWS.forEach((r,i) => {
+    if (r.acc !== j || !r.bo) return;
+    const ty = C + 1000 + (nb++)*320;
+    to(`k${i}.y`, ty, 520, 1, E.out3); hit(`k${i}`, ty+60, .035);
+  }));
+
+  /* 5 · drafts: a sheet opens around each table. the send button just sits there. */
+  const D = S[4];
+  for (let j = 0; j < NG; j++) {
+    const t0 = D + 80 + j*280;
+    init(`d${j}.y`, 1);
+    to(`d${j}.o`, t0, 240, 1); to(`d${j}.y`, t0, 660, 0, E.out5); to(`tr${j}.o`, t0+60, 240, 0);
+    to(`d${j}.ft`, t0+300, 300, 1);
+    ticks.drafts.push(t0+220); hit('bR', t0+220, .14);
+  }
+  to('sum', D+1350, 420, 1, E.back);
+  /* the final look: the cursor comes back and rests on the first draft. it does not click. */
+  to('cu', D+1890, 1, 7); to('cu.o', D+1950, 200, 1); to('cu', D+1950, 820, 8, E.io3);
+
+  /* clear for the next run */
+  const X = T - 900;
+  to('cu.o', X, 200, 0); to('sum', X+140, 240, 0, E.inQ);
+  for (let j = 0; j < NG; j++) {
+    const t0 = X + 200 + j*60;
+    to(`d${j}.o`, t0, 300, 0); to(`t${j}.o`, t0, 260, 0); to(`g${j}.o`, t0, 260, 0);
+    for (let n = 0; n < ACC[j].contacts; n++) to(`c${j}.${n}.o`, t0, 260, 0);
+  }
+  ROWS.forEach((r,i) => { to(`r${i}.o`, X + 260 + i*25, 280, 0); if (!r.skip) to(`k${i}.o`, X + 200 + r.acc*60, 260, 0); });
+}
+
+/* ---------- dom ---------- */
+const sc = document.getElementById('sc'), stage = document.getElementById('stage');
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.appendChild(d); return d; };
+const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+const person = '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="currentColor" opacity=".2"/><circle cx="7" cy="5.5" r="2.3" fill="currentColor"/><path d="M2.7 12.4a4.5 4.5 0 0 1 8.6 0A7 7 0 0 1 7 14a7 7 0 0 1-4.3-1.6z" fill="currentColor"/></svg>';
+const plane = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.9 4.9 9.1.9 6.6 9.1 4.9 5.7z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M4.9 5.7 9.1.9" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>';
+const check = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6 5.4 4 7.8l4.4-5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const tokFace = r => `<div class="slab">${r.bo ? '<i class="hl"></i>' : ''}<span class="it">${r.item}</span><span class="st">${r.st}</span></div>`;
+
+const lblL = el('lbl', 'rows<b class="bd">0</b>'), lblR = el('lbl', 'drafts<b class="bd">0</b>');
+const flow = el('flow', '<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.8.8 4 4 .8 7.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const kEys = KEYS.map((k,i) => el('key' + (i ? '' : ' hand'), k));
+const trays = [0,1,2].map(() => el('tray'));
+const dEls = [0,1,2].map(() => el('draft', `<span class="ft"><em>draft</em><span class="snd">${plane}send</span></span>`));
+const rEls = ROWS.map(r => el('row', `<div class="slab"><i class="pip" style="--d:${rgb(ACC[r.acc].tone)}"></i><div class="txt"><b>${ACC[r.acc].name}</b><i>${r.item} · ${r.st}</i></div></div>`));
+const PICKED = ROWS.map((r,i) => i).filter(i => !ROWS[i].skip);
+const kEls = ROWS.map(r => r.skip ? null : el('tok', tokFace(r)));
+const tEls = [0,1,2].map(() => el('tbl'));
+const gEls = [0,1,2].map(j => { const e = el('tag', `<i class="ring"></i><i class="pip"></i><span>${ACC[j].name}</span><b class="bd">0</b>`); e.style.setProperty('--d', rgb(ACC[j].tone)); return e; });
+const cEls = [0,1,2].map(j => Array.from({length:ACC[j].contacts}, () => { const e = el('chip', `<div class="cb">${person}<u></u></div>`); e.style.setProperty('--d', rgb(ACC[j].tone)); return e; }));
+const slip = el('slip', `<div class="hd"><span class="m">to</span><i class="pip" style="--d:${rgb(ACC[0].tone)}"></i><span>${ACC[0].name}</span></div><i class="slot"></i><i class="slot"></i>`);
+const mEls = HAND.map(ri => el('tok', tokFace({item:ROWS[ri].item, st:ROWS[ri].st})));
+const sum = el('sum', `${check}<span>${NG} drafts opened</span><s>·</s><span>0 sent</span>`);
+const marq = el('marq');
+const cur = el('cur', '<svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.2v13l3.3-3 2.3 5.1 2.2-1-2.3-5h4.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>');
+
+const q = (list, sel) => list.map(e => e && e.querySelector(sel));
+const rSlab = q(rEls,'.slab'), kSlab = q(kEls,'.slab'), kHl = q(kEls,'.hl'), kSt = q(kEls,'.st'), mSlab = q(mEls,'.slab');
+const gRing = q(gEls,'.ring'), gBd = q(gEls,'.bd'), cBody = cEls.map(l => q(l,'.cb')), dFt = q(dEls,'.ft');
+const bL = lblL.querySelector('.bd'), bR = lblR.querySelector('.bd');
+bL.style.setProperty('--b', SELDEEP);
+const slots = [...slip.querySelectorAll('.slot')], curSvg = cur.firstChild;
+const fill = document.getElementById('fill'), pp = document.getElementById('pp');
+const dotBtns = [...document.querySelectorAll('#rail button')];
+const capBox = document.getElementById('caps'), caps = [...capBox.querySelectorAll('p')];
+const Z = (list, z) => list.forEach(e => { if (e) e.style.zIndex = z; });
+Z(trays, 0); Z(dEls, 1); Z(rEls, 2); Z(kEls, 3); Z([...tEls, ...gEls, ...cEls.flat()], 4); Z([sum], 4);
+Z([slip], 8); Z(mEls, 9); Z([marq], 10); Z([cur], 12);
+
+/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
+let G = null;
+const place = (e,x,y) => { e.style.transform = `translate3d(${x}px,${y}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; };
+function layout() {
+  const W = stage.clientWidth;
+  if (!W) return;
+  const wide = W >= 440;
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+  capBox.style.height = Math.max(17, ...caps.map(e => e.offsetHeight)) + 'px';
+  const H = stage.clientHeight;
+  if (!H) return;
+
+  /* two columns: the sheet, and what it becomes */
+  const barH = 22, y0 = barH + 5, n = ROWS.length;
+  const Lw = wide ? Math.round(W*.385) : Math.round(W*.44), gut = wide ? 26 : 12, Rx = Lw + gut, Rw = W - Rx;
+  let ch = wide ? 44 : 40;
+  const pitch = Math.min(ch + 14, (H - y0 - ch - 2)/(n - 1));
+  if (pitch < ch + 4) ch = Math.max(26, Math.floor(pitch - 4));
+  const rowY = i => y0 + i*pitch;
+  const base = Math.min(H, rowY(n-1) + ch);          // both columns end on this line
+
+  const pad = wide ? 10 : 9, top = 6, hh = 20, mid = 3, ft = 20, bot = 7, sumH = 20;
+  let cell = wide ? 24 : 20;
+  const avail = base - y0 - sumH - 9;
+  const dhOf = c => top + hh + mid + 2*c + mid + ft + bot;
+  while (3*dhOf(cell) + 12 > avail && cell > 15) cell--;
+  const dh = dhOf(cell), dg = Math.max(6, Math.min(wide ? 18 : 14, (avail - 3*dh)/2));
+  const gy = j => y0 + j*(dh + dg);
+  const trayH = top + hh + mid + 2*cell + 7;
+  const cellY = (j,k) => gy(j) + top + hh + mid + k*cell;
+
+  stage.style.setProperty('--lw', Lw + 'px'); stage.style.setProperty('--ch', ch + 'px');
+  stage.style.setProperty('--cell', cell + 'px'); stage.style.setProperty('--pad', pad + 'px');
+
+  /* top line */
+  const lw = lblL.offsetWidth, rw = lblR.offsetWidth;
+  place(lblL, 2, 0); place(lblR, W - rw - 1, 0);
+  const x1 = lw + 12, x2 = W - rw - 11;
+  place(flow, x1, barH/2); size(flow, x2 - x1);
+  const keyX = kEys.map(e => Math.round((x1 + x2 - 4 - e.offsetWidth)/2));
+
+  const tokW = Rw - 2*pad;
+  trays.forEach((e,j) => size(e, Rw, trayH));
+  dEls.forEach(e => size(e, Rw, dh));
+  tEls.forEach((e,j) => { size(e, tokW, 2*cell); place(e, Rx + pad, cellY(j,0)); });
+  size(slip, Rw, trayH);
+  slots.forEach((e,k) => { e.style.top = top + hh + mid + k*cell + 1.5 + 'px'; });
+
+  /* a copy starts the size of its row and widens into its cell on the way over */
+  const lift = i => ({x:6, y:rowY(i) + (ch - cell)/2, w:Lw - 12});
+  const kA = ROWS.map((r,i) => r.skip ? null : [lift(i), {x:Rx + pad, y:cellY(r.acc, r.k), w:tokW}]);
+  const mA = HAND.map((ri,k) => [lift(ri), {x:Rx + pad, y:cellY(0,k), w:tokW}]);
+  const grab = a => ({x:a.x + 62, y:a.y + cell/2 + 1});
+  const chipW = wide ? 43 : 18;
+  const lookX = Rx + Rw*.46, lookY = gy(0) + dh - bot - ft + 4;
+  const cA = [
+    {x:Lw*.86, y:Math.min(H - 4, rowY(n-1) + ch*.6)},
+    grab(mA[0][0]), grab(mA[0][1]), grab(mA[1][0]), grab(mA[1][1]),
+    {x:-4, y:rowY(0) - 4}, {x:Lw + 4, y:rowY(PICK-1) + ch + 4},
+    {x:lookX + 40, y:gy(0) + dh + 40}, {x:lookX, y:lookY},
+  ];
+    G = {W, H, Rx, Rw, pad, top, ch, cell, dh, rowY, gy, kA, mA, cA, chipW, keyX, sumX: W - sum.offsetWidth, sumY: base - sumH};
+}
+
+/* ---------- render ---------- */
+const lerp = (a,b,k) => a + (b-a)*k;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const along = (A, p) => { const n = Math.max(0, Math.min(Math.floor(p), A.length-2)), f = clamp(p - n), a = A[n], b = A[n+1]; return {x:lerp(a.x,b.x,f), y:lerp(a.y,b.y,f), w:lerp(a.w||0,b.w||0,f)}; };
+function badge(e, key, nTicks, t) {
+  const s = String(nTicks);
+  if (e.textContent !== s) e.textContent = s;
+  e.classList.toggle('on', nTicks > 0);
+  const w = wob(key, t);
+  e.style.transform = `scale(${(1 + w).toFixed(4)},${(1 - w*.7).toFixed(4)})`;
+}
+let stepShown = -1;
+function render(t) {
+  if (!G) return;
+  const gone = t >= T - 400;                                  // the tallies clear with the scene
+
+  /* top line: badges and the key idea */
+  badge(bL, 'bL', gone ? 0 : count(ticks.rows, t), t);
+  badge(bR, 'bR', gone ? 0 : count(ticks.drafts, t), t);
+  kEys.forEach((e,i) => {
+    const a = clamp((t - KEYWIN[i][0])/260), b = clamp((KEYWIN[i][1] - t)/180), o = Math.min(E.out3(a), b), pop = E.back(a);
+    e.style.opacity = o;
+    if (o > 0) e.style.transform = `translate3d(${G.keyX[i]}px,${(1 + (1 - E.out3(a))*5).toFixed(2)}px,0) scale(${(.92 + .08*pop).toFixed(4)})`;
+  });
+
+  /* the sheet: rows stay where they are; the highlight stays on */
+  const dim = at('dim', t);
+  ROWS.forEach((r,i) => {
+    const e = rEls[i], o = at(`r${i}.o`, t);
+    e.style.opacity = o*(r.skip ? 1 - dim*.5 : 1);
+    if (o <= 0) return;
+    const p = at(`r${i}.p`, t), w = wob(`r${i}`, t), slab = rSlab[i];
+    e.style.transform = `translate3d(0,${(G.rowY(i) - (1 - p)*24).toFixed(2)}px,0)`;
+    const c = mixA(CLAY, SEL, at(`r${i}.s`, t));
+    slab.style.transform = `scale(${(1 + w*.3).toFixed(4)},${(1 - w).toFixed(4)})`;
+    slab.style.setProperty('--c', rgb(c));
+    slab.style.setProperty('--edge', rgb(mixA(c, SHADE, .13)));
+  });
+
+  /* each row's copy: lifts off the sheet, lands in its account's dish, presses into a table cell */
+  ROWS.forEach((r,i) => {
+    const e = kEls[i]; if (!e) return;
+    const o = at(`k${i}.o`, t);
+    e.style.opacity = o;
+    if (o <= 0) return;
+    const p = at(`k${i}.p`, t), pos = along(G.kA[i], p), s = p > 0 && p < 1 ? Math.sin(Math.PI*p) : 0;
+    const w = wob(`k${i}`, t), f = at(`k${i}.f`, t), y = at(`k${i}.y`, t), slab = kSlab[i];
+    const dip = p >= 1 ? wob(`tray${r.acc}`, t)*1.6 : 0;
+    e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${(pos.y - s*18 + dip).toFixed(2)}px,0) scale(${(1 + s*.03).toFixed(4)})`;
+    e.style.width = pos.w.toFixed(1) + 'px';
+    e.style.zIndex = p < 1 ? 7 : 3;
+    const c = mixA(CLAY, PAPER, f);
+    slab.style.transform = `scale(${(1 + w*.08).toFixed(4)},${(1 - w).toFixed(4)})`;
+    slab.style.setProperty('--c', rgb(c));
+    slab.style.setProperty('--edge', rgb(mixA(c, SHADE, .13 - f*.03 + y*.05)));
+    slab.style.setProperty('--lift', s.toFixed(3));
+    slab.style.setProperty('--flat', f.toFixed(3));
+    if (r.bo) { kHl[i].style.clipPath = `inset(0 ${(100 - 100*y).toFixed(2)}% 0 0)`; kSt[i].style.color = rgb(mixA(MUTE, AMBER, y)); }
+  });
+
+  /* dishes, account tags and counts, contacts, table outline, drafts */
+  for (let j = 0; j < NG; j++) {
+    const gyj = G.gy(j), dip = wob(`tray${j}`, t)*1.6;
+    trays[j].style.opacity = at(`tr${j}.o`, t); place(trays[j], G.Rx, (gyj + dip).toFixed(2));
+    const go = at(`g${j}.o`, t), ty = gyj + G.top + at(`g${j}.y`, t)*6;
+    gEls[j].style.opacity = go; place(gEls[j], G.Rx + G.pad, ty.toFixed(2));
+    badge(gBd[j], `b${j}`, count(ticks.g[j], t), t);
+    const ping = at(`g${j}.ping`, t);
+    gRing[j].style.opacity = ping > 0 && ping < 1 ? (1 - ping)*.7 : 0;
+    gRing[j].style.transform = `scale(${(1 + ping*1.9).toFixed(3)})`;
+    const nC = cEls[j].length;
+    cEls[j].forEach((e,n) => {
+      const o = at(`c${j}.${n}.o`, t), p = at(`c${j}.${n}.p`, t), w = wob(`c${j}.${n}`, t);
+      const x = G.Rx + G.Rw - G.pad - (nC - n)*(G.chipW + 4) + 4;
+      e.style.opacity = o;
+      e.style.transform = `translate3d(${(x + (1 - p)*26).toFixed(2)}px,${(gyj + G.top + 1).toFixed(2)}px,0) scale(${(.6 + .4*p).toFixed(3)})`;
+      cBody[j][n].style.transform = `scale(${(1 + w*.4).toFixed(4)},${(1 - w).toFixed(4)})`;
+    });
+    tEls[j].style.opacity = at(`t${j}.o`, t);
+    const dy = at(`d${j}.y`, t);
+    dEls[j].style.opacity = at(`d${j}.o`, t);
+    dEls[j].style.transform = `translate3d(${G.Rx}px,${(gyj + dy*12).toFixed(2)}px,0) scale(${(1 - dy*.04).toFixed(4)})`;
+    dFt[j].style.opacity = at(`d${j}.ft`, t);
+  }
+
+  /* the by-hand slip and its two copied rows */
+  const so = at('sl.o', t), sy = at('sl.y', t);
+  slip.style.opacity = so;
+  slip.style.transform = `translate3d(${G.Rx}px,${(G.gy(0) + sy*10).toFixed(2)}px,0) scale(${(1 - Math.abs(sy)*.04).toFixed(4)})`;
+  mEls.forEach((e,n) => {
+    const o = at(`m${n}.o`, t), p = at(`m${n}.p`, t), pos = along(G.mA[n], p), w = wob(`m${n}`, t), s = p > 0 && p < 1 ? Math.sin(Math.PI*p) : 0;
+    e.style.opacity = o;
+    e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${(pos.y + (p >= 1 ? sy*10 : 0)).toFixed(2)}px,0)`;
+    e.style.width = pos.w.toFixed(1) + 'px';
+    mSlab[n].style.transform = `scale(${(1 + w*.08).toFixed(4)},${(1 - w).toFixed(4)})`;
+    mSlab[n].style.setProperty('--lift', s.toFixed(3));
+  });
+
+  /* cursor and selection box */
+  const cp = at('cu', t), c = along(G.cA, cp);
+  cur.style.opacity = at('cu.o', t);
+  cur.style.transform = `translate3d(${(c.x - 1.5).toFixed(2)}px,${(c.y - 1.2).toFixed(2)}px,0)`;
+  curSvg.style.transform = `scale(${(1 - .14*at('cu.d', t)).toFixed(3)})`;
+  const mo = at('mq.o', t);
+  marq.style.opacity = mo;
+  if (mo > 0) {
+    const s0 = G.cA[5], live = cp >= 5 && cp <= 6, x1 = live ? c.x : G.cA[6].x, y1 = live ? c.y : G.cA[6].y;
+    place(marq, s0.x, s0.y); size(marq, Math.max(0, x1 - s0.x).toFixed(1), Math.max(0, y1 - s0.y).toFixed(1));
+  }
+
+  /* summary, caption, hairline, step rail */
+  const sm = at('sum', t);
+  sum.style.opacity = clamp(sm*1.5);
+  sum.style.transform = `translate3d(${G.sumX}px,${(G.sumY + (1 - clamp(sm))*5).toFixed(2)}px,0) scale(${(.9 + .1*sm).toFixed(4)})`;
+  let step = 0;
+  caps.forEach((e,i) => {
+    if (i && t >= S[i-1]) step = i - 1;
+    const a = clamp((t - CAPWIN[i][0])/320), b = clamp((CAPWIN[i][1] - t)/240), o = Math.min(E.out3(a), b);
+    e.style.opacity = o; e.style.transform = `translate3d(0,${((1 - E.out3(a))*5).toFixed(2)}px,0)`;
+  });
+  fill.style.transform = `scaleX(${(t/T).toFixed(4)})`;
+  if (step !== stepShown) {
+    stepShown = step;
+    dotBtns.forEach((b,i) => {
+      b.classList.toggle('on', i === step); b.classList.toggle('done', i < step);
+      if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+  }
+}
+
+/* ---------- run ---------- */
+build();
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = new URLSearchParams(location.search).get('t');
+let now = 0, last = 0, raf = 0, seen = true, paused = false;
+const wrapT = t => ((t % T) + T) % T;
+function tick(ts) {
+  const dt = Math.min(64, ts - last); last = ts;
+  now = (now + dt) % T; render(now);
+  raf = requestAnimationFrame(tick);
+}
+/* one place decides whether the clock runs: not paused, in view, motion allowed */
+function sync() {
+  cancelAnimationFrame(raf); raf = 0;
+  sc.classList.toggle('still', mq.matches);
+  pp.textContent = paused ? 'play' : 'pause';
+  layout(); render(now);
+  if (paused || mq.matches || !seen || frozen !== null || document.hidden) return;
+  last = performance.now(); raf = requestAnimationFrame(tick);
+}
+function seek(t) { now = wrapT(t); last = performance.now(); render(now); }
+
+pp.addEventListener('click', () => { paused = !paused; sync(); });
+/* a step jumps to its start while playing, and to its finished frame while paused */
+dotBtns.forEach((b,i) => b.addEventListener('click', () => seek(paused || mq.matches ? restOf(i) : S[i])));
+
+new ResizeObserver(() => { layout(); render(now); }).observe(stage);
+new IntersectionObserver(es => { seen = es[0].isIntersecting; sync(); }).observe(sc);
+document.addEventListener('visibilitychange', sync);
+mq.addEventListener('change', () => { if (mq.matches) now = REST; sync(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); render(now); });
+
+if (frozen !== null) now = wrapT(+frozen || 0); else if (mq.matches) now = REST;
+sync();
+window.__showcase = {
+  T, S, REST, restOf,
+  seek(t) { paused = true; sync(); seek(t); },
+  play() { paused = false; sync(); },
+  pause() { paused = true; sync(); },
+  get now() { return now; }, get playing() { return !!raf; },
+};
+})();
+</script>
+</body>
+</html>

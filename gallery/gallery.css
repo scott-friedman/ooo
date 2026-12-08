@@ -340,6 +340,10 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 /* ---------- LEGO tools showcase (left side while the resume is open) ---------- */
 .d-show{grid-column:1;grid-row:2;align-self:stretch;display:flex;align-items:center;justify-content:center;padding:24px 4vw 24px max(9vw,110px);overflow-y:auto;position:relative;z-index:2}
 .d-show[hidden]{display:none}
+.sc-frame-wrap{width:100%;max-width:580px;display:flex;flex-direction:column;height:100%}
+.sc-frame-wrap .sc-kicker{margin:0 0 4px 20px}
+.sc-frame{flex:1;width:100%;min-height:560px;max-height:760px;border:0;background:transparent}
+.sc-frame-wrap .sc-nav{padding:0 20px}
 .detail.sc-on .d-stage{transform:scale(.2);transform-origin:4% 6%;cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .d-stage{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .detail.sc-on .d-nav{display:none}
@@ -438,6 +442,12 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 .rs-tools-hd{margin:10px 0 0;font-size:11px;color:var(--mute)}
 @media(max-width:700px){
   .detail.is-resume .d-info{margin-left:0;padding-left:60px}
+  .sc-frame{min-height:780px;max-height:none}
+  /* phone: the showcase takes the big icon's place, at its own full height */
+  .detail.sc-on{grid-template-rows:var(--strip-h) auto auto}
+  .detail.sc-on .d-stage{display:none}
+  .detail.sc-on .d-show{overflow:visible}
+  .sc-frame-wrap{height:auto}
   .d-show{grid-column:1;grid-row:2;padding:12px 20px 12px 20px;align-items:flex-start;background:var(--bg)}
   .detail.sc-on .d-stage{transform:scale(.25);transform-origin:2% 2%}
   .sc-scene{height:180px}

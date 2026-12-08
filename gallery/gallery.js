@@ -424,7 +424,7 @@ function showcase(id) {
     scMod = m;
     if (det.hidden || detailItem?.panel !== 'resume') return;
     m.renderShowcase(dShow, id, { onPrev: showcase, onNext: showcase, onClose: endShowcase });
-    dShow.hidden = false; det.classList.add('sc-on');
+    dShow.hidden = false; det.classList.add('sc-on'); det.scrollTo({ top: 0 });
     panelEl.querySelectorAll('.rs-tools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sc === id)));
   });
 }

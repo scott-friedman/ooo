@@ -73,24 +73,21 @@ export const SHOWCASES = [
   },
 ];
 
-export const stopShowcase = root => clearInterval(root._scTimer);
+// The showcases themselves are Fable-designed one-pagers (gallery/showcases/<id>.html: the
+// animation on top, all copy below, with step dots and pause). Here they play in a frame on
+// the left, with prev / back to resume / next under it.
+const FILES = { match: 'match', launch: 'launch', upload: 'upload', emails: 'emails' };
+
+export const stopShowcase = root => { root.querySelector('iframe')?.remove(); };
 
 export function renderShowcase(root, id, { onPrev, onNext, onClose }) {
   const i = SHOWCASES.findIndex(s => s.id === id), s = SHOWCASES[i];
   root.innerHTML = `
-    <div class="sc sc-${s.id}" style="--n:${s.steps.length}">
-      <div class="sc-scene" aria-hidden="true">${s.scene()}</div>
+    <div class="sc sc-frame-wrap">
       <p class="sc-kicker">built at lego · ${i + 1} of ${SHOWCASES.length}</p>
-      <h3 class="sc-title">${s.title}</h3>
-      <p class="sc-sub">${s.sub}</p>
-      <ol class="sc-steps">${s.steps.map((t, k) => `<li style="--i:${k}">${t}</li>`).join('')}</ol>
+      <iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${s.title}: how it works" loading="eager"></iframe>
       <p class="sc-nav"><button type="button" data-a="prev">← prev</button><button type="button" data-a="close">back to resume</button><button type="button" data-a="next">next →</button></p>
     </div>`;
-  // light the steps one after another, in time with the scene's loop
-  clearInterval(root._scTimer);
-  const lis = root.querySelectorAll('.sc-steps li'); let on = 0;
-  const step = () => { lis.forEach((li, k) => li.classList.toggle('on', k === on)); on = (on + 1) % lis.length; };
-  step(); root._scTimer = setInterval(step, 1600);
   root.querySelector('.sc-nav').onclick = e => {
     const a = e.target.closest('button')?.dataset.a;
     if (a === 'prev') onPrev(SHOWCASES[(i - 1 + SHOWCASES.length) % SHOWCASES.length].id);
