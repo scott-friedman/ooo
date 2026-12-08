@@ -389,6 +389,10 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 /* computer: the frame fills what's left of the column; showcase.js scales it down to fit (never scrolls) */
 .sc-fit{flex:1;min-height:300px;max-height:760px;position:relative;overflow:hidden}
 .sc-fit .sc-frame{position:absolute;left:0;top:0;min-height:0;max-height:none;transform-origin:0 0}
+/* Scott 12/8 (option C): the explanation reads as a side note (grey italic, a thin rule), the tool sits on a warm card
+   so its captions clearly belong to the animation */
+.sc-frame-wrap .sc-line{font-style:italic;color:var(--mute);border-left:2px solid #e4ded3;padding-left:12px}
+.sc-fit{margin-top:16px;border-radius:18px;background:#f5f1ea}
 .sc-frame-wrap .sc-nav{padding:0 20px}
 .detail.sc-on .d-stage{transform:scale(.2);transform-origin:4% 6%;cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .d-stage{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
