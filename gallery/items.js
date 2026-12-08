@@ -21,6 +21,7 @@ export const ITEMS = [
   { id: 'lifting', kind: 'me', name: 'lifting', line: 'push, pull, legs since 2015.', anim: { frames: [0, 1, 2, 3, 3, 0].map(k => `icons/lifting-anim-${k}.webp`), mode: 'build', hold: 0, fps: 7 }, png: 'icons/lifting-anim-0.webp' },
   { id: 'lego', kind: 'me', name: 'lego', line: 'the day job.', anim: { frames: [0, 1, 2, 3, 3, 3, 0].map(k => `icons/lego-anim-${k}.webp`), mode: 'build', hold: 0, fps: 7 }, png: 'icons/lego-anim-0.webp' },
   { id: 'boston', kind: 'me', name: 'boston', line: 'the old place. home for years.', anim: { frames: [0, 1, 2, 3, 3, 3, 0].map(k => `icons/boston-anim-${k}.webp`), mode: 'build', hold: 0, fps: 5 }, png: 'icons/boston-anim-0.webp' },
+  { id: 'denver', kind: 'me', name: 'denver', line: 'the new home, as of december 2026.', anim: { frames: [0, 1, 2, 3, 3, 3, 0].map(k => `icons/denver-anim-${k}.webp`), mode: 'build', hold: 0, fps: 4 }, png: 'icons/denver-anim-0.webp' },
   { id: 'birds', kind: 'me', name: 'barry’s birds', line: 'a pi and a mic that name the birds outside. top bird: the tufted titmouse, 26,070 times.', anim: { frames: [0, 1, 2, 3, 3, 0].map(k => `icons/birds-anim-${k}.webp`), mode: 'build', hold: 0, fps: 7 }, png: 'icons/birds-anim-0.webp' },
 
   { id: 'union-station', kind: 'place', name: 'union station', where: 'denver, co', date: '2026-12-05', when: 'dec 2026', line: 'the front door of the new home city.', png: 'icons/union-station.webp', ll: [39.7527, -105.0003], group: 'denver' },
