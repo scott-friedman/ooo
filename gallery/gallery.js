@@ -339,6 +339,12 @@ function open(i) {
     row.append(tail);
     dLine.append(row);
   }
+  if (it.see) { // a link to another item in the gallery (lego -> the resume)
+    const [label, id] = it.see, a = document.createElement('a');
+    a.href = '#'; a.className = 'd-see'; a.textContent = label;
+    a.addEventListener('click', e => { e.preventDefault(); const k = order.indexOf(id); if (k >= 0) open(k); });
+    dLine.append(a);
+  }
   dSample.hidden = !it.sample;
   const first = det.hidden;
   det.hidden = false; document.body.style.overflow = 'hidden';

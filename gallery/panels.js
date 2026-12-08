@@ -659,6 +659,8 @@ function cleanWorkoutTitle(t) {
     .toLowerCase() || null;
 }
 
+// Scott's goals, in lb, for the max-lifts bars. TODO(scott): real numbers.
+const LIFT_GOALS = {};
 async function renderLifting(root, myGen) {
   setLoading(root);
   const data = await getJSON(API_BASE + '/lifting');
@@ -685,6 +687,23 @@ async function renderLifting(root, myGen) {
       row('logged', totalCount != null ? fmtInt(totalCount) : null),
     ),
   ];
+
+  // best set ever on the major lifts (room-api /lifting -> maxes: [{ lift, lb, reps, date }]),
+  // each with a bar toward Scott's goal for it (LIFT_GOALS; a lift with no goal shows no bar)
+  const maxes = Array.isArray(data.maxes) ? data.maxes.filter(m => m && nonEmpty(m.lift) && finiteNum(m.lb) != null) : [];
+  if (maxes.length) {
+    nodes.push(section('max lifts', el('ul', { class: 'dp-max' }, ...maxes.map(m => {
+      const lb = finiteNum(m.lb), goal = LIFT_GOALS[m.lift.trim().toLowerCase()];
+      const reps = finiteNum(m.reps);
+      return el('li', { class: 'dp-max-row' },
+        el('span', { class: 'dp-max-lift' }, m.lift.trim().toLowerCase()),
+        el('span', { class: 'dp-max-val' }, `${formatLb(lb)} lb${reps && reps > 1 ? ` × ${reps}` : ''}`),
+        goal ? el('span', { class: 'dp-max-bar', role: 'img', 'aria-label': `${Math.round(Math.min(1, lb / goal) * 100)}% of a ${goal} lb goal` },
+          el('i', { style: `width:${Math.min(100, lb / goal * 100).toFixed(1)}%` })) : null,
+        goal ? el('span', { class: 'dp-max-goal' }, lb >= goal ? 'goal hit' : `goal ${formatLb(goal)}`) : null,
+      );
+    }))));
+  }
 
   if (workouts.length) {
     const items = workouts.map(w => {

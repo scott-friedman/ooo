@@ -88,6 +88,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .d-line{font-size:14px;margin:14px 0}
 .d-job{display:block;margin-top:2px}
 .d-job-tail{white-space:nowrap}
+.d-see{display:block;margin-top:10px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.d-see:hover{text-decoration-color:currentColor}
 .mark3d{display:inline-block;vertical-align:-9px;margin-left:8px;width:28px;height:28px;background-size:1008px 28px;background-repeat:no-repeat;animation:mark-spin 3s steps(36) infinite}
 @keyframes mark-spin{from{background-position:0 0}to{background-position:-1008px 0}}
 @media (prefers-reduced-motion:reduce){.mark3d{animation:none}}
@@ -134,6 +136,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .dp-info{margin:8px 0 0;font-size:11px;line-height:1.55;color:var(--mute);max-width:44ch}
 .dp-info[hidden]{display:none}
 .dp-sec-first{margin-top:0;border-top:0;padding-top:0}
+/* lifting: max lifts with a bar toward each goal */
+.d-panel .dp-max{list-style:none;margin:0;padding:0}
+.dp-max-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:6px 0}
+.dp-max-lift{color:var(--ink)}
+.dp-max-val{color:var(--ink);font-variant-numeric:tabular-nums}
+.dp-max-bar{grid-column:1;align-self:center;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.dp-max-bar i{display:block;height:100%;border-radius:2px;background:#c9503f}
+.dp-max-goal{font-size:11px;color:var(--mute);text-align:right}
 .dp-shows{list-style:none;margin:0;padding:0}
 .dp-show{display:grid;grid-template-columns:6.6em 1fr;gap:8px;padding:4px 0;align-items:baseline}
 .dp-show-date{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
