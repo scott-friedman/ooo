@@ -246,11 +246,9 @@ const animIO = new IntersectionObserver(es => es.forEach(e => {
 }), { threshold: 0.8 });
 const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').forEach(el => animIO.observe(el)); };
 
-// A small 3D mark that turns beside a job: the logo stacked in thin layers for depth.
-const T_LOGO = '<path d="M50 30.5 57.9 20.6s13.5.3 27 6.5c3.4-5.2 5.1-9.3 5.1-9.3C75.2 11.2 61.2 10.6 50 10.6S24.8 11.2 10 17.8c0 0 1.7 4.1 5.1 9.3 13.5-6.2 27-6.5 27-6.5zM50 89.4l6.6-39.2c7.1-.3 14.2-1.5 21.6-5.6 1.4-2.4 2.2-4.6 3.3-7.1C70 32.4 58.9 31.6 50 31.6s-20 .8-31.5 5.9c1.1 2.5 1.9 4.7 3.3 7.1 7.4 4.1 14.5 5.3 21.6 5.6z"/>';
-const MARKS = {
-  tesla: `<span class="mark3d" aria-hidden="true">${[...Array(7).keys()].map(k => `<svg viewBox="0 0 100 100" style="transform:translateZ(${(k - 3) * 0.6}px)" class="${k === 6 ? 'front' : k === 0 ? 'back' : ''}">${T_LOGO}</svg>`).join('')}</span>`,
-};
+// A small 3D mark that turns beside a job: a pre-rendered spin (icons/<name>-mark.webp, 36
+// frames of 120px side by side; tools/marks/ renders them from the real logo with three.js).
+const MARKS = { tesla: '<span class="mark3d" aria-hidden="true" style="background-image:url(icons/tesla-mark.webp)"></span>' };
 
 // ---------- detail view ----------
 const det = $('#detail'), stage = $('#d-stage'), panelEl = $('#d-panel');

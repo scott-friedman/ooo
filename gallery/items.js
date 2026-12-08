@@ -24,7 +24,7 @@ export const ITEMS = [
   { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', anim: A('concerts', 7, '0:700 1:90 2:380 3:90 4:380 5:90 6:1100'), png: 'icons/concerts-anim-0.webp' },
   { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', anim: A('tot', 4, '0:900 1:220 2:160 3:800 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
   { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', anim: A('lifting', 4, '0:700 1:320 2:320 3:800'), png: 'icons/lifting-anim-0.webp' },
-  { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager, 2023 to 2026.', jobs: [['tesla, delivery and sales operations, 2016 to 2023.', 'tesla']], anim: A('lego', 4, '0:700 1:320 2:380 3:1100'), png: 'icons/lego-anim-0.webp' },
+  { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager, 2023 to 2026.', jobs: [['previously: tesla, delivery and sales operations, 2016 to 2023.', 'tesla']], anim: A('lego', 4, '0:700 1:320 2:380 3:1100'), png: 'icons/lego-anim-0.webp' },
   { id: 'boston', panel: 'boston', kind: 'me', name: 'boston', line: 'lived here from 1994 to 2026.', anim: A('boston', 4, '0:800 1:420 2:420 3:1300'), png: 'icons/boston-anim-0.webp' },
   { id: 'denver', panel: 'denver', kind: 'me', name: 'denver', line: 'lived here december 2026 to [unknown]', anim: A('denver', 4, '0:900 1:520 2:520 3:1500'), png: 'icons/denver-anim-0.webp' },
   { id: 'birds', panel: 'birds', kind: 'me', name: 'barry’s birds', line: 'a raspberry pi and microphone that identify the birds in barry’s backyard.', anim: A('birds', 4, '0:600 1:150 2:280 3:550'), png: 'icons/birds-anim-0.webp' },
