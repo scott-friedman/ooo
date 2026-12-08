@@ -88,8 +88,11 @@ const MIN_H = { match: 560, launch: 540, upload: 440, emails: 500, foobos: 500, 
 const phone = () => matchMedia('(max-width:700px)').matches;
 function fitFrame(box, id) {
   const f = box.firstElementChild; if (!f) return;
-  if (phone()) { f.style.width = f.style.height = f.style.transform = ''; return; }
-  const W = box.clientWidth, H = box.clientHeight, sc = Math.min(1, H / MIN_H[id]);
+  let W = box.clientWidth, H = box.clientHeight;
+  // phone: the page scrolls, so the frame takes the rest of the screen below the picker, and the
+  // whole one-pager (scrubber and pause included) scales to fit it
+  if (phone()) { H = Math.max(MIN_H[id] * .62, Math.min(MIN_H[id], innerHeight - box.getBoundingClientRect().top - 12)); box.style.height = `${Math.round(H)}px`; }
+  const sc = Math.min(1, H / MIN_H[id]);
   f.style.width = `${W / sc}px`; f.style.height = `${H / sc}px`; f.style.transform = sc < 1 ? `scale(${sc.toFixed(4)})` : '';
 }
 
@@ -118,6 +121,7 @@ export function renderShowcase(root, id, { onPick, onClose }) {
   root._fit?.disconnect();
   const box = root.querySelector('.sc-fit');
   root._fit = new ResizeObserver(() => fitFrame(box, s.id)); root._fit.observe(box); fitFrame(box, s.id);
+  requestAnimationFrame(() => { const t = root.querySelector('.sc-tabs'), on = t?.querySelector('[aria-selected=true]'); if (on && t.scrollWidth > t.clientWidth) t.scrollLeft = on.offsetLeft - t.offsetLeft - 20; fitFrame(box, sid); }); // phone: the picked name in view
   root.querySelector('.sc-tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.id !== s.id) onPick(b.dataset.id); };
   root.querySelector('.sc-x').onclick = onClose;
 }

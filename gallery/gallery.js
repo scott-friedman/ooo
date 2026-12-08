@@ -284,7 +284,8 @@ view.addEventListener('pointerover', e => {
 const idle = window.requestIdleCallback || (f => setTimeout(f, 600));
 let prefetched = false;
 function prefetchFrames() {
-  if (prefetched || reduce) return; prefetched = true;
+  // phones only play in the big view, so they fetch an icon's frames when it opens, not all up front (saves ~4 MB)
+  if (prefetched || reduce || !FINE) return; prefetched = true;
   const imgs = [...view.querySelectorAll('.anim img[data-src]')];
   const next = () => { const img = imgs.shift(); if (!img) return; if (img.dataset.src) { img.fetchPriority = 'low'; img.src = img.dataset.src; img.removeAttribute('data-src'); } idle(next); };
   idle(next);

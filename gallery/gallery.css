@@ -516,8 +516,17 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 @media(max-width:700px){
   .detail.is-resume .d-info{margin-left:0;padding-left:60px}
   .sc-frame{min-height:620px;max-height:none}
-  .sc-fit{flex:none;min-height:0;max-height:none;overflow:visible}
-  .sc-fit .sc-frame{position:static;min-height:620px}
+  .sc-fit{flex:none;min-height:0;max-height:none}
+  /* the four names as one row you can swipe, so the playing tool gets the screen */
+  .sc-tabs{display:flex;overflow-x:auto;gap:6px;margin:0 -20px 4px;padding:0 20px;scrollbar-width:none;max-width:none}
+  .sc-tabs::-webkit-scrollbar{display:none}
+  .sc-tabs button{flex:none;white-space:nowrap;padding:8px 12px}
+  .sc-line{margin-left:0;font-size:12.5px}
+  .sc-top{margin-left:0}
+  /* bigger tap targets: email and pdf in the resume, the name in the header */
+  .d-panel .rs-mail a{padding:10px 0}
+  .rs-mail{margin-bottom:4px}
+  .top .name{display:inline-block;padding:10px 0}
   /* phone: the showcase takes the big icon's place, at its own full height */
   .detail.sc-on{grid-template-rows:var(--strip-h) auto auto}
   .detail.sc-on .d-stage{display:none}
