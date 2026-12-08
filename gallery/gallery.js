@@ -197,7 +197,7 @@ const tileIO = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) live.set(e.target, live.get(e.target) || { f: MID, t: 0, ty: 0 }); else live.delete(e.target);
   kick();
 }), { rootMargin: '100px' });
-function watchTiles() { live.clear(); tileIO.disconnect(); view.querySelectorAll('.tile .icon').forEach(el => tileIO.observe(el)); watchAnims(); }
+function watchTiles() { live.clear(); tileIO.disconnect(); view.querySelectorAll('.tile .icon').forEach(el => tileIO.observe(el)); watchAnims(); watchAmbient(); }
 function tick() {
   let moving = false;
   for (const [el, s] of live) {
@@ -231,8 +231,9 @@ kick();
 // is the timeline, a list of [frame, ms]. Each icon sits still on its idle frame (anim.rest,
 // items.js), and only that frame loads with the page (Scott 12/8). Hovering an icon plays it
 // once; in the big view a click plays it once. Either way it lands back on the idle frame.
-// Phones have no hover: their icons play only in the big view. The other frames download
-// quietly once the page has loaded and gone idle, so a first hover doesn't wait.
+// With no hover or click, a few icons on screen also play on their own (idle life, below).
+// The other frames download quietly once the page has loaded and gone idle, so a first hover
+// doesn't wait; phones fetch an icon's frames only when it first plays.
 const seqOf = a => a.seq || a.frames.map((_, k) => [k, 1000 / (a.fps || 8)]);
 const seqLen = q => q.reduce((t, [, d]) => t + d, 0);
 function frameAt(q, t) {
@@ -292,6 +293,48 @@ function prefetchFrames() {
 }
 if (document.readyState === 'complete') setTimeout(prefetchFrames, 800); else addEventListener('load', () => setTimeout(prefetchFrames, 800));
 const watchAnims = () => { if (prefetched) { prefetched = false; prefetchFrames(); } }; // a re-render brings new tiles: fetch theirs too
+
+// ---------- idle life (Scott 12/8: icons move while idle, more on phones, which have no hover) ----------
+// Every few seconds one icon on screen plays its pass, picked at random so nothing moves in
+// step. Phones go more often and also play each icon once as it first scrolls into view, since
+// that motion is their only hint that a tile is alive and tappable. Motion stops when the tab is
+// hidden, when an item is open, and after a minute with no scroll, touch or mouse (saves
+// battery and settles the page; WCAG 2.2.2), and never runs with reduced motion on.
+const AMBIENT = FINE ? { min: 4500, max: 7500 } : { min: 1800, max: 3200 };
+const QUIET_AFTER = 60000;
+let lastActive = performance.now(), ambientTimer = 0, lastAmbient = null, firstLookAt = 0;
+const inView = new Set(); // anim icons at least 60% on screen
+const ambientIO = new IntersectionObserver(es => es.forEach(e => {
+  if (e.intersectionRatio >= 0.6) {
+    if (!inView.has(e.target) && !FINE && !e.target._seen) { // phones: a first look plays it, a beat apart from its neighbours
+      e.target._seen = true;
+      const now = performance.now(); firstLookAt = Math.max(now + 300, firstLookAt + 450 + Math.random() * 350); // one at a time, never all at once
+      setTimeout(() => { if (inView.has(e.target) && ambientOK()) playOnce(e.target, itemOf(e.target)); }, firstLookAt - now);
+    }
+    inView.add(e.target);
+  } else inView.delete(e.target);
+}), { threshold: [0, 0.6] });
+const ambientOK = () => !reduce && !document.hidden && det.hidden && performance.now() - lastActive < QUIET_AFTER;
+function ambientTick() {
+  ambientTimer = 0;
+  if (!ambientOK()) return; // stays stopped until the person is back
+  const pool = [...inView].filter(el => el.isConnected && !playing.has(el) && el !== lastAmbient);
+  const el = pool[Math.floor(Math.random() * pool.length)];
+  if (el) { lastAmbient = el; playOnce(el, itemOf(el)); }
+  ambientSchedule();
+}
+function ambientSchedule(first) {
+  if (reduce || ambientTimer) return;
+  ambientTimer = setTimeout(ambientTick, first ? 1500 + Math.random() * 1000 : AMBIENT.min + Math.random() * (AMBIENT.max - AMBIENT.min));
+}
+const wake = () => { lastActive = performance.now(); ambientSchedule(); };
+['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+function watchAmbient() {
+  inView.clear(); ambientIO.disconnect();
+  view.querySelectorAll('.tile .anim').forEach(el => ambientIO.observe(el));
+  ambientSchedule(true);
+}
 
 // A small 3D mark that turns beside a job: a pre-rendered spin (icons/<name>-mark.webp, 36
 // frames of 120px side by side; tools/marks/ renders them from the real logo with three.js).
