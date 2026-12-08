@@ -7,6 +7,12 @@ const FRAMES = 15, MID = (FRAMES - 1) / 2;
 // Angle shots step like stop motion (Scott's pick): show only the nearest shot, no
 // crossfade. The cursor value is still smoothed, so steps come at an even pace.
 function setViews(imgs, pos) {
+  // pos is a frame number, or {a, b, m}: a crossfade from frame a to frame b, m of the way
+  if (typeof pos === 'object') {
+    // b fades in over a still-opaque a, then a fades out, so the image never goes see-through
+    for (let k = 0; k < imgs.length; k++) imgs[k].style.opacity = k === pos.b ? Math.min(1, pos.m * 2) : k === pos.a ? Math.min(1, 2 - pos.m * 2) : 0;
+    return;
+  }
   const k0 = Math.round(Math.max(0, Math.min(imgs.length - 1, pos)));
   for (let k = 0; k < imgs.length; k++) imgs[k].style.opacity = k === k0 ? 1 : 0;
 }
@@ -228,7 +234,15 @@ kick();
 // when you leave; in the detail view it loops for as long as it's open.
 const seqOf = a => a.seq || a.frames.map((_, k) => [k, 1000 / (a.fps || 8)]);
 const seqLen = q => q.reduce((t, [, d]) => t + d, 0);
-function frameAt(q, t) { t %= seqLen(q); for (const [k, d] of q) { if (t < d) return k; t -= d; } return 0; }
+function frameAt(q, t) {
+  t %= seqLen(q);
+  for (let i = 0; i < q.length; i++) {
+    const [k, d, fade] = q[i];
+    if (t < d) return fade ? { a: q[(i || q.length) - 1][0], b: k, m: t / d } : k;
+    t -= d;
+  }
+  return 0;
+}
 const looping = new Map(); // el -> { q, t0, stopAt }
 // every frame loaded and decoded, so a loop never skips or flashes a frame on its first pass
 const framesReady = imgs => Promise.all([...imgs].map(img => {

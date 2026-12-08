@@ -8,11 +8,12 @@
 //   model: a procedural placeholder from models.js, pre-rendered to sprites/<id>.webp
 // date sorts places; when shows the visit as text. sample: true marks placeholder content.
 // anim: A(slug, n, 'k:ms k:ms ...'): n frames at icons/<slug>-anim-<k>.webp and the
-// timeline to play them in (frame:milliseconds; a bare frame uses 140ms). The first entry is the
+// timeline to play them in (frame:milliseconds; a bare frame uses 140ms; k~:ms crossfades from the
+// previous frame into k over ms, for a move the frames can't show). The first entry is the
 // hold on the resting frame between cycles (Scott 12/8: let each loop rest a while before it repeats).
 const A = (slug, n, seq) => ({
   frames: [...Array(n).keys()].map(k => `icons/${slug}-anim-${k}.webp`),
-  seq: seq.trim().split(/\s+/).map(t => { const [k, d] = t.split(':'); return [+k, +(d || 140)]; }),
+  seq: seq.trim().split(/\s+/).map(t => { const [k, d] = t.split(':'); return [parseInt(k, 10), +(d || 140), k.endsWith('~')]; }),
 });
 export const ITEMS = [
   { id: 'scott', pickup: true, kind: 'me', name: 'scott', png: 'scott.webp' },
@@ -25,7 +26,7 @@ export const ITEMS = [
   { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', line: 'live music stats.', anim: A('concerts', 7, '0:1800 1:90 2:380 3:90 4:380 5:90 6:1400'), png: 'icons/concerts-anim-0.webp' },
   { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', line: 'the perfect cat.', anim: A('tot', 4, '0:2000 1:220 2:160 3:900 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
   { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', line: 'follow my fitness journey.', anim: A('lifting', 4, '0:1400 1:380 2:380 3:420 2:1600'), png: 'icons/lifting-anim-0.webp' },
-  { id: 'resume', panel: 'resume', kind: 'me', name: 'resume', title: 'Scott Friedman', spotlight: true, anim: A('resume-pencil', 4, '0:2000 1:450 2:550 3:600') },
+  { id: 'resume', panel: 'resume', kind: 'me', name: 'resume', title: 'Scott Friedman', spotlight: true, anim: A('resume-pencil', 4, '0:2000 1~:600 1:500 2:700 3:900 0~:500') },
   { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager, 2023 to 2026.', jobs: [['previously: tesla, delivery and sales operations, 2016 to 2023.', 'tesla']], see: ['click here to see my resume', 'resume'], anim: A('lego', 4, '0:1400 1:240 2:520 3:1900'), png: 'icons/lego-anim-0.webp' },
   { id: 'boston', panel: 'boston', kind: 'me', name: 'boston', line: 'lived here from 1994 to 2026.', anim: A('boston', 4, '0:1800 1:420 2:420 3:1500'), png: 'icons/boston-anim-0.webp' },
   { id: 'denver', panel: 'denver', kind: 'me', name: 'denver', line: 'lived here december 2026 to [unknown]', anim: A('denver', 4, '0:1800 1:520 2:520 3:1700'), png: 'icons/denver-anim-0.webp' },
