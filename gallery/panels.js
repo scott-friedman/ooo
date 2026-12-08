@@ -866,6 +866,18 @@ function showList(shows, { weekday } = {}) {
   return items.length ? el('ul', { class: 'dp-shows' }, ...items) : null;
 }
 
+// Denver and the Front Range, as foobos's denver guide covers it
+const FRONT_RANGE = new Set(['denver', 'boulder', 'morrison', 'englewood', 'aurora', 'lakewood', 'golden', 'fort collins',
+  'greenwood village', 'broomfield', 'littleton', 'loveland', 'colorado springs', 'commerce city', 'westminster', 'arvada',
+  'wheat ridge', 'longmont', 'louisville', 'lafayette', 'nederland', 'lyons', 'evergreen', 'castle rock', 'parker',
+  'centennial', 'thornton', 'englewood', 'glendale', 'edgewater', 'superior', 'erie', 'brighton', 'northglenn']);
+function isDenverShow(x) {
+  const m = String(x?.market || x?.region || '').toLowerCase();
+  if (m) return m === 'denver';
+  const c = String(x?.city || '').toLowerCase().replace(/,?\s*(co|colorado)\.?$/, '').trim();
+  return FRONT_RANGE.has(c) || /,\s*(co|colorado)\b/i.test(String(x?.city || ''));
+}
+
 async function renderConcerts(root, myGen) {
   setLoading(root);
   const data = await getJSON(FOOBOS_CONCERTS);
@@ -880,7 +892,8 @@ async function renderConcerts(root, myGen) {
   }
 
   const nodes = [];
-  const upcoming = Array.isArray(data.upcomingShows) && data.upcomingShows.length ? data.upcomingShows : (data.next ? [data.next] : []);
+  // coming up: Denver-area shows only (old Boston saves stay off the list)
+  const upcoming = (Array.isArray(data.upcomingShows) && data.upcomingShows.length ? data.upcomingShows : (data.next ? [data.next] : [])).filter(isDenverShow);
   const recent = Array.isArray(data.recent) && data.recent.length ? data.recent : (data.last ? [data.last] : []);
   const up = showList(upcoming.slice(0, 6), { weekday: true });
   if (up) nodes.push(el('div', { class: 'dp-sec dp-sec-first' }, el('p', { class: 'dp-hd' }, 'coming up'), up));
