@@ -36,6 +36,14 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 /* a scene line: one short sentence, set next to what it describes */
 .say{margin:0;font-size:13.5px;line-height:18px;color:var(--ink);opacity:0;z-index:9;pointer-events:none;text-wrap:balance}
 .narrow .say{font-size:13px;line-height:17px}
+/* a small clay chip in the top-left corner: "before · by hand", which flips to "now" when the tool takes over */
+.tag{padding:3px 9px 4px;border-radius:99px;font-size:11px;line-height:14px;white-space:nowrap;color:var(--ink);opacity:0;z-index:9;pointer-events:none;
+  background:linear-gradient(180deg,#fff,#f4f2ed);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 5px -2px rgba(var(--shade),.22)}
+.tag.now{color:#fff;background:var(--ink);box-shadow:0 3px 5px -2px rgba(var(--shade),.45)}
+.narrow .tag{font-size:10.5px;padding:3px 8px 4px}
+/* the "before" bench is a little washed out */
+.stage.pre .card{filter:saturate(var(--sat,1))}
 /* the one click: a round clay button, and the ring it sends out */
 .btn{width:38px;height:38px;opacity:0;z-index:4}
 .btn .cap{position:absolute;inset:0;border-radius:50%;transform-origin:50% 100%;background:linear-gradient(180deg,#fbfaf7,#efece5 70%);
@@ -139,10 +147,15 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg{flex:1 1 0;min-width:min-content;display:block;margin:0;padding:4px 0 3px;border:0;background:none;text-align:left;
   font:inherit;font-size:11px;line-height:14px;letter-spacing:inherit;color:var(--mute);white-space:nowrap;cursor:pointer;
   transition:color .2s ease;-webkit-tap-highlight-color:transparent}
-.seg i{display:block;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.seg i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .seg span{display:inline-block;margin-top:5px;padding-right:7px}
 .seg:hover,.seg[aria-current="step"]{color:var(--ink)}
+/* the first section is the "before": a hatched piece, set apart by a wider gap, with a small hand in its label */
+.seg.was{margin-right:7px}
+.seg.was i{border-radius:1px;background:repeating-linear-gradient(-45deg,#cfcfcf 0 1.5px,transparent 1.5px 4px)}
+.seg.was b{width:0;transform:none;background:repeating-linear-gradient(-45deg,var(--ink) 0 1.5px,#fff 1.5px 4px)}
+.seg .hg{display:inline-block;width:10px;height:10px;margin:0 3px -1px 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .seg:focus-visible,.play:focus-visible{outline:1px solid var(--ink);outline-offset:2px;border-radius:2px}
 .play{flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 -5px 0 0;padding:0;border:0;background:none;color:var(--mute);cursor:pointer;
   transition:color .2s ease;-webkit-tap-highlight-color:transparent}
@@ -155,9 +168,6 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 
 .narrow .seg{font-size:10.5px}
 .narrow .seg span{padding-right:6px}
-
-/* the by-hand section is the before: set it a little apart */
-.seg:first-child{margin-right:6px}
 </style>
 </head>
 <body>
@@ -169,8 +179,8 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   <figcaption class="copy">
     <div class="tl">
       <div class="segs" id="rail" role="group" aria-label="sections">
-        <button type="button" class="seg" aria-current="step"><i><b></b></i><span>before</span></button>
-        <button type="button" class="seg"><i><b></b></i><span>now</span></button>
+        <button type="button" class="seg was" aria-current="step"><i><b></b></i><span><svg class="hg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/></svg>before</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>one click</span></button>
         <button type="button" class="seg"><i><b></b></i><span>match</span></button>
         <button type="button" class="seg"><i><b></b></i><span>score</span></button>
         <button type="button" class="seg"><i><b></b></i><span>sort</span></button>
@@ -178,7 +188,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: a hand checks one quote against the orders. then one click pulls every quote and order. they are matched, scored and sorted. the report shows only what needs action.</p>
+    <p class="sr">the animation: before, a hand checks one quote against the orders. then one click pulls every quote and order. they are matched, scored and sorted. the report shows only what needs action.</p>
   </figcaption>
 </figure>
 
@@ -203,15 +213,15 @@ const O = [
 ];
 const HR = 2;                                 // the order the hand ends up finding for quote 0, after checking rows 0 and 1
 const BINS = [
-  {name:'done',       tone:[188,220,180], deep:'#79b06c', ink:[92,150,80],  soft:'#e7f1e3', text:'#3f7335'},
-  {name:'check', tone:[244,213,144], deep:'#dfa635', ink:[206,146,28], soft:'#faedcb', text:'#8a6210'},
-  {name:'late',        tone:[240,171,156], deep:'#d96f5a', ink:[205,96,76],  soft:'#f9e1da', text:'#a44a37'},
+  {name:'close',       tone:[188,220,180], deep:'#79b06c', ink:[92,150,80],  soft:'#e7f1e3', text:'#3f7335'},
+  {name:'investigate', tone:[244,213,144], deep:'#dfa635', ink:[206,146,28], soft:'#faedcb', text:'#8a6210'},
+  {name:'past due',    tone:[240,171,156], deep:'#d96f5a', ink:[205,96,76],  soft:'#f9e1da', text:'#a44a37'},
 ];
 const CLAY = [244,242,237], STONE = [224,222,217], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], MISS = [190,126,18];
 const TUCK = 6;                               // how far an order peeks out from under its quote
 
 /* ---------- clock ---------- */
-const S = [0, 5300, 9900, 14050, 18600, 24400, 30400]; // section starts: by hand, one click, match, score, sort, report; the last is the loop length
+const S = [0, 5300, 9900, 14050, 18600, 24400, 30400]; // section starts: before (by hand), one click, match, score, sort, report; the last is the loop length
 const N = S.length - 1, T = S[N];
 const X = T - 650;                            // where the last step starts to clear
 const REST = [4850, 9150, 13650, 18300, 24000, 29200]; // a settled frame for each section
@@ -259,6 +269,12 @@ const lands = [[],[],[]];
 function build() {
   const say = (k, t0, t1) => { to('say'+k, t0, 380, 1); to('say'+k, t1, 300, 0); };
   const drop = (k, t0) => { to(k+'.o', t0, 160, 1); to(k+'.p', t0, 320, 1, E.inQ); hit(k, t0+320, .13); };
+
+  /* the corner chip: "before · by hand" through the hand beat. it flips to "now" as the tool takes over, stays about 1.5 s, then fades.
+     the before bench is 40% less saturated; the colour comes back at the flip. */
+  to('tagA.o', 150, 350, 1); init('tagA.s', 1); to('tagA.s', S[1], 170, 0, E.inQ);
+  init('tagB.o', 1); to('tagB.s', S[1]+170, 260, 1, E.back); to('tagB.o', S[1]+1700, 300, 0);
+  init('sat', .6); to('sat', S[1], 300, 1);
 
   /* 1 · by hand. one quote and the orders are on the bench. a hand checks the orders one at a time,
          slowly: no, no, yes, and drags the match over. about 3.3 s for one pair. */
@@ -383,6 +399,7 @@ const tlbls = BINS.map(b => el('tlbl', `<i class="dot" style="--d:${b.deep}"></i
 const hq = el('colhd', 'quotes'), ho = el('colhd r', 'orders');
 const rip = el('ripbox', '<div class="rip"></div>').firstChild, btn = el('btn', '<div class="cap"></div><svg viewBox="0 0 12 13"><path d="M1.2.9v11.2a.7.7 0 0 0 1.05.6l9.2-5.6a.7.7 0 0 0 0-1.2L2.25.3A.7.7 0 0 0 1.2.9z"/></svg>');
 const btnCap = btn.querySelector('.cap');
+const tagA = el('tag', 'before · by hand'), tagB = el('tag now', 'now');
 const NOORD = Q.findIndex((q,i) => !O.some(o => o.q === i));
 const slotEl = el('slot', 'no order');
 const stEls = Q.map(() => el('stitch', '<i class="pip"><b></b></i><i class="pip"><b></b></i><i class="pip"><b></b></i>'));
@@ -529,6 +546,13 @@ function render(t) {
   hq.style.opacity = at('hq',t); ho.style.opacity = at('ho',t);
   hq.style.color = mix(MUTE, INK, at('hq.k', t)); ho.style.color = mix(MUTE, INK, at('ho.k', t));
   place(ho, (lerp(G.ox, G.px, at('ox', t)) - 3).toFixed(2), G.hdY);
+  const ta = at('tagA.s', t), tb = at('tagB.s', t), sat = at('sat', t);
+  tagA.style.opacity = ta > 0 ? at('tagA.o', t) : 0;
+  tagA.style.transform = `translate3d(1px,1px,0) scaleY(${ta.toFixed(3)})`;
+  tagB.style.opacity = tb > 0 ? at('tagB.o', t) : 0;
+  tagB.style.transform = `translate3d(1px,1px,0) scaleY(${tb.toFixed(3)})`;
+  if ((sat < 1) !== stage._pre) { stage._pre = sat < 1; stage.classList.toggle('pre', sat < 1); }
+  if (sat < 1) stage.style.setProperty('--sat', sat.toFixed(3));
   says.forEach((e,k) => {
     const v = at('say'+k, t);
     e.style.opacity = v; e.style.visibility = v > 0 ? 'visible' : 'hidden';
@@ -626,7 +650,7 @@ function render(t) {
   let step = 0; while (step < N-1 && t >= S[step+1]) step++;
   fills.forEach((e,i) => {
     const f = i < step ? 1 : i > step ? 0 : still ? 1 : (t - S[i])/(S[i+1] - S[i]);
-    if (e._f !== f) { e._f = f; e.style.transform = `scaleX(${f.toFixed(4)})`; }
+    if (e._f !== f) { e._f = f; if (i) e.style.transform = `scaleX(${f.toFixed(4)})`; else e.style.width = (f*100).toFixed(2) + '%'; }   // the hatched piece grows by width, so its hatch keeps its angle
   });
   if (step !== shownStep) {
     shownStep = step;

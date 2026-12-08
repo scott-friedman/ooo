@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>new-item order scheduling and plan tracking</title>
+<title>order scheduling and plan tracking</title>
 <style>
 /*
 VOICE   quiet, gallery-plain. the clay slabs are the only colour.
@@ -32,6 +32,14 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .colhd{display:flex;align-items:center;gap:5px;height:16px;color:var(--mute);font-size:11px;line-height:16px;white-space:nowrap;opacity:0}
 /* a count badge that ticks as things land */
 .cnt{flex:none;display:inline-grid;place-items:center;min-width:16px;height:15px;padding:0 4px;border-radius:8px;font:400 10px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#6b665e;background:rgba(var(--shade),.08)}
+
+/* a clay chip in the top-left corner names the first beat as the "before", then flips to "now" and leaves */
+.chip{display:flex;align-items:center;height:21px;padding:0 10px 1px 8px;border-radius:11px;font-size:10.5px;line-height:1;white-space:nowrap;color:var(--ink);opacity:0;z-index:7;transform-origin:0 50%;will-change:transform,opacity;
+  background:linear-gradient(180deg,#fff,#f4f1eb);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(var(--shade),.12),0 0 0 .5px rgba(var(--shade),.14),0 2px 5px -1px rgba(var(--shade),.2)}
+.chip span{display:flex;align-items:center;gap:5px}
+.chip svg{flex:none;width:11px;height:11px}
+.chip .cn{padding-left:2px}
 
 /* the words: one short line at a time, set in the scene */
 .say{font-size:14px;line-height:19px;color:var(--ink);opacity:0;z-index:8;text-wrap:balance;pointer-events:none;will-change:transform,opacity}
@@ -110,23 +118,27 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 /* one bar, cut into a segment per section. each segment is as wide as its share of the loop, and its label hangs from its left edge */
 .segs{flex:1;display:flex;gap:3px}
 .seg{flex:1 1 0;display:block;padding:5px 0 3px;text-align:left;color:var(--mute);transition:color .2s ease}
-.seg i{display:block;height:3px;border-radius:1.5px;background:var(--line);overflow:hidden}
+.seg i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .seg b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.seg span{display:block;width:max-content;margin-top:5px;font-size:11px;line-height:14px;white-space:nowrap}
+.seg span{display:flex;align-items:center;gap:4px;width:max-content;margin-top:5px;font-size:11px;line-height:14px;white-space:nowrap}
+.seg span svg{flex:none;width:11px;height:11px;opacity:.55;transition:opacity .2s ease}
+.seg[aria-current="step"] span svg{opacity:1}
+/* the first segment is the "before": hatched instead of solid, and set apart from the rest by a wider gap */
+.seg.was{margin-right:7px}
+.seg.was i{background:repeating-linear-gradient(135deg,#cfcfcf 0 1.4px,transparent 1.4px 4px)}
+.seg.was b{background:repeating-linear-gradient(135deg,var(--ink) 0 1.6px,transparent 1.6px 4px);transform:none;clip-path:inset(0 100% 0 0)}
 .seg:hover{color:#4a4a4a}
 .seg[aria-current="step"]{color:var(--ink)}
-.narrow .seg span{font-size:10.5px}
-.play{flex:none;width:34px;padding:11px 0 3px;font-size:11px;line-height:14px;text-align:right;color:var(--mute);transition:color .2s ease}
-.narrow .play{font-size:10.5px}
+.narrow .seg span{font-size:10px;gap:3px}
+.narrow .rail{gap:6px}
+.play{flex:none;width:34px;padding:12px 0 3px;font-size:11px;line-height:14px;text-align:right;color:var(--mute);transition:color .2s ease}
+.narrow .play{width:28px;font-size:10px}
 .play:hover{color:var(--ink)}
 .sc.still .play{visibility:hidden}
 
 @media (prefers-reduced-motion:reduce){
   .seg,.play{transition:none}
 }
-
-/* the by-hand section is the before: set it a little apart */
-.seg:first-child{margin-right:6px}
 </style>
 </head>
 <body>
@@ -136,7 +148,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
   <figcaption class="foot">
     <div class="rail">
       <nav class="segs" id="segs" aria-label="sections">
-        <button type="button" class="seg" data-step="0"><i><b></b></i><span>before</span></button>
+        <button type="button" class="seg was" data-step="0"><i><b></b></i><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#hand-shape"/></svg>before</span></button>
         <button type="button" class="seg" data-step="1"><i><b></b></i><span>rules</span></button>
         <button type="button" class="seg" data-step="2"><i><b></b></i><span>filter</span></button>
         <button type="button" class="seg" data-step="3"><i><b></b></i><span>dates</span></button>
@@ -158,34 +170,34 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 /* ---------- the words in the scene, in order. each sits beside the rules sheet, in the same place. the first two sections carry no line ---------- */
 const SAY = [
   'new items only',
-  'weekends skipped',
+  'weekends move to friday',
   'planned vs. ordered',
   'rules are easy to change',
 ];
 
 /* ---------- data: generic on purpose ---------- */
 const GROUPS = [
-  {name:'group a', tone:[186,207,226], deep:[111,155,193], ink:[86,130,172], rule:'3 d before'},
-  {name:'group b', tone:[244,214,150], deep:[219,166,58],  ink:[202,146,32], rule:'5 d before'},
-  {name:'group c', tone:[236,186,170], deep:[209,127,104], ink:[196,112,90], rule:'8 d before', next:'6 d before'},
+  {name:'group a', tone:[186,207,226], deep:[111,155,193], ink:[86,130,172], rule:'1 wk before'},
+  {name:'group b', tone:[244,214,150], deep:[219,166,58],  ink:[202,146,32], rule:'2 wk before'},
+  {name:'group c', tone:[236,186,170], deep:[209,127,104], ink:[196,112,90], rule:'3 wk before', next:'4 wk before'},
 ];
 const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
-/* six orders; four are launch items. `day` is what the rule gives, `to` is the working day it moves to */
+/* six orders; four are new items. `day` is what the rule gives, `to` is the working day it moves to */
 const O = [
   {g:0, item:'item 41', kind:'new',     wk:'wk 32', keep:1, day:1, slot:0},
-  {g:1, item:'item 07', kind:'regular', wk:'wk 32', keep:0, day:2, bad:'kd'},
+  {g:1, item:'item 07', kind:'standard', wk:'wk 32', keep:0, day:2, bad:'kd'},
   {g:2, item:'item 18', kind:'new',     wk:'wk 33', keep:1, day:5, to:4, slot:4},
   {g:0, item:'item 23', kind:'new',     wk:'wk 33', keep:1, day:3, slot:1},
-  {g:2, item:'item 12', kind:'regular', wk:'wk 33', keep:0, day:0, bad:'kd'},
+  {g:2, item:'item 12', kind:'standard', wk:'wk 33', keep:0, day:0, bad:'kd'},
   {g:1, item:'item 36', kind:'new',     wk:'wk 34', keep:1, day:6, to:4, slot:2},
 ];
 /* the plan: five quotes. item 52 is planned but not ordered */
 const QT = [
-  {g:0, item:'item 41', kind:'new', wk:'wk 32', slot:0},
-  {g:0, item:'item 23', kind:'new', wk:'wk 33', slot:1},
-  {g:1, item:'item 36', kind:'new', wk:'wk 34', slot:2},
-  {g:1, item:'item 52', kind:'new', wk:'wk 34', slot:3},
-  {g:2, item:'item 18', kind:'new', wk:'wk 33', slot:4},
+  {g:0, item:'item 41', kind:'new',    wk:'wk 32', slot:0},
+  {g:0, item:'item 23', kind:'new',    wk:'wk 33', slot:1},
+  {g:1, item:'item 36', kind:'new',    wk:'wk 34', slot:2},
+  {g:1, item:'item 52', kind:'new',    wk:'wk 34', slot:3},
+  {g:2, item:'item 18', kind:'new',    wk:'wk 33', slot:4},
 ];
 const BLOCKS = [2,2,1];                       // rows per customer group in the comparison
 const GAP_SLOT = 3;                           // group b, second row: planned, no order
@@ -246,6 +258,8 @@ function build() {
   to('ho', 200, 400, 1); to('hw', 520, 400, 1); to('wb', 700, 500, .55);
   O.forEach((o,i) => to(`st${i}`, 480 + i*70, 380, 1));
   to('ph', 350, 450, 1);
+  /* the chip says this is the before; the bench is a little grey until the tool takes over */
+  to('chip.o', 600, 420, 1); init('grey', 1);
   to('h1.o', 1100, 320, 1);
   to('h1.p', 1100, 800, 1, E.io3); to('h1.p', 2500, 850, 2, E.io3); to('h1.p', 3850, 600, 3, E.io3);
   [[2000,0],[3450,1]].forEach(([t0,n]) => {
@@ -257,6 +271,7 @@ function build() {
 
   /* 2 · rules: the rules sheet rises. then each rule fires once, quickly, and every order has its day */
   const b = S[1];
+  to('chip.f', b+100, 460, 1, E.io3); to('grey', b+100, 1000, 0, E.io3); to('chip.o', b+2050, 450, 0, E.inQ);
   init('rs.y', 1); to('rs.o', b+150, 420, 1); to('rs.y', b+150, 760, 0, E.out5); to('ph', b+450, 400, 0);
   GROUPS.forEach((g,gi) => {
     const tg = b + 1350 + gi*300;
@@ -268,7 +283,7 @@ function build() {
     });
   });
 
-  /* 3 · filter: launch items get a pip. the other two step back: they lose their colour, their peg and their day, and stay as ghosts */
+  /* 3 · filter: new items get a pip. the other two step back: they lose their colour, their peg and their day, and stay as ghosts */
   const c = S[2];
   say(0, c+250, S[3]-350);
   let nd = 0;
@@ -336,6 +351,8 @@ const cnt = '<b class="cnt">0</b>';
 
 const sheet = el('sheet', GROUPS.map(g => `<div class="rrow">${dot(g)}<span>${g.name}</span><span class="rv"><b style="font-weight:400">${g.rule}</b>${g.next ? `<i>${g.next}</i>` : ''}</span></div>`).join('')), sheetLbl = el('blbl', 'rules');
 const phEl = el('ph');
+const chip = el('chip', '<span class="cb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#hand-shape"/></svg>before · by hand</span><span class="cn">now</span>');
+const chipB = chip.querySelector('.cb'), chipN = chip.querySelector('.cn');
 const wkend = el('wkend');
 const gapEl = el('gap', 'not ordered');
 const ho = el('colhd', 'orders' + cnt), h5a = el('colhd', 'ordered' + cnt), h5b = el('colhd', 'planned' + cnt);
@@ -369,12 +386,12 @@ function layout() {
   const wide = sc.clientWidth >= 480;
   sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
   /* a segment is never narrower than its own label plus a clear gap, so labels cannot run together */
-  segBtns.forEach((b,i) => { b.style.minWidth = (segLbl[i].offsetWidth + 8) + 'px'; });
+  segBtns.forEach((b,i) => { b.style.minWidth = (segLbl[i].offsetWidth + 5) + 'px'; });
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return;
   const headH = 20, lblH = 20, gh = 20, sumH = 30;
   const cw = wide ? 224 : Math.floor((W - 12)/2);
-  const headY = 0, r0 = headH;
+  const chipH = 27, headY = chipH, r0 = headY + headH;
   const rx = W - cw;
   /* the rules sheet is fixed at the foot of the stage, just above the timeline. everything else is sized to reach it */
   const shH = Math.round(Math.min(wide ? 116 : 112, H*.21));
@@ -461,10 +478,21 @@ function drawCard(key, e, P, A, arcs, base, tone, tilt, dm, t) {
   if (P.bad) P.bad.style.color = mix(MUTE, INK, at(key+'.bad', t));
   return pos;
 }
-let shown = -1;
+let shown = -1, lastSat = null;
 function render(t) {
   if (!G) return;
   const so = at('so', t), wk = at('wk', t), dm = 1 - at('dim', t)*.55;
+
+  /* the chip, and the grey of the "before" */
+  const cO = at('chip.o', t), cF = at('chip.f', t), grey = at('grey', t);
+  chip.style.opacity = cO.toFixed(3);
+  if (cO > 0) {
+    const now = cF >= .5;
+    chipB.style.display = now ? 'none' : ''; chipN.style.display = now ? '' : 'none';
+    chip.style.transform = `translate3d(0,1px,0) scale(1,${Math.max(.02, Math.abs(Math.cos(Math.PI*cF))).toFixed(3)})`;
+  }
+  const sat = grey > .004 ? `saturate(${(1 - grey*.4).toFixed(3)})` : '';
+  if (sat !== lastSat) { lastSat = sat; stage.style.filter = sat; }
 
   /* the words */
   says.forEach((e,n) => {
@@ -544,7 +572,9 @@ function render(t) {
   /* the timeline: past sections full, the current one filling, the rest light */
   let step = 0;
   segFill.forEach((e,i) => {
-    e.style.transform = `scaleX(${clamp((t - SEG[i])/(SEG_END[i] - SEG[i])).toFixed(4)})`;
+    const fr = clamp((t - SEG[i])/(SEG_END[i] - SEG[i]));
+    if (i === 0) e.style.clipPath = `inset(0 ${((1 - fr)*100).toFixed(2)}% 0 0)`;   // the hatch must not stretch, so it is clipped, not scaled
+    else e.style.transform = `scaleX(${fr.toFixed(4)})`;
     if (t >= SEG[i]) step = i;
   });
   if (step !== shown) {

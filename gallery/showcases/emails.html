@@ -36,6 +36,13 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .flow{height:1px;background:var(--line)}
 .flow svg{position:absolute;right:-1px;top:-3.5px;width:5px;height:8px;color:#d6d6d6}
 
+/* before and now: a clay chip over the sheet says which one you are watching */
+.era{display:flex;align-items:center;gap:5px;height:20px;padding:0 9px 0 8px;border-radius:10px;font-size:10.5px;white-space:nowrap;color:#6b6b6b;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
+  background:linear-gradient(180deg,#fbfaf8,#f1efea);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.3)}
+.era svg{flex:none;width:9px;height:10px}
+.era.now{padding:0 10px;color:#fff;background:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 6px -3px rgba(var(--shade),.55)}
+
 /* the scene's words: one line at a time, set as a heading over the column it is about */
 .ln{font-size:15px;line-height:20px;color:var(--ink);opacity:0;text-wrap:balance;will-change:transform,opacity}
 .ln span{color:var(--mute)}
@@ -90,7 +97,8 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 
 /* the pointer and its selection box */
 .cur{width:14px;height:18px;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 1px 1.5px rgba(var(--shade),.4))}
-.cur svg{display:block;width:14px;height:18px;transform-origin:1px 1px}
+.cur svg{position:absolute;left:0;top:0;display:block;width:14px;height:18px;transform-origin:1px 1px}
+.cur .hand{left:-4.5px;top:-.5px;width:17px;height:19px;transform-origin:5.5px 1px}
 .marq{border-radius:4px;border:1px solid rgba(64,112,180,.6);background:rgba(120,165,225,.10);opacity:0}
 
 /* right: one dish per account, its name and count, the people it goes to */
@@ -124,20 +132,23 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .segs{flex:1 1 auto;display:flex;gap:3px}
 .tl button{font:inherit;font-size:10.5px;line-height:15px;color:var(--mute);border:0;background:none;margin:0;cursor:pointer;white-space:nowrap;text-align:left;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
 .seg{flex:var(--d) 1 0px;min-width:min-content;padding:5px 0 0}
-.seg i{display:block;height:3px;border-radius:1.5px;background:var(--line);overflow:hidden;transition:background .2s ease}
-.seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.seg span{display:block;padding:5px 6px 0 0}
+.seg i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;transition:background .2s ease}
+.seg b{display:block;height:100%;background:var(--ink);clip-path:inset(0 100% 0 0);will-change:clip-path}
+.seg span{display:flex;align-items:center;gap:4px;padding:5px 6px 0 0}
+.seg span svg{flex:none;width:9px;height:10px}
 .seg:hover i{background:#dcdcdc}
+/* the first segment is the "before": hatched, not solid, and set apart from the tool's own steps */
+.seg.pre{margin-right:7px}
+.seg.pre i,.seg.pre:hover i{border-radius:0;background:repeating-linear-gradient(-45deg,#d2d2d2 0 1.4px,transparent 1.4px 4.5px)}
+.seg.pre b{background:#fff repeating-linear-gradient(-45deg,var(--ink) 0 1.6px,transparent 1.6px 4.5px)}
 .tl button:hover,.seg.on{color:var(--ink)}
 .pp{flex:none;padding:0}
 .tl button:focus-visible{outline:1px solid var(--mute);outline-offset:2px;border-radius:3px}
 .sc.still .pp{display:none}
-.narrow .tl{gap:8px}
+.narrow .tl{gap:6px}
+.narrow .seg span{padding-right:4px}
 
 @media (prefers-reduced-motion:reduce){.seg i,.tl button{transition:none}}
-
-/* the by-hand section is the before: set it a little apart */
-.seg:first-child{margin-right:6px}
 </style>
 </head>
 <body>
@@ -146,7 +157,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   <figcaption class="card">
     <nav class="tl" aria-label="sections">
       <div class="segs" id="segs">
-        <button type="button" class="seg"><i><b></b></i><span>before</span></button>
+        <button type="button" class="seg pre"><i><b></b></i><span>before</span></button>
         <button type="button" class="seg"><i><b></b></i><span>select</span></button>
         <button type="button" class="seg"><i><b></b></i><span>group</span></button>
         <button type="button" class="seg"><i><b></b></i><span>contacts</span></button>
@@ -244,6 +255,13 @@ function build() {
   /* 0 · the sheet settles in, row by row */
   ROWS.forEach((r,i) => { const t0 = 150 + i*90; to(`r${i}.o`, t0, 200, 1); to(`r${i}.p`, t0, 420, 1, E.inQ); hit(`r${i}`, t0+420, .09); });
 
+  /* before: a chip names it, the bench is greyed, and the pointer is a hand */
+  init('sat', .6); init('cu.h', 1);
+  to('eA.o', 500, 350, 1);
+  /* now: as the tool takes over the chip flips, the colour comes back, the hand becomes an arrow */
+  to('eA.f', S[1], 180, 1, E.inQ); to('eB.f', S[1]+170, 280, 1, E.back); to('eB.out', S[1]+1700, 350, 1);
+  to('sat', S[1]+50, 600, 1, E.ioQ); to('cu.h', 6300, 260, 0);
+
   /* 1 · by hand: the cursor carries one row at a time into a single draft. slow on purpose. */
   init('sl.y', 1);
   to('sl.o', 1200, 400, 1); to('sl.y', 1200, 650, 0, E.out5);
@@ -339,6 +357,11 @@ const tokFace = r => `<div class="slab">${r.bo ? '<i class="hl"></i>' : ''}<span
 const lblL = el('lbl', 'rows<b class="bd">0</b>'), lblR = el('lbl', 'drafts<b class="bd">0</b>');
 const flow = el('flow', '<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.8.8 4 4 .8 7.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 const lEls = LINES.map(l => el('ln', l.html));
+/* a pointing hand, drawn from rounded bars: one finger out, three folded, a thumb */
+const handShapes = '<rect x="4" y="1" width="3.3" height="10.5" rx="1.65"/><rect x="7.2" y="6.2" width="2.9" height="6" rx="1.45"/><rect x="9.9" y="6.9" width="2.8" height="6" rx="1.4"/><rect x="12.5" y="7.9" width="2.5" height="5.6" rx="1.25"/><rect x="4" y="8.6" width="11" height="8.4" rx="3.6"/><rect x="1.3" y="9.2" width="3.2" height="6.4" rx="1.6" transform="rotate(-28 2.9 12.4)"/>';
+const handGlyph = `<svg viewBox="0 0 17 19" aria-hidden="true"><g fill="currentColor">${handShapes}</g></svg>`;
+const eraA = el('era', `${handGlyph}<span>before · by hand</span>`), eraB = el('era now', 'now');
+document.querySelector('#segs .seg.pre span').insertAdjacentHTML('afterbegin', handGlyph);   // the same hand marks the "before" segment
 const trays = [0,1,2].map(() => el('tray'));
 const dEls = [0,1,2].map(() => el('draft', `<span class="ft"><em>draft</em><span class="snd">${plane}send</span></span>`));
 const rEls = ROWS.map(r => el('row', `<div class="slab"><i class="pip" style="--d:${rgb(ACC[r.acc].tone)}"></i><div class="txt"><b>${ACC[r.acc].name}</b><i>${r.item} · ${r.st}</i></div></div>`));
@@ -349,20 +372,21 @@ const cEls = [0,1,2].map(j => Array.from({length:ACC[j].contacts}, () => { const
 const slip = el('slip', `<div class="hd"><span class="m">to</span><i class="pip" style="--d:${rgb(ACC[0].tone)}"></i><span>${ACC[0].name}</span></div><i class="slot"></i><i class="slot"></i>`);
 const mEls = HAND.map(ri => el('tok', tokFace({item:ROWS[ri].item, st:ROWS[ri].st})));
 const marq = el('marq');
-const cur = el('cur', '<svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.2v13l3.3-3 2.3 5.1 2.2-1-2.3-5h4.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>');
+const cur = el('cur', '<svg class="arrow" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.2v13l3.3-3 2.3 5.1 2.2-1-2.3-5h4.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+  + `<svg class="hand" viewBox="0 0 17 19" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round">${handShapes}</g><g fill="#1a1a1a">${handShapes}</g></svg>`);
 
 const q = (list, sel) => list.map(e => e && e.querySelector(sel));
 const rSlab = q(rEls,'.slab'), kSlab = q(kEls,'.slab'), kHl = q(kEls,'.hl'), kSt = q(kEls,'.st'), mSlab = q(mEls,'.slab');
 const gRing = q(gEls,'.ring'), gBd = q(gEls,'.bd'), cBody = cEls.map(l => q(l,'.cb')), dFt = q(dEls,'.ft'), dSnd = q(dEls,'.snd');
 const bL = lblL.querySelector('.bd'), bR = lblR.querySelector('.bd');
 bL.style.setProperty('--b', SELDEEP);
-const slots = [...slip.querySelectorAll('.slot')], curSvg = cur.firstChild;
+const slots = [...slip.querySelectorAll('.slot')], curSvg = cur.querySelector('.arrow'), curHand = cur.querySelector('.hand');
 const pp = document.getElementById('pp');
 const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b'));
 segBtns.forEach((b,i) => b.style.setProperty('--d', S[i+1] - S[i]));
 const Z = (list, z) => list.forEach(e => { if (e) e.style.zIndex = z; });
 Z(trays, 0); Z(dEls, 1); Z(rEls, 2); Z(kEls, 3); Z([...tEls, ...gEls, ...cEls.flat()], 4); Z(lEls, 5);
-Z([slip], 8); Z(mEls, 9); Z([marq], 10); Z([cur], 12);
+Z([eraA, eraB], 5); Z([slip], 8); Z(mEls, 9); Z([marq], 10); Z([cur], 12);
 
 /* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
 let G = null;
@@ -402,6 +426,7 @@ function layout() {
   const lw = lblL.offsetWidth, rw = lblR.offsetWidth;
   place(lblL, 2, oy); place(lblR, W - rw - 1, oy);
   place(flow, lw + 12, oy + barH/2); size(flow, W - rw - 11 - lw - 12);
+  const eraX = 1, eraY = y0 - laneGap - 20;   // the chip sits over the sheet, under "rows"
   const lnPos = lEls.map((e,i) => ({x: LINES[i].col === 'L' ? 2 : Rx + 2, y: y0 - laneGap - e.offsetHeight}));
 
   const tokW = Rw - 2*pad;
@@ -425,7 +450,7 @@ function layout() {
     {x:-4, y:rowY(0) - 4}, {x:Lw + 4, y:rowY(PICK-1) + ch + 4},
     {x:sendX - 46, y:sendY + 70}, {x:sendX, y:sendY},
   ];
-  G = {W, H, Rx, Rw, pad, top, ch, cell, dh, rowY, gy, kA, mA, cA, chipW, lnPos};
+  G = {W, H, Rx, Rw, pad, top, ch, cell, dh, rowY, gy, kA, mA, cA, chipW, lnPos, eraX, eraY};
 }
 
 /* ---------- render ---------- */
@@ -448,6 +473,14 @@ function render(t) {
   /* top line: badges. then the words. */
   badge(bL, 'bL', gone ? 0 : count(ticks.rows, t), t);
   badge(bR, 'bR', gone ? 0 : count(ticks.drafts, t), t);
+  /* before / now: the chip, and how much colour the bench has */
+  const eo = at('eA.o', t), ef = at('eA.f', t), bf = at('eB.f', t), sat = at('sat', t);
+  eraA.style.opacity = ef >= 1 ? 0 : eo;
+  eraA.style.transform = `translate3d(${G.eraX}px,${(G.eraY + (1 - eo)*5).toFixed(2)}px,0) scaleY(${(1 - ef).toFixed(4)})`;
+  eraB.style.opacity = bf > 0 ? 1 - at('eB.out', t) : 0;
+  eraB.style.transform = `translate3d(${G.eraX}px,${G.eraY}px,0) scaleY(${Math.max(0, bf).toFixed(4)})`;
+  const f = sat < .999 ? `saturate(${sat.toFixed(3)})` : '';
+  if (stage.style.filter !== f) stage.style.filter = f;
   lEls.forEach((e,i) => {
     const L = LINES[i], a = E.out3(clamp((t - L.t0)/LIN)), o = Math.min(a, clamp((L.t1 + LOUT - t)/LOUT));
     e.style.opacity = o;
@@ -535,7 +568,9 @@ function render(t) {
   const cp = at('cu', t), c = along(G.cA, cp);
   cur.style.opacity = at('cu.o', t);
   cur.style.transform = `translate3d(${(c.x - 1.5).toFixed(2)}px,${(c.y - 1.2).toFixed(2)}px,0)`;
-  curSvg.style.transform = `scale(${(1 - .14*at('cu.d', t)).toFixed(3)})`;
+  const ch_ = at('cu.h', t), cs = `scale(${(1 - .14*at('cu.d', t)).toFixed(3)})`;
+  curSvg.style.transform = curHand.style.transform = cs;
+  curSvg.style.opacity = 1 - ch_; curHand.style.opacity = ch_;
   const mo = at('mq.o', t);
   marq.style.opacity = mo;
   if (mo > 0) {
@@ -547,7 +582,7 @@ function render(t) {
   let step = 0;
   segFill.forEach((e,i) => {
     if (t >= S[i]) step = i;
-    e.style.transform = `scaleX(${clamp((t - S[i])/(S[i+1] - S[i])).toFixed(4)})`;
+    e.style.clipPath = `inset(0 ${(100 - 100*clamp((t - S[i])/(S[i+1] - S[i]))).toFixed(2)}% 0 0)`;
   });
   if (step !== stepShown) {
     stepShown = step;

@@ -116,6 +116,12 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
 .sec-hd .bdg{margin-left:auto}
 .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
 
+/* the before / now chip, in the top-left corner above the forms */
+.bchip{z-index:13;opacity:0;height:18px;padding:0 8px;border-radius:99px;font-size:10.5px;line-height:18px;letter-spacing:0;white-space:nowrap;color:#6f6a64;transform-origin:0 50%;will-change:transform,opacity;
+  background:linear-gradient(180deg,#fbfaf8,#f1efea 70%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.4)}
+.bchip.now{color:var(--ink)}
+
 /* the hand: the manual step that went away */
 .hand{z-index:20;opacity:0;width:22px;height:22px;transform-origin:7.3px 1.8px;filter:drop-shadow(0 2px 2px rgba(var(--shade),.32));will-change:transform,opacity;pointer-events:none}
 .hand svg{display:block;width:22px;height:22px}
@@ -126,17 +132,19 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
 .segs{flex:1 1 0;display:flex;gap:3px}
 /* a section: its piece of the bar, with its label right under it, left edge to left edge */
 .seg{flex:none;display:block;padding:0 0 3px;text-align:left}
-.seg i{display:block;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.seg i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+/* the first section is the "before". it is hatched, not solid, and stands apart from the rest */
+.seg.was{margin-right:7px}
+.seg.was i{background:repeating-linear-gradient(-45deg,#cfcfcf 0 1.5px,transparent 1.5px 4.5px)}
+.seg.was b{background:repeating-linear-gradient(-45deg,var(--ink) 0 1.5px,transparent 1.5px 4.5px);transform:none;clip-path:inset(0 100% 0 0)}
+.seg svg{display:inline-block;width:10px;height:10px;margin:0 3px -1px 0}
 .seg span{display:block;margin-top:5px;font-size:10.5px;line-height:14px;color:var(--mute);white-space:nowrap;transition:color .2s ease}
 .seg:hover span,.seg[aria-current="step"] span,.pp:hover{color:var(--ink)}
-.pp{flex:none;min-width:2.9em;margin-top:8px;padding:0 0 3px;font-size:10.5px;line-height:14px;color:var(--mute);text-align:right;white-space:nowrap;transition:color .2s ease}
+.pp{flex:none;min-width:2.9em;margin-top:9px;padding:0 0 3px;font-size:10.5px;line-height:14px;color:var(--mute);text-align:right;white-space:nowrap;transition:color .2s ease}
 .sc.still .pp{display:none}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important}}
-
-/* the by-hand section is the before: set it a little apart */
-.seg:first-child{margin-right:6px}
 </style>
 </head>
 <body>
@@ -145,7 +153,7 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
   <div class="stage" id="stage" aria-hidden="true"><div class="bench" id="bench"></div></div>
   <nav class="tl" aria-label="sections">
     <div class="segs" id="segs">
-      <button type="button" class="seg"><i><b></b></i><span>before</span></button>
+      <button type="button" class="seg was"><i><b></b></i><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5V4a2 2 0 1 1 4 0v5a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>before</span></button>
       <button type="button" class="seg"><i><b></b></i><span>pick</span></button>
       <button type="button" class="seg"><i><b></b></i><span>read</span></button>
       <button type="button" class="seg"><i><b></b></i><span>add</span></button>
@@ -166,13 +174,13 @@ const FORMS = [
   {n:'form b', tone:[205,222,199], deep:[112,156,104]},
   {n:'form c', tone:[232,211,222], deep:[176,120,154]},
 ];
-/* each store tab becomes one purchase-order column */
+/* each store tab becomes one order column */
 const COLS = [
-  {f:0, store:'store 1', po:'order 1', wk:'wk 33'},
-  {f:0, store:'store 2', po:'order 2', wk:'wk 33'},
-  {f:1, store:'store 3', po:'order 3', wk:'wk 34'},
-  {f:2, store:'store 4', po:'order 4', wk:'wk 33'},
-  {f:2, store:'store 5', po:'order 5', wk:'wk 34'},
+  {f:0, store:'store 1', name:'order 1', wk:'wk 33'},
+  {f:0, store:'store 2', name:'order 2', wk:'wk 33'},
+  {f:1, store:'store 3', name:'order 3', wk:'wk 34'},
+  {f:2, store:'store 4', name:'order 4', wk:'wk 33'},
+  {f:2, store:'store 5', name:'order 5', wk:'wk 34'},
 ];
 const ROWS = ['item 41', 'item 07', 'item 18', 'item 23', 'extras'];
 /* [column, row, kind]  kind 1 = an extra item, kind 2 = a problem row */
@@ -249,6 +257,7 @@ function build() {
 
   /* the bench: three forms drop in over the empty upload template */
   to('gr', 0, 400, 1);
+  init('ds', 1);                              // the bench starts a little grey: this is the before
   FORMS.forEach((f,i) => { const t0 = 40 + i*80; to(`f${i}.o`, t0, 160, 1); to(`f${i}.p`, t0, 320, 1, E.inQ); hit(`f${i}`, t0+320, .1); });
 
   /* by hand · a hand retypes one value at a time, form to template. slow on purpose */
@@ -269,6 +278,7 @@ function build() {
   /* pick: the tool takes all three forms at once. quick, so the contrast reads */
   HOLD[0] = 4450;
   let c = S[1] = 4800;
+  to('ds', c + 150, 700, 0, E.io3);
   FORMS.forEach((f,i) => {
     const t0 = c + 350 + i*70;
     to(`f${i}.l`, t0, 260, 1, E.outQ); to(`f${i}.l`, t0+320, 280, 0, E.inQ); hit(`f${i}`, t0+600, .1);
@@ -300,7 +310,7 @@ function build() {
   });
   line(1, c, end+1250); HOLD[3] = end+1100;
 
-  /* build: each tab becomes a purchase order with its dates, then its column fills in one go */
+  /* build: each tab becomes an order with its dates, then its column fills in one go */
   c = S[4] = end + 1250 + GAP;
   const rowFirst = ROWS.map(() => Infinity);
   COLS.forEach((col,i) => {
@@ -338,7 +348,7 @@ function build() {
   COLS.forEach((col,i) => { to(`tc${i}.o`, X+260 + i*20, 260, 0); to('nb'+i, X+300, 240, 0); });
   to('oo.o', X+260, 260, 0); to('r5', X+260, 260, 0);
   FORMS.forEach((f,i) => { to(`ck${i}`, X+300, 200, 0); to(`f${i}.o`, X+420, 260, 0); });
-  to('gr', X+420, 300, 0);
+  to('gr', X+420, 300, 0); to('ds', X+500, 300, 1);
 }
 build();
 
@@ -356,11 +366,11 @@ const upFt = el('up-ft', '<span class="fl"><i class="dot" style="--d:#1a1a1a"></
 const hslots = COLS.map(() => el('hslot'));
 const wells = ROWS.map(() => COLS.map(() => el('well')));
 const rlabs = ROWS.slice(0,4).map(n => el('rlab', n));
-const corner = el('corner', 'upload<br>file');
+const corner = el('corner', 'upload<br>template');
 const lines = LINES.map(l => el('ln', l.html));
 const tabs = COLS.map(c => {
   const tone = mixA(FORMS[c.f].tone, FORMS[c.f].deep, .1);
-  return el('card tab', `<div class="slab" style="--c:${rgb(tone)};--edge:${mix(tone,SHADE,.17)}"><span class="t t1">${c.store}</span><span class="t t2">${c.po}</span><span class="dte">${c.wk}</span></div>`);
+  return el('card tab', `<div class="slab" style="--c:${rgb(tone)};--edge:${mix(tone,SHADE,.17)}"><span class="t t1">${c.store}</span><span class="t t2">${c.name}</span><span class="dte">${c.wk}</span></div>`);
 });
 const pelTone = CELLS.map(x => x[2] === 1 ? DARK : mixA(FORMS[COLS[x[0]].f].tone, FORMS[COLS[x[0]].f].deep, .66));
 const pels = CELLS.map((x,k) => { const e = el('pel'); e.style.setProperty('--c', rgb(pelTone[k])); return e; });
@@ -375,6 +385,7 @@ const exSheet = el('sheet exc', `<div class="sec-hd"><i class="dot" style="--d:#
   PROB.map((k,n) => `<div class="row"><span>${COLS[CELLS[k][0]].store} · ${ROWS[CELLS[k][1]]}</span><span class="m">${NOTES[n]}</span></div>`).join(''));
 const exTray = el('extray', '<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>problem rows</span><b class="bdg">0</b></div>');
 const rip = el('rip');
+const bchip = el('bchip', 'before · by hand');
 const hand = el('hand', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5V4a2 2 0 1 1 4 0v5a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v3.2M14 10v2.2M18 11v1.6" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>');
 
 const part = (list, sel) => list.map(e => e.querySelector(sel));
@@ -393,7 +404,7 @@ const place = (e,x,y) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${
 const size = (e,w,h) => { e.style.width = w + 'px'; e.style.height = h + 'px'; };
 /* each section's piece of the bar is as wide as its share of the loop, but never narrower than its own label */
 function layoutTimeline() {
-  const avail = segBox.clientWidth - 3*(segs.length - 1);
+  const avail = segBox.clientWidth - 3*(segs.length - 1) - 7;
   if (avail <= 0) return;
   const textW = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
   const min = segLab.map(e => Math.ceil(textW(e)) + 5), w = segs.map(() => 0), fixed = segs.map(() => false);
@@ -419,7 +430,8 @@ function layout() {
   const lineH = 20, cellH = wide ? 11 : 9, footH = wide ? 30 : 28, excH = 5 + 27 + PROB.length*21 + 8, pad = 8;
   lines.forEach(e => { e.style.width = (W0 - 4) + 'px'; });
   const botH = Math.max(lineH, ...lines.filter((e,i) => LINES[i].slot === 2).map(e => e.offsetHeight));
-  const natural = () => formH + gapA + headH + 6 + 5*rowP + footH + gapB + excH + gapC + botH;
+  const topPad = 14;                          // just enough for the before / now chip to clear the forms
+  const natural = () => topPad + formH + gapA + headH + 6 + 5*rowP + footH + gapB + excH + gapC + botH;
   let over = natural() - H0;
   const take = (cur,min) => { const d = Math.max(0, Math.min(over, cur - min)); over -= d; return cur - d; };
   if (over > 0) {
@@ -443,7 +455,7 @@ function layout() {
   const colW = (W - 2*M - L - 4*g)/5, colX = c => M + L + c*(colW + g);
   const fg = wide ? 12 : 8, formW = (W - 2*fg)/3, formX = i => i*(formW + fg);
   const cellW = Math.round(Math.min(wide ? 46 : 30, colW - 12));
-  const formY = Math.max(0, (H - nat)*.4);
+  const formY = topPad + Math.max(0, (H - nat)*.4);
   const headY = formY + formH + gapA, rowsY = headY + headH + 6, rowY = r => rowsY + r*rowP;
   const sheetTop = headY - pad, sheetBot = rowsY + 5*rowP + footH;
   const excY = sheetBot + gapB;
@@ -514,6 +526,15 @@ function render(t) {
   hslots.forEach(e => { e.style.opacity = gr; });
   wells.forEach((row,r) => row.forEach(e => { e.style.opacity = r === 4 ? gr*r5 : gr; }));
   rlabs.forEach((e,r) => { e.style.opacity = gr; e.style.color = mix(MUTE, INK, at('rl'+r, t)); });
+  /* before / now: the bench is a little grey while the hand works. the chip says which side we are on */
+  const ds = at('ds', t), still = sc.classList.contains('still'), flip = t - S[1];
+  bench.style.filter = ds > .004 ? `saturate(${(1 - .4*ds).toFixed(3)})` : '';
+  const isNow = flip >= 150 && t < X;
+  if (bchip.classList.contains('now') !== isNow) { bchip.classList.toggle('now', isNow); bchip.textContent = isNow ? 'now' : 'before · by hand'; }
+  bchip.style.opacity = still ? 1 : Math.min(E.out3(clamp((t - 500)/300)), clamp((S[1] + 1800 - t)/300));
+  const fy = flip < 0 || flip > 350 ? 1 : flip < 150 ? 1 - E.inQ(flip/150) : E.out3((flip - 150)/200);
+  bchip.style.transform = `translate3d(0,${(G.formY - 24).toFixed(2)}px,0) scale(1,${fy.toFixed(3)})`;
+
   const sho = at('sh.o', t);
   corner.style.opacity = gr*(1 - sho);
 
@@ -605,7 +626,10 @@ function render(t) {
 
   /* the timeline: past sections full, the current one filling, the rest light */
   let st = 0; while (st < segs.length - 1 && t >= S[st+1]) st++;
-  segFill.forEach((e,i) => { e.style.transform = `scaleX(${(i < st ? 1 : i > st ? 0 : clamp((t - S[i])/(S[i+1] - S[i]))).toFixed(4)})`; });
+  segFill.forEach((e,i) => {
+    const f = i < st ? 1 : i > st ? 0 : clamp((t - S[i])/(S[i+1] - S[i]));
+    if (i) e.style.transform = `scaleX(${f.toFixed(4)})`; else e.style.clipPath = `inset(0 ${((1 - f)*100).toFixed(2)}% 0 0)`;   // the hatch must not stretch
+  });
   if (st !== curStep) { curStep = st; segs.forEach((b,i) => { if (i === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
 }
 
