@@ -407,8 +407,6 @@ function open(i) {
   if (first) $('#d-close').focus();
   showDetail(it);
   if (it.panel) mountPanel(it.panel, it, seq);
-  // on a computer the resume opens with the LEGO tools already playing on the left, where the big icon would sit
-  if (it.panel === 'resume' && !PHONE.matches) showcase('match');
 }
 function openPage(kind) {
   const seq = ++panelSeq;

@@ -436,11 +436,18 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 /* resume: showcase list */
 .rs-tools{list-style:none;margin:0;padding:0}
 .rs-tools li{margin:0}
-.d-panel .rs-tools button{display:flex;align-items:baseline;gap:8px;padding:4px 0;color:var(--ink);font-size:12px;text-align:left}
-.d-panel .rs-tools button::before{content:"▸";font-size:9px;color:#c9503f}
-.d-panel .rs-tools button:hover,.d-panel .rs-tools button[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
-.rs-tools-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:8px 0 2px}
+.rs-tools-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px}
 .rs-tools-hd{font-size:11px;color:var(--mute)}
+/* the four tools as clay play buttons: the call to action of the resume */
+.rs-tools{display:flex;flex-wrap:wrap;gap:6px}
+.d-panel .rs-tools button{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:20px;font-size:12px;color:var(--ink);
+  background:linear-gradient(180deg,#fbfaf7,#f1eee8);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 1px #e2ded6,0 3px 6px -3px rgba(70,52,34,.25);
+  transition:transform .15s,box-shadow .15s,background .2s,color .2s}
+.d-panel .rs-tools button:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 1px #cfc8bc,0 6px 10px -4px rgba(70,52,34,.3)}
+.d-panel .rs-tools button:active{transform:translateY(1px)}
+.rs-play{position:relative;flex:none;width:20px;height:20px;border-radius:50%;background:#c9503f;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.18)}
+.rs-play::after{content:'';position:absolute;left:8px;top:6px;border:4px solid transparent;border-left:6px solid #fff;border-right:0}
+.d-panel .rs-tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
 /* the four tools as a tab row over the playing showcase */
 .sc-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px 20px}
 .sc-tabs button{padding:6px 12px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--mute);background:transparent;transition:color .2s,border-color .2s,background .2s}
@@ -456,10 +463,12 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
   .rs .pg-org::before{content:'·';margin:0 7px;color:var(--line)}
   .detail.is-resume .d-info h2{margin-bottom:0}
   .detail.is-resume.sc-on .d-stage{display:none}
-  .detail.is-resume .d-show{padding:12px 3vw 12px 4vw}
+  /* the playing tool stops short of the resume's margin column (avatar + company marks), which sits above it */
+  .detail.is-resume .d-show{padding:12px 84px 12px 4vw}
+  .detail.is-resume .d-info{position:relative;z-index:3}
   .detail.is-resume .sc-frame-wrap{max-width:680px}
   .detail.is-resume .sc-frame{min-height:0}
-  .detail.is-resume .sc-nav{display:none}
+  .detail.is-resume .sc-nav{margin:6px 0 0;justify-content:flex-end}
   .rs-bio{max-width:none;line-height:1.5}
   .rs .pg-job{padding:7px 0}
   .rs .pg-job ul{margin:3px 0 0;line-height:1.42}
@@ -477,14 +486,7 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 }
 /* phone: nothing plays until tapped, so the tools are pills you can't miss */
 @media(max-width:700px){
-  .rs-tools-row{margin:12px 0 4px}
-  .rs-tools{gap:6px}
-  .d-panel .rs-tools button{padding:7px 12px;border:1px solid var(--ink);border-radius:20px;font-size:12px}
-  .d-panel .rs-tools button::before{content:"▶";font-size:8px}
 }
-/* the tools in the LEGO entry: one row of small links (on a computer they pick the tool playing on the left) */
-.rs-tools{display:flex;flex-wrap:wrap;gap:4px 14px}
-.d-panel .rs-tools button{padding:2px 0}
 @media(max-width:700px){
   .detail.is-resume .d-info{margin-left:0;padding-left:60px}
   .sc-frame{min-height:780px;max-height:none}
@@ -499,5 +501,5 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
   .sc-q{left:calc(50% - 140px)}.sc-o{right:calc(50% - 140px)}
 }
 /* denver: the trip planner animation, open under the recap link */
-.pg-embed{display:block;width:100%;max-width:420px;height:580px;margin:10px 0 0;border:0;background:transparent}
-@media(max-width:700px){.pg-embed{max-width:none;height:600px}}
+.pg-embed{display:block;width:100%;max-width:420px;height:540px;margin:10px 0 0;border:0;background:transparent}
+@media(max-width:700px){.pg-embed{max-width:none;height:560px}}

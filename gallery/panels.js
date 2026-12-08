@@ -1000,7 +1000,7 @@ const renderFoobos = root => renderOut(root, {
 });
 // the trip planner's animation (showcases/trip.html) stays open right under the recap link
 const renderDenver = root => {
-  renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785']] });
+  renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785', 'i made a road trip tool so friends and family could follow along. click to check it out. the animation below shows how it works.']] });
   root.querySelector('.pg-out li')?.append(el('iframe', { class: 'pg-embed', src: 'showcases/trip.html', title: 'how the denver trip planner worked', loading: 'lazy' }));
 };
 // the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address
@@ -1067,9 +1067,9 @@ function renderResume(root) {
           'wrote user guides, an interactive training course and nine account handoff guides so teammates could run the tools.',
         ], 'lego');
         const tools = [['match', 'quote vs. order'], ['launch', 'launch orders'], ['upload', 'one upload file'], ['emails', 'customer emails']];
-        li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'tools i built:'),
+        li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'watch the tools i built:'),
           el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
-            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) }, label))))));
+            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) }, el('i', { class: 'rs-play', 'aria-hidden': 'true' }), label))))));
         return li;
       })(),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
