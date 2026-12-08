@@ -1,0 +1,10 @@
+# Live copy of the gallery prototype at gallery.scottfriedman.ooo: an
+# assets-only Cloudflare Worker (no code). Unlisted and noindex.
+#   sh gallery/tools/site/deploy.sh
+name = "ooo-gallery"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "gallery.scottfriedman.ooo", custom_domain = true }]
+
+[assets]
+directory = "./dist"
