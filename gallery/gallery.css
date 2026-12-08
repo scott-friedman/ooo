@@ -512,4 +512,11 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 /* denver: the trip planner animation, open under the recap link */
 .pg-embed{display:block;width:100%;max-width:420px;height:540px;margin:10px 0 0;border:0;background:transparent}
 .pg-embed-fit{margin:10px 0 0;overflow:hidden}.pg-embed-fit .pg-embed{margin:0}
+.pg-how{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:5px 14px 5px 5px;border:0;border-radius:20px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;
+  background:linear-gradient(180deg,#fbfaf7,#f1eee8);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 1px #e2ded6,0 3px 6px -3px rgba(70,52,34,.25);transition:transform .15s,box-shadow .15s}
+.pg-how:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 1px #cfc8bc,0 6px 10px -4px rgba(70,52,34,.3)}
+.pg-how .rs-play{position:relative;right:auto;bottom:auto;width:22px;height:22px}
+.pg-how .rs-play::after{left:8px;top:6px}
+.pg-how[aria-expanded=true] .rs-play{background:var(--ink)}
+.pg-out li>.pg-how{display:flex;width:max-content}
 @media(max-width:700px){.pg-embed{max-width:none;height:560px}}

@@ -995,6 +995,13 @@ function renderAbout(root) {
 const noteLine = l => Array.isArray(l)
   ? el('li', null, ...l.map(p => Array.isArray(p) && typeof p[0] === 'string' && typeof p[1] === 'string' ? el('a', { href: p[1], target: '_blank', rel: 'noopener' }, p[0]) : p))
   : el('li', null, l);
+// the resume's play cards: a still of each animation, a play badge, its name; clicking plays it on the left (showcase.js)
+const toolCards = (hd, tools) => el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, hd),
+  el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
+    el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) },
+      el('span', { class: 'rs-thumb' }, el('img', { src: `showcases/thumbs/${THUMBS[id] || id + '-thumb2'}.webp`, alt: '', loading: 'lazy', decoding: 'async' }), el('i', { class: 'rs-play', 'aria-hidden': 'true' })),
+      el('span', { class: 'rs-name' }, label))))));
+const THUMBS = { foobos: 'foobos-thumb', trip: 'trip-thumb' };
 function renderOut(root, { links, notes = [] }) {
   root.replaceChildren(
     el('ul', { class: 'pg-out' }, links.map(([label, href, note]) => el('li', null,
@@ -1005,24 +1012,38 @@ function renderOut(root, { links, notes = [] }) {
       el('span', { class: 'pg-hd' }, label), el('ul', null, ...lines.map(noteLine)))),
   );
 }
-const renderFoobos = root => renderOut(root, {
-  links: [
-    ['foobos.net', 'https://foobos.net'],
-    ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos'],
-  ],
-});
-// the trip planner's animation (showcases/trip.html) stays open right under the recap link
+// foobos and the trip planner keep their animations behind a "see how it works" button (Scott 12/8);
+// the frame only loads once it's opened, and the same button closes it
+const howItWorks = (li, src, title, h) => {
+  if (!li) return;
+  const btn = el('button', { type: 'button', class: 'pg-how', 'aria-expanded': 'false' }, el('i', { class: 'rs-play', 'aria-hidden': 'true' }), el('span', null, 'see how it works'));
+  let box = null;
+  btn.addEventListener('click', () => {
+    const open = !box;
+    if (open) { box = el('div', { class: 'pg-embed-fit' }, el('iframe', { class: 'pg-embed', src, title, style: `height:${h}px` })); btn.after(box); fitEmbed(box, h); }
+    else { embedFit?.disconnect(); box.remove(); box = null; }
+    btn.setAttribute('aria-expanded', String(open)); btn.lastChild.textContent = open ? 'hide' : 'see how it works';
+  });
+  li.append(btn);
+};
+const renderFoobos = root => {
+  renderOut(root, {
+    links: [
+      ['foobos.net', 'https://foobos.net'],
+      ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos'],
+    ],
+  });
+  howItWorks(root.querySelector('.pg-out li'), 'showcases/foobos.html', 'how foobos works', 500);
+};
 const renderDenver = root => {
-  renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785', 'i made a road trip tool so friends and family could follow along. click to check it out. the animation below shows how it works.']] });
-  const box = el('div', { class: 'pg-embed-fit' }, el('iframe', { class: 'pg-embed', src: 'showcases/trip.html', title: 'how the denver trip planner worked', loading: 'lazy' }));
-  root.querySelector('.pg-out li')?.append(box);
-  fitEmbed(box);
+  renderOut(root, { links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785', 'i made a road trip tool so friends and family could follow along. click to check it out.']] });
+  howItWorks(root.querySelector('.pg-out li'), 'showcases/trip.html', 'how the denver trip planner worked', 540);
 };
 // computer: the animation scales down so all of it, scrubber and pause included, fits on screen
 // under the recap link without scrolling (same idea as the resume's tools, showcase.js)
-const EMBED_W = 420, EMBED_H = 540;
+const EMBED_W = 420;
 let embedFit = null;
-function fitEmbed(box) {
+function fitEmbed(box, EMBED_H = 540) {
   embedFit?.disconnect();
   const f = box.firstElementChild;
   const fit = () => {
@@ -1094,11 +1115,7 @@ function renderResume(root) {
         ], 'lego');
         const tools = [['match', 'quote-to-order reconciliation'], ['launch', 'new-item order scheduling and plan tracking'], ['upload', 'customer order forms to system upload'], ['emails', 'weekly delivery and backorder emails']];
         // preview cards (Scott picked option B): a still of each tool, a play badge, its name
-        li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'see how the tools i built worked'),
-          el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
-            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) },
-              el('span', { class: 'rs-thumb' }, el('img', { src: `showcases/thumbs/${id}-thumb2.webp`, alt: '', loading: 'lazy', decoding: 'async' }), el('i', { class: 'rs-play', 'aria-hidden': 'true' })),
-              el('span', { class: 'rs-name' }, label)))))));
+        li.append(toolCards('see how the tools i built worked', tools));
         return li;
       })(),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
@@ -1111,7 +1128,11 @@ function renderResume(root) {
     // foobos sits on its own, under the jobs (Scott: "a separate section ... for something i built")
     el('span', { class: 'pg-hd' }, 'something i built'),
     el('ul', { class: 'pg-list' },
-      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net')),
+      (() => {
+        const li = job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net');
+        li.append(toolCards('see how they work', [['foobos', 'foobos'], ['trip', 'boston to denver trip planner']]));
+        return li;
+      })()),
     el('span', { class: 'pg-hd' }, 'education'),
     el('ul', { class: 'pg-list' }, job('BA, Philosophy and Economics', 'UMass Amherst', '2016')),
   );

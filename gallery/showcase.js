@@ -76,13 +76,15 @@ export const SHOWCASES = [
 // The showcases themselves are Fable-designed one-pagers (gallery/showcases/<id>.html: the
 // animation on top, all copy below, with step dots and pause). Here they play in a frame on
 // the left, with prev / back to resume / next under it.
-const FILES = { match: 'match', launch: 'launch', upload: 'upload', emails: 'emails' };
+const FILES = { match: 'match', launch: 'launch', upload: 'upload', emails: 'emails', foobos: 'foobos', trip: 'trip' };
+// two groups share the left side: the LEGO tools, and the things built on his own (resume: 'something i built')
+const GROUPS = [['tools i built at lego', ['match', 'launch', 'upload', 'emails']], ['something i built', ['foobos', 'trip']]];
 
 export const stopShowcase = root => { root._fit?.disconnect(); root._fit = null; root.querySelector('iframe')?.remove(); };
 
 // each one-pager needs this much height before its timeline drops out of view; a shorter slot
 // (laptop screens) scales the whole frame down so the scrubber and pause always stay visible
-const MIN_H = { match: 560, launch: 540, upload: 440, emails: 500 };
+const MIN_H = { match: 560, launch: 540, upload: 440, emails: 500, foobos: 500, trip: 540 };
 const phone = () => matchMedia('(max-width:700px)').matches;
 function fitFrame(box, id) {
   const f = box.firstElementChild; if (!f) return;
@@ -98,16 +100,20 @@ export const TOOLS = {
   launch: ['new-item order scheduling and plan tracking', 'once dated by hand, with rules kept in people’s heads. now a rules table anyone can change dates every order, so new items arrive on release day.'],
   upload: ['customer order forms to system upload', 'once retyped by hand, file by file. now three weekly files become one upload, with no typos.'],
   emails: ['weekly delivery and backorder emails', 'once built by hand for each account. now every customer hears about shortages the same day.'],
+  foobos: ['foobos', 'one list of shows, from every venue.'],
+  trip: ['boston to denver trip planner', 'a road trip tool so friends and family could follow along.'],
 };
 // a row of the four tools over the playing one; on phones a back link returns to the resume
 export function renderShowcase(root, id, { onPick, onClose }) {
-  const s = SHOWCASES.find(x => x.id === id) || SHOWCASES[0];
+  const sid = FILES[id] ? id : 'match';
+  const [kicker, ids] = GROUPS.find(([, g]) => g.includes(sid));
+  const s = { id: sid };
   root.innerHTML = `
     <div class="sc sc-frame-wrap">
-      <div class="sc-top"><p class="sc-kicker">tools i built at lego</p><button type="button" class="sc-x" data-a="close">${matchMedia('(max-width:700px)').matches ? 'back to resume' : 'close ×'}</button></div>
-      <div class="sc-tabs" role="tablist">${SHOWCASES.map(x => `<button type="button" role="tab" data-id="${x.id}" aria-selected="${x.id === s.id}">${TOOLS[x.id][0]}</button>`).join('')}</div>
-      <p class="sc-line">${TOOLS[s.id][1]}</p>
-      <div class="sc-fit"><iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${TOOLS[s.id][0]}: how it works" loading="eager"></iframe></div>
+      <div class="sc-top"><p class="sc-kicker">${kicker}</p><button type="button" class="sc-x" data-a="close">${matchMedia('(max-width:700px)').matches ? 'back to resume' : 'close ×'}</button></div>
+      <div class="sc-tabs" role="tablist">${ids.map(x => `<button type="button" role="tab" data-id="${x}" aria-selected="${x === sid}">${TOOLS[x][0]}</button>`).join('')}</div>
+      <p class="sc-line">${TOOLS[sid][1]}</p>
+      <div class="sc-fit"><iframe class="sc-frame" src="showcases/${FILES[sid]}.html" title="${TOOLS[sid][0]}: how it works" loading="eager"></iframe></div>
     </div>`;
   root._fit?.disconnect();
   const box = root.querySelector('.sc-fit');
