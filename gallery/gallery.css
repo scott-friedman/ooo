@@ -16,6 +16,12 @@ LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one
 .menu a.top-open{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:15px;font-size:12px;color:#8a5200;
   background:linear-gradient(180deg,#fff4dc,#fbe7bd);box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0d9a8,0 3px 6px -3px rgba(120,80,20,.3);transition:transform .15s,box-shadow .15s}
 .menu a.top-open:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #e6c98e,0 6px 10px -4px rgba(120,80,20,.35)}
+/* it simmers (Scott picked C, 12/8): a warm glow swells around the pill every few seconds, then settles */
+.menu a.top-open{animation:open-glow 4s ease-in-out infinite}
+.menu a.top-open:hover{animation:none}
+@keyframes open-glow{0%,100%{box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0d9a8,0 3px 6px -3px rgba(120,80,20,.3),0 0 0 0 rgba(255,176,60,0)}
+  50%{box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0c77e,0 3px 6px -3px rgba(120,80,20,.3),0 0 22px 6px rgba(255,176,60,.55)}}
+@media (prefers-reduced-motion:reduce){.menu a.top-open{animation:none}}
 @media(max-width:700px){.top{flex-wrap:nowrap}}
 /* phone: the resume opens on its text, not on the big icon */
 @media(max-width:700px){
