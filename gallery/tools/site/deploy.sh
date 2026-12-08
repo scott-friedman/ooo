@@ -20,8 +20,8 @@ printf '/icons/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate
 if [ -n "$PROD" ]; then
   cd "$S" && exec npx --yes wrangler@4 deploy -c wrangler.prod.toml
 fi
-# Test copy only: design trials for Scott to compare (gallery.scottfriedman.ooo/showcase-test/).
-[ -d "$G"/tools/showcase-test ] && cp -r "$G"/tools/showcase-test "$D"/showcase-test
+# Test copy only: design trials for Scott to compare (gallery.scottfriedman.ooo/showcase-trial/).
+[ -d "$G"/tools/showcase-trial ] && cp -r "$G"/tools/showcase-trial "$D"/showcase-trial
 # Unlisted: keep search engines out.
 sed -i.bak 's|<head>|<head>\n<meta name="robots" content="noindex, nofollow">|' "$D"/index.html && rm "$D"/index.html.bak
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> "$D"/_headers
