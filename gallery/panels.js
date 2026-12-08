@@ -1066,7 +1066,7 @@ function renderResume(root) {
           'built a library of excel tools on live order data that turned manual reconciliation, upload building and customer reporting into one-click steps.',
           'wrote user guides, an interactive training course and nine account handoff guides so teammates could run the tools.',
         ], 'lego');
-        const tools = [['match', 'quote-to-order reconciliation'], ['launch', 'launch order scheduling and plan tracking'], ['upload', 'customer order forms to system upload'], ['emails', 'weekly delivery and backorder emails']];
+        const tools = [['match', 'quote-to-order reconciliation'], ['launch', 'new-item order scheduling and plan tracking'], ['upload', 'customer order forms to system upload'], ['emails', 'weekly delivery and backorder emails']];
         li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'watch the tools i built:'),
           el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
             el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) }, el('i', { class: 'rs-play', 'aria-hidden': 'true' }), label))))));
