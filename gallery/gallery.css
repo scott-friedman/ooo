@@ -141,6 +141,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .dp-links li+li{margin-top:4px}
 .d-panel a{display:inline-block;padding:4px 0;color:var(--mute);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
 .d-panel a:hover,.d-panel a:focus-visible{color:var(--ink);text-decoration-color:currentColor}
+/* links that open another site carry a small ↗ (Scott 12/8: make external links obvious); it nudges out on hover */
+.d-panel a[target=_blank]:not(.pg-out-link):not(.pg-proj-name)::after{content:"↗";display:inline-block;margin-left:3px;font-size:.8em;line-height:1;color:var(--mute);text-decoration:none;transition:transform .15s,color .15s}
+.d-panel a[target=_blank]:hover::after,.d-panel a[target=_blank]:focus-visible::after{color:var(--ink);transform:translate(1px,-1px)}
 .dp-sec{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .dp-hd{margin:0 0 6px;font-size:11px;color:var(--mute);font-weight:400}
 .dp-item-name{color:var(--ink);overflow-wrap:anywhere}
