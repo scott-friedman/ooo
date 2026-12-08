@@ -1104,7 +1104,7 @@ function renderResume(root) {
   );
   root.replaceChildren(
     el('p', { class: 'rs-mail' }, el('span', { class: 'rs-loc' }, 'Denver, Colorado'), el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'), el('span', { class: 'rs-open' }, 'open to work')),
-    el('p', { class: 'rs-bio' }, 'An operations person who builds his own tools. Seven years running delivery and sales operations at Tesla, through its biggest growth years in Massachusetts, then three years running retail order flow at LEGO, where I built the Excel tools below to turn manual work into one-click steps. Lately building foobos, a live music guide, solo with AI. Based in Denver and open to work.'),
+    el('p', { class: 'rs-bio' }, 'I am an operations guy who likes building my own tools, reducing manual friction and making people happy. I spent seven years running delivery and sales operations at Tesla through its biggest growth years in Massachusetts, then three years running retail order flow at the LEGO Group. There, I built Excel tools and processes to turn manual work into one-click steps. Lately, I\'ve been building foobos, a live music guide to help plan your nights out. Based in Denver, Colorado and open to work locally, or remote.'),
     el('span', { class: 'pg-hd' }, 'experience'),
     el('ul', { class: 'pg-list' },
       (() => {
