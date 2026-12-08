@@ -73,9 +73,8 @@ function row(label, value) {
   );
 }
 
-// Tot's photos: Firebase content/totPhotos, added the same way as the guitar clips
-// (content/sounds). Each entry: { url, thumb?, title?, type?, addedAt? }. url / thumb are
-// https links (Dropbox share links work) or, in a preview snapshot, data/ paths.
+// Tot's photos, added on the upload page (upload.html) and served by room-api /tot/photos.
+// url / thumb are https links or, in a preview snapshot, data/ paths.
 // Shown as a strip of small squares; clicking one opens it big, with prev / next.
 function photoUrl(u) {
   if (typeof u !== 'string') return null;
@@ -88,11 +87,12 @@ function photoUrl(u) {
   return /[?&]raw=1(?:&|$)/.test(raw) ? raw : raw + (raw.includes('?') ? '&' : '?') + 'raw=1';
 }
 async function totPhotos() {
-  const raw = await rtdb('content/totPhotos');
-  const list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+  // room-api /tot/photos: { photos: [{ id, url, thumb, title, addedAt }] }, newest first,
+  // metadata already stripped by the upload page
+  const data = await getJSON(API_BASE + '/tot/photos');
+  const list = Array.isArray(data?.photos) ? data.photos : [];
   return list
     .filter(p => p && typeof p === 'object' && photoUrl(p.url))
-    .sort((a, b) => (finiteNum(b.addedAt) ?? 0) - (finiteNum(a.addedAt) ?? 0))
     .map(p => ({ full: photoUrl(p.url), thumb: photoUrl(p.thumb) || photoUrl(p.url), title: nonEmpty(p.title) || 'tot' }));
 }
 let lightbox = null;
@@ -956,12 +956,12 @@ function renderOut(root, { links }) {
 }
 const renderFoobos = root => renderOut(root, {
   links: [
-    ['foobos.net', 'https://foobos.net', 'what’s on tonight, staff picks, and the full calendar'],
-    ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos', 'the iOS app, with your saved shows and history'],
+    ['foobos.net', 'https://foobos.net'],
+    ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos'],
   ],
 });
 const renderBirds = root => renderOut(root, {
-  links: [['today’s birds', 'https://indianridgeroad.com/birds/', 'the live list, updated as birds are heard']],
+  links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
 });
 
 function renderContact(root, myGen) {

@@ -21,7 +21,7 @@ const URLS = [
   `${FB}/litterrobot/current.json`,
   `${FB}/litterrobot/history.json?orderBy="$key"&limitToLast=14`,
   `${FB}/content/sounds.json`,
-  `${FB}/content/totPhotos.json`,
+  `${API}/tot/photos`,
 ];
 const DATA = join(out, 'data');
 mkdirSync(join(DATA, 'thumbs'), { recursive: true });
@@ -65,18 +65,17 @@ for (const url of URLS) {
       } catch (err) { console.error('skip clip', e.title, err.message); }
     }
   }
-  if (url.includes('/content/totPhotos')) {
-    const list = Array.isArray(body) ? body : Object.values(body || {});
-    body = [];
-    const raw = u => u.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace(/([?&])dl=[01]/, '$1raw=1');
-    for (const [i, e] of list.entries()) {
+  if (url.endsWith('/tot/photos') && Array.isArray(body?.photos)) {
+    const kept = [];
+    for (const [i, e] of body.photos.entries()) {
       if (!e?.url?.startsWith('https://')) continue;
       try {
-        writeFileSync(join(DATA, 'photos', `${i}.jpg`), await bytes(raw(e.url)));
-        if (e.thumb?.startsWith('https://')) writeFileSync(join(DATA, 'photos', `${i}-t.jpg`), await bytes(raw(e.thumb)));
-        body.push({ ...e, url: `data/photos/${i}.jpg`, thumb: e.thumb ? `data/photos/${i}-t.jpg` : undefined });
+        writeFileSync(join(DATA, 'photos', `${i}.jpg`), await bytes(e.url));
+        if (e.thumb?.startsWith('https://')) writeFileSync(join(DATA, 'photos', `${i}-t.jpg`), await bytes(e.thumb));
+        kept.push({ ...e, url: `data/photos/${i}.jpg`, thumb: e.thumb ? `data/photos/${i}-t.jpg` : undefined });
       } catch (err) { console.error('skip photo', i, err.message); }
     }
+    body = { photos: kept };
   }
   writeFileSync(join(DATA, snapKey(url)), JSON.stringify(body));
   console.log('saved', snapKey(url));
