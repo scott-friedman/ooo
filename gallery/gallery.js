@@ -251,7 +251,8 @@ function syncStrip(first) {
   strip.hidden = false;
   let on = null;
   for (const b of strip.children) { const a = b.dataset.id === order[idx]; b.classList.toggle('on', a); a ? (b.setAttribute('aria-current', 'true'), on = b) : b.removeAttribute('aria-current'); }
-  if (on) strip.scrollTo({ left: on.offsetLeft + on.offsetWidth / 2 - strip.clientWidth / 2, behavior: first || reduce ? 'auto' : 'smooth' });
+  const r = on?.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+  if (on) strip.scrollTo({ left: strip.scrollLeft + r.left - sr.left + r.width / 2 - sr.width / 2, behavior: first || reduce ? 'auto' : 'smooth' });
 }
 strip.addEventListener('click', e => {
   const b = e.target.closest('.d-th'); if (!b) return;
