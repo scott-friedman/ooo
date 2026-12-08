@@ -73,6 +73,8 @@ function row(label, value) {
   );
 }
 
+const totOffline = root => root.replaceChildren(el('p', { class: 'dp-note' }, 'tot’s toilet is offline. check back later.'));
+
 async function renderTot(root, myGen) {
   setLoading(root);
   const [cur, hist] = await Promise.all([
@@ -80,13 +82,10 @@ async function renderTot(root, myGen) {
     rtdb('litterrobot/history', '?orderBy="$key"&limitToLast=14'),
   ]);
   if (myGen !== gen) return;
-  if (!cur && !hist) {
-    setEmpty(root);
-    return;
-  }
-
   const updatedAt = finiteNum(cur?.updatedAt);
   const stale = updatedAt != null && (Date.now() - updatedAt > DAY_MS);
+  // offline (no fresh reading in a day, or nothing at all): no stale stats, just say so
+  if ((!cur && !hist) || stale || formatStatus(cur?.status) === 'offline') return totOffline(root);
 
   const todayVisits = finiteNum(cur?.todayVisits);
   const statusLabel = formatStatus(cur?.status);
@@ -151,20 +150,12 @@ async function renderTot(root, myGen) {
     }
   }
 
-  const nodes = [];
-  if (stale) {
-    nodes.push(el('p', { class: 'dp-note' }, `litter robot offline since ${formatMonDay(updatedAt)}`));
-  }
-
-  const suffix = stale ? ' (last known)' : '';
-  nodes.push(el('ul', { class: 'dp-rows' },
-    row(`visits today${suffix}`, todayVisits),
-    row(`last 7 days${suffix}`, visits7d),
-    row(`weight${suffix}`, weightText),
-    row(`status${suffix}`, statusLabel),
+  root.replaceChildren(el('ul', { class: 'dp-rows' },
+    row('visits today', todayVisits),
+    row('last 7 days', visits7d),
+    row('weight', weightText),
+    row('status', statusLabel),
   ));
-
-  root.replaceChildren(...nodes);
 }
 
 function toAudioUrl(entry) {
