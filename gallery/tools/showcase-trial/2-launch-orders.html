@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>launch order manager</title>
+<title>launch order scheduling and plan tracking</title>
 <style>
 /*
 VOICE   quiet, gallery-plain. the clay slabs are the only colour.
 IDEA    one clay bench. a hand dates orders one by one; then a rules sheet dates them all.
-WORDS   seven short lines live in the scene, one at a time, beside the thing they describe. outside: the title and the player.
-MOTION  one clock drives everything, so pause and the dots are just a seek. each line gets time to be read before its motion starts.
+WORDS   in the scene: four short lines, one at a time, beside the thing they describe. below: the timeline with section names and pause. nothing else; the page shows the name.
+MOTION  one clock drives everything, so pause and the timeline are just a seek. each line gets time to be read before its motion starts.
 */
 :root{
   color-scheme:light;
@@ -23,11 +23,11 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 :focus-visible{outline:1px solid var(--ink);outline-offset:2px;border-radius:3px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:540px;margin:0 auto;padding:18px 20px 10px}
-.sc.narrow{padding:14px 16px 8px}
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:540px;margin:0 auto;padding:18px 20px 12px}
+.sc.narrow{padding:14px 16px 10px}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 12px;user-select:none}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 2px;user-select:none}
 .stage>*{position:absolute;left:0;top:0}
 .colhd{display:flex;align-items:center;gap:5px;height:16px;color:var(--mute);font-size:11px;line-height:16px;white-space:nowrap;opacity:0}
 /* a count badge that ticks as things land */
@@ -36,9 +36,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 /* the words: one short line at a time, set in the scene */
 .say{font-size:14px;line-height:19px;color:var(--ink);opacity:0;z-index:8;text-wrap:balance;pointer-events:none;will-change:transform,opacity}
 .say span{color:var(--mute)}
-.say.fin{font-size:18px;line-height:24px;text-align:center}
 .narrow .say{font-size:13.5px;line-height:18px}
-.narrow .say.fin{font-size:17px;line-height:22px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
 .card{width:var(--cw);height:var(--ch);transform-origin:0 0;opacity:0;will-change:transform,opacity}
@@ -54,9 +52,9 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .glyph b{position:absolute;inset:1px;border-radius:50%;background:var(--p);box-shadow:0 1px 1.5px rgba(var(--shade),.35);transform:scale(0)}
 .quote .glyph,.quote .glyph b{border-radius:3px}
 .txt{position:absolute;left:30px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
-.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
-.txt i{display:block;font-style:normal;font-size:10.5px;color:var(--m,var(--mute))}
-.wide .txt b{font-size:12px}.wide .txt i{font-size:11px}
+.txt b{display:block;font-weight:400;font-size:12px;color:var(--ink)}
+.txt i{display:block;font-style:normal;font-size:11px;color:var(--m,var(--mute))}
+.wide .txt b{font-size:12.5px}.wide .txt i{font-size:11.5px}
 
 .hand{width:26px;height:26px;opacity:0;z-index:9;transform-origin:42% 12%;filter:drop-shadow(0 2px 2px rgba(var(--shade),.32));will-change:transform,opacity}
 .hand svg{display:block;width:100%;height:100%}
@@ -85,11 +83,13 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
 .sheet{background:#fff;border-radius:14px;padding:6px 12px 9px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;display:flex;flex-direction:column;z-index:1;
   box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 16px 22px -18px rgba(var(--shade),.42)}
-.rrow{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px}
+.rrow{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px}
 .rrow+.rrow{border-top:1px solid var(--line)}
 .rrow .rv{position:relative;margin-left:auto;color:var(--mute)}
 .rrow .rv i{position:absolute;right:0;top:0;font-style:normal;color:var(--ink);opacity:0}
-.narrow .rrow{font-size:10.5px;gap:5px}
+.narrow .rrow{font-size:11px;gap:5px}
+/* before there is a sheet, its place is an empty socket */
+.ph{border-radius:14px;border:1.5px dashed rgba(var(--shade),.26);opacity:0}
 
 /* the comparison: per customer group, a bar and a percent of the plan that is ordered. a dashed socket marks a missing order */
 .ghd,.sum{display:flex;align-items:center;gap:7px;font-size:11px;white-space:nowrap;opacity:0}
@@ -104,49 +104,41 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .sum{height:32px;padding:0 12px 2px;border-radius:12px;background:#fff;transform-origin:50% 100%;will-change:transform,opacity;
   box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 14px 18px -16px rgba(var(--shade),.42)}
 
-/* ---------- outside the scene: the title and the player, nothing else ---------- */
+/* ---------- under the stage: the timeline, and nothing below it ---------- */
 .foot{flex:none;margin:0}
-.prog{height:2px;background:var(--line);border-radius:1px;overflow:hidden}
-.prog b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.rail{display:flex;align-items:center;gap:10px;height:38px}
-.narrow .rail{gap:6px;height:36px}
-.sc-title{flex:1;margin:0;font-size:15px;line-height:20px;letter-spacing:0;white-space:nowrap}
-.narrow .sc-title{font-size:14px}
-.dots{display:flex;align-items:center}
-.dot-btn{display:grid;place-items:center;width:18px;height:30px;color:var(--mute)}
-.narrow .dot-btn{width:15px}
-.dot-btn::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mute);opacity:.38;transition:opacity .25s ease,background .25s ease,transform .3s cubic-bezier(.34,1.38,.64,1)}
-.dot-btn:hover::before{opacity:.8}
-.dot-btn[aria-current="step"]::before{background:var(--ink);opacity:1;transform:scale(1.35)}
-.hand-btn{width:20px}
-.hand-btn::before{display:none}
-.hand-btn svg{display:block;width:14px;height:14px;opacity:.5;transition:opacity .25s ease}
-.hand-btn:hover svg,.hand-btn[aria-current="step"] svg{opacity:1}
-.play{width:36px;height:30px;font-size:11px;text-align:right;color:var(--mute);transition:color .2s ease}
+.rail{display:flex;align-items:flex-start;gap:8px}
+/* one bar, cut into a segment per section. each segment is as wide as its share of the loop, and its label hangs from its left edge */
+.segs{flex:1;display:flex;gap:3px}
+.seg{flex:1 1 0;display:block;padding:5px 0 3px;text-align:left;color:var(--mute);transition:color .2s ease}
+.seg i{display:block;height:3px;border-radius:1.5px;background:var(--line);overflow:hidden}
+.seg b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.seg span{display:block;width:max-content;margin-top:5px;font-size:11px;line-height:14px;white-space:nowrap}
+.seg:hover{color:#4a4a4a}
+.seg[aria-current="step"]{color:var(--ink)}
+.narrow .seg span{font-size:10.5px}
+.play{flex:none;width:34px;padding:11px 0 3px;font-size:11px;line-height:14px;text-align:right;color:var(--mute);transition:color .2s ease}
+.narrow .play{font-size:10.5px}
 .play:hover{color:var(--ink)}
-.sc.still .play{display:none}
+.sc.still .play{visibility:hidden}
 
 @media (prefers-reduced-motion:reduce){
-  .dot-btn::before,.hand-btn svg,.play{transition:none}
+  .seg,.play{transition:none}
 }
 </style>
 </head>
 <body>
-<figure class="sc" id="sc" aria-label="launch order manager: animated explainer">
+<figure class="sc" id="sc" aria-label="animated explainer">
   <div class="stage" id="stage" aria-hidden="true"></div>
   <ol class="sr" id="said"></ol>
   <figcaption class="foot">
-    <div class="prog" aria-hidden="true"><b id="fill"></b></div>
     <div class="rail">
-      <p class="sc-title">launch order manager</p>
-      <nav class="dots" id="dots" aria-label="steps">
-        <button type="button" class="dot-btn hand-btn" data-step="0" aria-label="before, by hand"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#hand-shape"/></svg></button>
-        <button type="button" class="dot-btn" data-step="1" aria-label="now, the rules table"></button>
-        <button type="button" class="dot-btn" data-step="2" aria-label="launch items"></button>
-        <button type="button" class="dot-btn" data-step="3" aria-label="working days"></button>
-        <button type="button" class="dot-btn" data-step="4" aria-label="planned vs. ordered"></button>
-        <button type="button" class="dot-btn" data-step="5" aria-label="rules change"></button>
-        <button type="button" class="dot-btn" data-step="6" aria-label="result"></button>
+      <nav class="segs" id="segs" aria-label="sections">
+        <button type="button" class="seg" data-step="0"><i><b></b></i><span>by hand</span></button>
+        <button type="button" class="seg" data-step="1"><i><b></b></i><span>rules</span></button>
+        <button type="button" class="seg" data-step="2"><i><b></b></i><span>filter</span></button>
+        <button type="button" class="seg" data-step="3"><i><b></b></i><span>dates</span></button>
+        <button type="button" class="seg" data-step="4"><i><b></b></i><span>compare</span></button>
+        <button type="button" class="seg" data-step="5"><i><b></b></i><span>change</span></button>
       </nav>
       <button type="button" class="play" id="play">pause</button>
     </div>
@@ -160,15 +152,12 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 (() => {
 'use strict';
 
-/* ---------- the words, in order. T: above the bench. A, B, C: beside the rules sheet, wherever it sits. F: the last line ---------- */
+/* ---------- the words in the scene, in order. each sits beside the rules sheet, in the same place. the first two sections carry no line ---------- */
 const SAY = [
-  ['T', '<span>before:</span> dated by hand, rules kept in heads'],
-  ['A', '<span>now:</span> a rules table dates every order'],
-  ['T', "this month's launch items only"],
-  ['B', 'moved to working days'],
-  ['T', 'planned vs. ordered, per customer group'],
-  ['C', 'rules change as the business does'],
-  ['F', 'launches ship on time.'],
+  'launch items only',
+  'weekends move to friday',
+  'planned vs. ordered',
+  'rules are easy to change',
 ];
 
 /* ---------- data: generic on purpose ---------- */
@@ -178,13 +167,13 @@ const GROUPS = [
   {name:'group c', tone:[236,186,170], deep:[209,127,104], ink:[196,112,90], rule:'8 d before', next:'6 d before'},
 ];
 const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
-/* six orders; four are this month's launch items. `day` is what the rule gives, `to` is the working day it moves to */
+/* six orders; four are launch items. `day` is what the rule gives, `to` is the working day it moves to */
 const O = [
   {g:0, item:'item 41', kind:'launch',  wk:'wk 32', keep:1, day:1, slot:0},
   {g:1, item:'item 07', kind:'regular', wk:'wk 32', keep:0, day:2, bad:'kd'},
   {g:2, item:'item 18', kind:'launch',  wk:'wk 33', keep:1, day:5, to:4, slot:4},
   {g:0, item:'item 23', kind:'launch',  wk:'wk 33', keep:1, day:3, slot:1},
-  {g:2, item:'item 12', kind:'launch',  wk:'wk 40', keep:0, day:0, bad:'wk'},
+  {g:2, item:'item 12', kind:'regular', wk:'wk 33', keep:0, day:0, bad:'kd'},
   {g:1, item:'item 36', kind:'launch',  wk:'wk 34', keep:1, day:6, to:4, slot:2},
 ];
 /* the plan: five quotes. item 52 is planned but not ordered */
@@ -203,12 +192,12 @@ const N_ORD = GROUPS.map((g,gi) => KO.filter(i => O[i].g === gi).length), N_PLAN
 const RATIO = N_ORD.map((n,g) => n/N_PLAN[g]);
 const CLAY = [244,242,237], STONE = [226,224,219], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], PLAIN = [74,70,64];
 
-/* ---------- clock: seven scenes, one line each ---------- */
-const S = [0, 5000, 9400, 13300, 17400, 23800, 27900];
-const T = 31800;
-const END = [...S.slice(1), T];
-const SETTLED = END.map((t,i) => i === 6 ? T - 900 : t - 400);   // a finished frame of each scene, its line still up
-const REST = SETTLED[6];                      // the still frame for reduced motion
+/* ---------- clock: six sections. the timeline shows the same six ---------- */
+const S = [0, 4600, 8600, 12500, 16600, 23000];
+const T = 29500;
+const SEG = S, SEG_END = [...S.slice(1), T];
+const SETTLED = SEG_END.map((t,i) => i === 5 ? T - 900 : t - 400);   // a finished frame of each section, its line still up
+const REST = SETTLED[5];                      // the still frame for reduced motion
 
 /* ---------- tiny timeline: every value is a pure function of time ---------- */
 const E = {
@@ -253,22 +242,21 @@ function build() {
   O.forEach((o,i) => { const t0 = 80 + i*90; to(`o${i}.o`, t0, 220, 1); to(`o${i}.p`, t0, 400, 1, E.inQ); hit(`o${i}`, t0+400, .12); tick('ord', t0+400); });
   to('ho', 200, 400, 1); to('hw', 520, 400, 1); to('wb', 700, 500, .55);
   O.forEach((o,i) => to(`st${i}`, 480 + i*70, 380, 1));
-  say(0, 300, S[1]-350);
-  to('h1.o', 1500, 320, 1);
-  to('h1.p', 1500, 800, 1, E.io3); to('h1.p', 2900, 850, 2, E.io3); to('h1.p', 4250, 600, 3, E.io3);
-  [[2400,0],[3850,1]].forEach(([t0,n]) => {
+  to('ph', 350, 450, 1);
+  to('h1.o', 1100, 320, 1);
+  to('h1.p', 1100, 800, 1, E.io3); to('h1.p', 2500, 850, 2, E.io3); to('h1.p', 3850, 600, 3, E.io3);
+  [[2000,0],[3450,1]].forEach(([t0,n]) => {
     const i = BY_HAND[n];
     to('h1.d', t0, 110, 1, E.outQ); to('h1.d', t0+130, 220, 0, E.outQ);
     to(`peg${i}`, t0+60, 420, 1, E.back); to(`rd${i}`, t0+200, 320, 1); hit(`pg${i}`, t0+60, .12);
   });
-  to('h1.o', 4600, 320, 0);
+  to('h1.o', 4200, 320, 0);
 
-  /* 2 · now: the rules sheet rises and is read. then each rule fires once, and every order has its day */
+  /* 2 · rules: the rules sheet rises. then each rule fires once, quickly, and every order has its day */
   const b = S[1];
-  init('rs.y', 1); to('rs.o', b+150, 420, 1); to('rs.y', b+150, 760, 0, E.out5);
-  say(1, b+450, S[2]-350);
+  init('rs.y', 1); to('rs.o', b+150, 420, 1); to('rs.y', b+150, 760, 0, E.out5); to('ph', b+450, 400, 0);
   GROUPS.forEach((g,gi) => {
-    const tg = b + 1750 + gi*300;
+    const tg = b + 1350 + gi*300;
     to(`rule${gi}`, tg, 260, 1); hit(`rule${gi}`, tg, .8);
     O.forEach((o,i) => {
       if (o.g !== gi) return;
@@ -277,23 +265,22 @@ function build() {
     });
   });
 
-  /* 3 · keep: launch items for this month get a pip. the other two drop off, and the bench closes up */
+  /* 3 · filter: launch items get a pip. the other two step back: they lose their colour, their peg and their day, and stay as ghosts */
   const c = S[2];
-  say(2, c+250, S[3]-350);
+  say(0, c+250, S[3]-350);
   let nd = 0;
   O.forEach((o,i) => {
     const t0 = c + 1150 + i*90, key = 'o'+i;
     if (o.keep) { to(key+'.k', t0, 360, 1, E.back); return; }
-    const tf = c + 2250 + nd*260; nd++;
-    to(key+'.bad', t0, 260, 1); to(key+'.o', t0+500, 320, .6);
-    to(key+'.o', tf, 420, 0, E.inQ); to(key+'.f', tf, 520, 1, E.inQ); tick('ord', tf+200, -1);
+    const tf = c + 2150 + nd*340; nd++;
+    to(key+'.bad', t0, 260, 1);
+    to(key+'.o', tf, 560, .3, E.io3); to(key+'.c', tf, 560, 0, E.io3);
+    to('peg'+i, tf, 320, 0, E.inQ); to('rd'+i, tf, 320, 0); tick('ord', tf+200, -1);
   });
-  KO.forEach((i,r) => { const t0 = c + 2950 + r*70; to(`o${i}.p`, t0, 620, 2, E.io3); if (r !== i) { lift(`o${i}`, t0, 620); hit(`o${i}`, t0+610, .05); } });
-  to('rs.pos', c+2950, 760, 1, E.io3); to('bh', c+2950, 760, 1, E.io3);
 
   /* 4 · working days: the weekend lights up, the line is read, then the two weekend pegs hop back to friday */
   const d = S[3];
-  say(3, d+300, S[4]-350);
+  say(1, d+300, S[4]-350);
   to('wb', d+500, 420, 1); to('wk', d+500, 420, 1);
   let n = 0;
   O.forEach((o,i) => {
@@ -303,14 +290,14 @@ function build() {
   });
   to('wb', d+3200, 500, .55); to('wk', d+3200, 500, 0);
 
-  /* 5 · compare: the bench clears. orders regroup by customer group, the plan lands beside them, then bars and a total */
+  /* 5 · compare: the strips clear, the sheet stays. orders regroup by customer group, the plan lands beside them, then bars and a total */
   const e = S[4];
   init('so', 1); to('so', e, 380, 0);
   to('hw', e, 340, 0); to('wb', e, 340, 0); to('ho', e, 320, 0);
-  to('rs.o', e+40, 360, 0); to('rs.y', e+40, 400, .6, E.inQ);
-  say(4, e+350, S[5]-350);
+  O.forEach((o,i) => { if (!o.keep) to(`o${i}.o`, e+650, 320, 0); });
+  say(2, e+350, S[5]-350);
   to('h5', e+700, 380, 1);
-  KO.forEach((i,r) => { const t0 = e + 900 + r*90; to(`o${i}.p`, t0, 780, 3, E.io3); lift(`o${i}`, t0, 780); hit(`o${i}`, t0+770, .07); tick('ordered', t0+740); });
+  KO.forEach((i,r) => { const t0 = e + 900 + r*90; to(`o${i}.p`, t0, 780, 2, E.io3); lift(`o${i}`, t0, 780); hit(`o${i}`, t0+770, .07); tick('ordered', t0+740); });
   GROUPS.forEach((g,gi) => to(`gh${gi}`, e+1150 + gi*120, 380, 1));
   QT.forEach((q,i) => { const t0 = e + 2050 + i*160; to(`q${i}.o`, t0, 220, 1); to(`q${i}.p`, t0, 420, 1, E.inQ); hit(`q${i}`, t0+420, .12); tick('planned', t0+420); });
   to('gap.o', e+3300, 420, 1); to('gap.k', e+3450, 400, 1); to('gap.k', e+4150, 700, .4);
@@ -318,25 +305,18 @@ function build() {
   init('sum.y', 1); to('sum.o', e+4350, 420, 1); to('sum.y', e+4350, 760, 0, E.out5);
   to('tb', e+4650, 850, KO.length/QT.length, E.out3);
 
-  /* 6 · rules change: the comparison steps back. the sheet returns and the hand edits one rule */
+  /* 6 · change: the comparison steps back, so the sheet has the stage. the hand edits one rule, and the line holds */
   const f = S[5];
   to('dim', f, 520, 1, E.io3);
-  to('rs.y', f, 10, 1); to('rs.o', f+250, 420, 1); to('rs.y', f+250, 760, 0, E.out5);
-  say(5, f+500, S[6]-350);
+  say(3, f+500, T-420);
   to('h2.o', f+1450, 320, 1); to('h2.p', f+1450, 800, 1, E.io3);
   to('h2.d', f+2330, 110, 1, E.outQ); to('h2.d', f+2460, 220, 0, E.outQ);
   to('rv', f+2400, 520, 1, E.io3); hit('rule2', f+2400, .8);
   to('h2.p', f+2950, 650, 0, E.io3); to('h2.o', f+3050, 320, 0);
 
-  /* 7 · the result: the sheet goes, the comparison comes back, and the last line holds */
-  const g = S[6];
-  to('rs.o', g, 360, 0); to('rs.y', g, 400, .6, E.inQ);
-  to('dim', g+100, 520, 0, E.io3);
-  say(6, g+300, T-400);
-
   /* everything clears for the next run */
   const X = T - 520;
-  to('h5', X, 300, 0); to('gap.o', X, 300, 0); to('sum.o', X, 300, 0);
+  to('h5', X, 300, 0); to('gap.o', X, 300, 0); to('sum.o', X, 300, 0); to('rs.o', X, 300, 0);
   GROUPS.forEach((g,gi) => to(`gh${gi}`, X + gi*30, 300, 0));
   O.forEach((o,i)  => { if (o.keep) to(`o${i}.o`, X + o.slot*24, 320, 0); });
   QT.forEach((q,i) => to(`q${i}.o`, X + 30 + q.slot*24, 320, 0));
@@ -352,6 +332,7 @@ const dot = g => `<i class="dot" style="--d:${rgb(g.deep)}"></i>`;
 const cnt = '<b class="cnt">0</b>';
 
 const sheet = el('sheet', GROUPS.map(g => `<div class="rrow">${dot(g)}<span>${g.name}</span><span class="rv"><b style="font-weight:400">${g.rule}</b>${g.next ? `<i>${g.next}</i>` : ''}</span></div>`).join('')), sheetLbl = el('blbl', 'rules');
+const phEl = el('ph');
 const wkend = el('wkend');
 const gapEl = el('gap', 'not ordered');
 const ho = el('colhd', 'orders' + cnt), h5a = el('colhd', 'ordered' + cnt), h5b = el('colhd', 'planned' + cnt);
@@ -362,8 +343,8 @@ const strips = O.map(o => el('strip', DAYS.map(() => '<i class="sock"></i>').joi
 const qEls = QT.map(q => el('card quote', face(q)));
 const oEls = O.map(o => el('card order', face(o)));
 const hand = el('hand', '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#hand-shape"/></svg>');
-const says = SAY.map(([zone,html]) => el('say' + (zone === 'F' ? ' fin' : ''), html));
-document.getElementById('said').innerHTML = SAY.map(x => `<li>${x[1].replace(/<[^>]+>/g, '')}</li>`).join('');
+const says = SAY.map(x => el('say', x));
+document.getElementById('said').innerHTML = SAY.map(x => `<li>${x}</li>`).join('');
 
 const oP = oEls.map((e,i) => parts(e, O[i])), qP = qEls.map((e,i) => parts(e, QT[i]));
 const socks = strips.map(e => [...e.querySelectorAll('.sock')]), pegs = strips.map(e => e.querySelector('.peg'));
@@ -374,8 +355,9 @@ const rOld = rVals[2].querySelector('b'), rNew = rVals[2].querySelector('i');
 const ghBar = ghd.map(e => e.querySelector('.bar b')), ghPct = ghd.map(e => e.querySelector('.pct'));
 const sumBar = sum.querySelector('.bar b'), sumPct = sum.querySelector('.pct');
 const badges = [[ho,'ord'],[h5a,'ordered'],[h5b,'planned']].map(([e,k]) => ({e: e.querySelector('.cnt'), k, n: -1}));
-const fill = document.getElementById('fill');
-const dotBtns = [...document.querySelectorAll('#dots .dot-btn')], playBtn = document.getElementById('play');
+const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b')), playBtn = document.getElementById('play');
+const segLbl = segBtns.map(b => b.querySelector('span'));
+segBtns.forEach((b,i) => { b.style.flexGrow = SEG_END[i] - SEG[i]; });
 
 /* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
 let G = null;
@@ -383,27 +365,28 @@ const place = (e,x,y) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${
 function layout() {
   const wide = sc.clientWidth >= 480;
   sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+  /* a segment is never narrower than its own label plus a clear gap, so labels cannot run together */
+  segBtns.forEach((b,i) => { b.style.minWidth = (segLbl[i].offsetWidth + 8) + 'px'; });
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return;
-  const bandH = 42, headH = 20, lblH = 20, gh = 21, sumH = 32;
+  const headH = 20, lblH = 20, gh = 20, sumH = 30;
   const cw = wide ? 224 : Math.floor((W - 12)/2);
-  const headY = bandH + 2, r0 = headY + headH;
-  /* the row pitch is the largest that fits the six-row bench with its sheet, and the comparison with its total, sheet and last line */
-  const shGuess = 86;
-  const pitch = Math.max(30, Math.min(wide ? 54 : 52, (H - r0 - 6 - shGuess - lblH - 2)/6, (H - r0 - 3*gh - 12 - sumH - 14 - shGuess - lblH)/5));
-  const ch = Math.round(pitch - 8);
-  const shH = Math.round(Math.min(shGuess, Math.max(66, 2*pitch - 14)));
-  const rowY = i => r0 + i*pitch;
+  const headY = 0, r0 = headH;
   const rx = W - cw;
+  /* the rules sheet is fixed at the foot of the stage, just above the timeline. everything else is sized to reach it */
+  const shH = Math.round(Math.min(wide ? 116 : 112, H*.21));
+  const sheetY = H - lblH - shH;
+  /* one slab height, two pitches. the comparison (five rows, three heads, a total) sets the slab; the six-row bench then spreads to reach the sheet */
+  const pC = Math.max(30, Math.min(68, (sheetY - 10 - r0 - 3*gh - sumH + 6)/5));
+  const ch = Math.round(Math.max(22, Math.min(pC - 10, (sheetY - r0 - 42)/6)));
+  const pitch = (sheetY - 12 - r0 - ch)/5;
+  const rowY = i => r0 + i*pitch;
 
   /* the comparison rows, in blocks by customer group */
   const slotY = [], ghY = [];
-  let y = r0 - 1;
-  BLOCKS.forEach(nRows => { ghY.push(y); y += gh; for (let k = 0; k < nRows; k++) { slotY.push(y); y += pitch; } y -= 3; });
-  const sumY = slotY[slotY.length-1] + ch + 12;
-
-  /* the rules sheet has three homes: under six rows, under four rows, under the total */
-  const sheetY = [rowY(6) + 4, rowY(4) + 4, sumY + sumH + 14];
+  let y = r0;
+  BLOCKS.forEach(nRows => { ghY.push(y); y += gh; for (let k = 0; k < nRows; k++) { slotY.push(y); y += pC; } y -= 2; });
+  const sumY = slotY[slotY.length-1] + ch + 8;
 
   /* week strips sit to the right of the orders */
   const gapR = wide ? 24 : 12, availR = W - cw - gapR, readW = wide ? 34 : 27;
@@ -412,7 +395,8 @@ function layout() {
   const sock = (i,j) => ({x: stripX + j*sp + sp/2, y: rowY(i) + ch/2 - 1.5});
 
   stage.style.setProperty('--cw', cw + 'px'); stage.style.setProperty('--ch', ch + 'px');
-  sheet.style.width = sheetLbl.style.width = cw + 'px'; sheet.style.height = shH + 'px';
+  sheet.style.width = sheetLbl.style.width = phEl.style.width = cw + 'px'; sheet.style.height = phEl.style.height = shH + 'px';
+  place(phEl, 0, sheetY); wkend.style.height = (5*pitch + ch + 6) + 'px'; sum.style.height = sumH + 'px';
   place(ho, 2, headY); place(h5a, 2, headY); place(h5b, rx + 2, headY);
   place(wkh, stripX, headY);
   wkLetters.forEach((e,j) => { e.style.left = (j*sp + sp/2) + 'px'; });
@@ -427,29 +411,24 @@ function layout() {
   sum.style.width = W + 'px';
   place(gapEl, 0, slotY[GAP_SLOT]);
 
-  /* where each line sits. T: just above the heads. A, B, C: beside the sheet, level with its middle. F: centred under the total */
-  const sayAt = SAY.map(([zone], n) => {
-    const e = says[n];
-    e.style.width = (zone === 'T' ? W - 4 : zone === 'F' ? W : cw - (wide ? 8 : 2)) + 'px';
-    const h = e.offsetHeight;
-    if (zone === 'T') return {x:2, y: Math.max(0, bandH - 6 - h)};
-    if (zone === 'F') return {x:0, y: sumY + sumH + (H - sumY - sumH)*.46 - h/2};
-    const sy = sheetY['ABC'.indexOf(zone)];
-    return {x: rx + (wide ? 8 : 2), y: sy + shH/2 - h/2 - 1};
+  /* where each line sits: beside the sheet, level with its middle. always the same place */
+  const sayAt = says.map(e => {
+    e.style.width = (cw - (wide ? 8 : 2)) + 'px';
+    return {x: rx + (wide ? 8 : 2), y: sheetY + shH/2 - e.offsetHeight/2 - 1};
   });
 
   const oA = O.map((o,i) => {
     const A = [{x:0,y:rowY(i)-30,s:1},{x:0,y:rowY(i),s:1}];
-    if (o.keep) A.push({x:0,y:rowY(KO.indexOf(i)),s:1}, {x:0,y:slotY[o.slot],s:1});
+    if (o.keep) A.push({x:0,y:slotY[o.slot],s:1});
     return A;
   });
   const qA = QT.map(q => [{x:rx,y:slotY[q.slot]-30,s:1},{x:rx,y:slotY[q.slot],s:1}]);
-  /* the hand's two trips: along the week strips, then to one rule */
+  /* the hand's two trips: along the week strips, then down to one rule */
   const tip = (i,j) => { const p = sock(i,j); return {x:p.x + 4, y:p.y + 5, s:1}; };
   const t1 = tip(BY_HAND[0], O[BY_HAND[0]].day), t2 = tip(BY_HAND[1], O[BY_HAND[1]].day), t3 = tip(2, O[2].day);
   const hA = [{x:t1.x + 44, y:t1.y + 2.4*pitch, s:1}, t1, t2, {x:lerp(t2.x,t3.x,.5), y:lerp(t2.y,t3.y,.6), s:1}];
-  const ruleY = sheetY[2] + 6 + (shH - 15)*5/6;
-  const h2A = [{x:cw*.5, y:sheetY[2] + shH + 44, s:1}, {x:cw - 30, y:ruleY + 8, s:1}];
+  const ruleY = sheetY + 6 + (shH - 15)*5/6;
+  const h2A = [{x:cw - 4, y:sheetY - 44, s:1}, {x:cw - 30, y:ruleY + 8, s:1}];
   G = {W, H, rx, rowY, ch, pitch, sp, stripX, sheetY, shH, sumY, oA, qA, hA, h2A, sayAt};
 }
 
@@ -466,9 +445,8 @@ function drawCard(key, e, P, A, arcs, base, tone, tilt, dm, t) {
   const o = at(key+'.o', t)*dm;
   e.style.opacity = o.toFixed(3);
   if (o <= 0) return null;
-  const p = at(key+'.p', t), pos = along(A, p, arcs), w = wob(key, t), c = at(key+'.c', t), l = at(key+'.l', t), f = at(key+'.f', t);
-  pos.y += f*26;
-  e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${pos.y.toFixed(2)}px,0) rotate(${(f*tilt).toFixed(2)}deg) scale(${(1 - f*.04).toFixed(4)})`;
+  const p = at(key+'.p', t), pos = along(A, p, arcs), w = wob(key, t), c = at(key+'.c', t), l = at(key+'.l', t);
+  e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${pos.y.toFixed(2)}px,0)`;
   e.style.zIndex = l > .01 ? 5 : 2;
   P.slab.style.transform = `scale(${(1 + w*.42).toFixed(4)},${(1 - w).toFixed(4)})`;
   const col = mixA(base, tone, c);
@@ -483,7 +461,7 @@ function drawCard(key, e, P, A, arcs, base, tone, tilt, dm, t) {
 let shown = -1;
 function render(t) {
   if (!G) return;
-  const so = at('so', t), wk = at('wk', t), dm = 1 - at('dim', t)*.62;
+  const so = at('so', t), wk = at('wk', t), dm = 1 - at('dim', t)*.55;
 
   /* the words */
   says.forEach((e,n) => {
@@ -498,7 +476,6 @@ function render(t) {
   wkh.style.opacity = at('hw', t);
   wkLetters[5].style.color = wkLetters[6].style.color = mix(MUTE, INK, wk);
   wkend.style.opacity = at('wb', t);
-  wkend.style.height = (lerp(5, 3, at('bh', t))*G.pitch + G.ch + 4).toFixed(1) + 'px';
   badges.forEach(bd => {
     const n = count(bd.k, t);
     if (n !== bd.n) { bd.n = n; bd.e.textContent = n; }
@@ -508,7 +485,7 @@ function render(t) {
   /* orders, each with its week strip, peg and day */
   O.forEach((o,i) => {
     const g = GROUPS[o.g], c = at(`o${i}.c`, t);
-    const pos = drawCard('o'+i, oEls[i], oP[i], G.oA[i], {0:0, 1:6, 2:14}, CLAY, g.tone, -3, dm, t);
+    const pos = drawCard('o'+i, oEls[i], oP[i], G.oA[i], {0:0, 1:14}, CLAY, g.tone, -3, dm, t);
     oP[i].slab.style.setProperty('--p', mix(INK, g.ink, c));
     const sv = pos ? at('st'+i, t)*so*at(`o${i}.o`, t) : 0, e = strips[i];
     e.style.opacity = sv.toFixed(3);
@@ -524,12 +501,12 @@ function render(t) {
   });
   QT.forEach((q,i) => drawCard('q'+i, qEls[i], qP[i], G.qA[i], {0:0}, STONE, STONE, 3, dm, t));
 
-  /* the rules sheet, in whichever home it has now */
-  const rO = at('rs.o', t), rY = at('rs.y', t);
-  const sy = t >= S[5] ? G.sheetY[2] : lerp(G.sheetY[0], G.sheetY[1], at('rs.pos', t));
-  sheet.style.opacity = rO; sheetLbl.style.opacity = rO;
-  sheet.style.transform = `translate3d(0,${(sy + rY*30).toFixed(2)}px,0) scale(${(1 - rY*.04).toFixed(4)})`;
-  place(sheetLbl, 0, sy + G.shH + 2 + rY*30);
+  /* the rules sheet, and the empty socket that holds its place before it exists */
+  const rO = at('rs.o', t), rY = at('rs.y', t), ph = at('ph', t), sy = G.sheetY;
+  phEl.style.opacity = ph;
+  sheet.style.opacity = rO; sheetLbl.style.opacity = Math.max(rO, ph);
+  sheet.style.transform = `translate3d(0,${(sy + rY*26).toFixed(2)}px,0) scale(${(1 - rY*.04).toFixed(4)})`;
+  place(sheetLbl, 0, sy + G.shH + 1);
   const rv = at('rv', t);
   rrows.forEach((e,g) => {
     rVals[g].style.color = mix(MUTE, INK, at('rule'+g, t));
@@ -561,12 +538,15 @@ function render(t) {
   sumBar.style.width = (tb*100).toFixed(1) + '%'; sumPct.textContent = Math.round(tb*100) + '%';
   sum.style.setProperty('--v', clamp(tb*5).toFixed(3));
 
-  /* hairline and dots */
-  fill.style.transform = `scaleX(${(t/T).toFixed(4)})`;
-  let step = 0; for (let i = 1; i < S.length; i++) if (t >= S[i]) step = i;
+  /* the timeline: past sections full, the current one filling, the rest light */
+  let step = 0;
+  segFill.forEach((e,i) => {
+    e.style.transform = `scaleX(${clamp((t - SEG[i])/(SEG_END[i] - SEG[i])).toFixed(4)})`;
+    if (t >= SEG[i]) step = i;
+  });
   if (step !== shown) {
     shown = step;
-    dotBtns.forEach((b,i) => { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    segBtns.forEach((b,i) => { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   }
 }
 
@@ -590,9 +570,9 @@ function sync() {
 }
 function seek(t) { now = ((t % T) + T) % T; last = performance.now(); render(now); }
 playBtn.addEventListener('click', () => { playing = !playing; sync(); });
-dotBtns.forEach(b => b.addEventListener('click', () => {
+segBtns.forEach(b => b.addEventListener('click', () => {
   const n = +b.dataset.step;
-  seek(playing && !mq.matches ? S[n] : SETTLED[n]);   // running: play the scene from its start. stopped: show it finished
+  seek(playing && !mq.matches ? SEG[n] : SETTLED[n]);   // running: play the section from its start. stopped: show it finished
 }));
 mq.addEventListener('change', () => { if (mq.matches) seek(REST); else { playing = true; seek(0); } sync(); });
 new ResizeObserver(() => { layout(); render(now); }).observe(stage);

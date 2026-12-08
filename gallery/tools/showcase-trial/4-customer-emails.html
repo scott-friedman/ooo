@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>one-click customer emails</title>
+<title>weekly delivery and backorder emails</title>
 <style>
 /*
 VOICE   quiet, gallery-plain. clay rows, one blue for the selection, one yellow for backorders.
 IDEA    cause on the left, effect on the right. a sheet of clay rows stays put; what the tool
         makes of them builds up beside it: three dishes, their contacts, three tables, three drafts.
         first a cursor does one account by hand, a row at a time. then one sweep does them all.
-WORDS   live in the scene. one short line at a time, as a heading over the column it describes.
-MOTION  one clock drives everything, so pause and the step dots are just a seek. each beat is
+WORDS   live in the scene. one short line at a time, as a heading over the drafts column.
+        the by-hand beat and the sweep carry no line: the timeline names them.
+MOTION  one clock drives everything, so pause and the timeline are just a seek. each beat is
         move, then read, then hold. nothing else moves while a line is being read.
 */
 :root{
@@ -23,12 +24,11 @@ MOTION  one clock drives everything, so pause and the step dots are just a seek.
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
 body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
 
-.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:500px;margin:0 auto;padding:16px 20px 14px;user-select:none;-webkit-user-select:none}
-.sc.narrow{padding:12px 16px 10px}
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:500px;margin:0 auto;padding:14px 20px 12px;user-select:none;-webkit-user-select:none}
+.sc.narrow{padding:10px 16px 10px}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 12px}
-.narrow .stage{margin:0 0 9px}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 2px}
 .stage>*{position:absolute;left:0;top:0}
 
 /* the top line reads left to right: rows become drafts */
@@ -116,44 +116,39 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .snd{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 9px 0 8px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px #dedcd7;color:var(--mute);font-size:10.5px}
 .snd svg{width:9px;height:9px}
 
-/* ---------- outside the stage: the title and the player, nothing else ---------- */
+/* ---------- outside the stage: the timeline, directly under it. nothing else. ----------
+   one bar, cut into a segment per section. a segment is as wide as its share of the loop,
+   but never narrower than its own label, so labels line up under their segments and never meet. */
 .card{flex:none}
-.card-title{margin:0;font-size:16px;line-height:21px;letter-spacing:0}
-.narrow .card-title{font-size:15px;line-height:20px}
-.track{height:2px;margin-top:7px;background:var(--line);border-radius:1px;overflow:hidden}
-.track b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.ctl{display:flex;align-items:center;justify-content:space-between;height:26px}
-.rail{display:flex;gap:13px}
-.ctl button{font:inherit;font-size:11px;color:var(--mute);border:0;background:none;padding:0;margin:0;height:26px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
-.ctl button:hover{color:var(--ink)}
-.rail button{display:inline-flex;align-items:center;gap:5px}
-.rail i{width:5px;height:5px;border-radius:50%;background:var(--line);transition:background .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
-.rail button.done i{background:#c9c9c9}
-.rail button.on{color:var(--ink)}
-.rail button.on i{background:var(--ink);transform:scale(1.3)}
-.ctl button:focus-visible{outline:1px solid var(--mute);outline-offset:2px;border-radius:4px}
-.narrow .track{margin-top:6px}
-.narrow .rail{gap:8px}
-.narrow .ctl button{font-size:10.5px}
-.narrow .rail button{gap:4px}
+.tl{display:flex;align-items:flex-end;gap:12px}
+.segs{flex:1 1 auto;display:flex;gap:3px}
+.tl button{font:inherit;font-size:10.5px;line-height:15px;color:var(--mute);border:0;background:none;margin:0;cursor:pointer;white-space:nowrap;text-align:left;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
+.seg{flex:var(--d) 1 0px;min-width:min-content;padding:5px 0 0}
+.seg i{display:block;height:3px;border-radius:1.5px;background:var(--line);overflow:hidden;transition:background .2s ease}
+.seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.seg span{display:block;padding:5px 6px 0 0}
+.seg:hover i{background:#dcdcdc}
+.tl button:hover,.seg.on{color:var(--ink)}
+.pp{flex:none;padding:0}
+.tl button:focus-visible{outline:1px solid var(--mute);outline-offset:2px;border-radius:3px}
 .sc.still .pp{display:none}
+.narrow .tl{gap:8px}
 
-@media (prefers-reduced-motion:reduce){.rail i,.ctl button{transition:none}}
+@media (prefers-reduced-motion:reduce){.seg i,.tl button{transition:none}}
 </style>
 </head>
 <body>
-<figure class="sc" id="sc" aria-label="Animated explainer of one-click customer emails. Before, each email was built by hand. Now you highlight the rows. They are grouped by account, contacts are found, and backorders are marked in yellow. One draft opens per account, and you hit send. Every customer hears the same day.">
+<figure class="sc" id="sc" aria-label="Animated explainer of the weekly delivery and backorder emails. By hand, it was one row at a time. Now one sweep highlights the rows. They are grouped by account, contacts are found, and backorders are marked in yellow. The drafts are ready, and you hit send.">
   <div class="stage" id="stage" aria-hidden="true"></div>
   <figcaption class="card">
-    <p class="card-title">one-click customer emails</p>
-    <div class="track" aria-hidden="true"><b id="fill"></b></div>
-    <nav class="ctl" aria-label="steps">
-      <div class="rail" id="rail">
-        <button type="button"><i></i>highlight</button>
-        <button type="button"><i></i>group</button>
-        <button type="button"><i></i>contacts</button>
-        <button type="button"><i></i>table</button>
-        <button type="button"><i></i>drafts</button>
+    <nav class="tl" aria-label="sections">
+      <div class="segs" id="segs">
+        <button type="button" class="seg"><i><b></b></i><span>by hand</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>select</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>group</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>contacts</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>table</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>drafts</span></button>
       </div>
       <button type="button" class="pp" id="pp">pause</button>
     </nav>
@@ -191,21 +186,18 @@ const MUTE = [138,138,138], INK = [26,26,26], RING = [222,220,215], AMBER = [128
 /* ---------- clock ----------
    every beat is paced the same way: the thing moves, its line arrives, the result holds.
    a line stays at least 1.2 s plus 0.3 s a word. the by-hand beat is slow; the sweep is not. */
-const T = 31900;
-const S = [0, 9900, 14300, 18000, 22800, T];  // where each step dot starts
-const RESTS = [9500, 14000, 17700, 22500, 30800]; // each step's finished frame, its line still up
-const REST = RESTS[4];                        // the still frame: three drafts and the last line
-const SW0 = 8100, SWD = 650;                  // the sweep
+const T = 29200;
+const S = [0, 6450, 9350, 13750, 17450, 22250, T]; // where each timeline segment starts
+const RESTS = [6050, 9000, 13450, 17150, 21950, T - 1100]; // each section's finished frame, its line still up
+const REST = RESTS[5];                        // the still frame: three drafts, the cursor on send, the last line
+const SW0 = 7200, SWD = 650;                  // the sweep
 const X = T - 800;                            // the scene clears for the next run
 /* the scene's words. col says which column each one heads; t0 fades it in, t1 starts its fade out. */
 const LINES = [
-  {col:'R', t0:1300,  t1:6750,  html:'<span>before:</span> each email built by hand'},
-  {col:'L', t0:7100,  t1:9900,  html:'<span>now:</span> highlight the rows'},
-  {col:'R', t0:12050, t1:14300, html:'grouped by account'},
-  {col:'R', t0:16000, t1:18000, html:'contacts found'},
-  {col:'R', t0:19000, t1:22800, html:'backorders in yellow'},
-  {col:'R', t0:24350, t1:27950, html:'one draft per account. <br>you hit send.'},
-  {col:'R', t0:28350, t1:X+300, html:'every customer hears the same day.'},
+  {col:'R', t0:11500, t1:13750, html:'grouped by account'},
+  {col:'R', t0:15450, t1:17450, html:'contacts found'},
+  {col:'R', t0:18450, t1:22250, html:'backorders in yellow'},
+  {col:'R', t0:23800, t1:X+300, html:'drafts ready. <br>you hit send.'},
 ];
 const LIN = 400, LOUT = 350;
 
@@ -249,12 +241,12 @@ function build() {
   /* 0 · the sheet settles in, row by row */
   ROWS.forEach((r,i) => { const t0 = 150 + i*90; to(`r${i}.o`, t0, 200, 1); to(`r${i}.p`, t0, 420, 1, E.inQ); hit(`r${i}`, t0+420, .09); });
 
-  /* 1 · before: the cursor carries one row at a time into a single draft. slow on purpose. */
+  /* 1 · by hand: the cursor carries one row at a time into a single draft. slow on purpose. */
   init('sl.y', 1);
   to('sl.o', 1200, 400, 1); to('sl.y', 1200, 650, 0, E.out5);
-  to('cu.o', 2500, 250, 1); to('cu', 2500, 600, 1, E.io3);
+  to('cu.o', 2000, 250, 1); to('cu', 2000, 600, 1, E.io3);
   HAND.forEach((ri,n) => {
-    const t0 = 3150 + n*1850;                                // press
+    const t0 = 2650 + n*1850;                                // press
     to('cu.d', t0, 100, 1); hit(`r${ri}`, t0+10, .05);
     to(`m${n}.o`, t0+50, 120, 1);
     to(`m${n}.p`, t0+100, 1000, 1, E.io3); to('cu', t0+100, 1000, 2 + n*2, E.io3);
@@ -262,11 +254,11 @@ function build() {
     if (!n) to('cu', t0+1250, 550, 3, E.io3);
   });
   /* that was one account. the slip goes away. */
-  to('sl.o', 6750, 400, 0); to('sl.y', 6750, 450, -1, E.inQ);
-  HAND.forEach((ri,n) => to(`m${n}.o`, 6750, 350, 0));
+  to('sl.o', 6200, 400, 0); to('sl.y', 6200, 450, -1, E.inQ);
+  HAND.forEach((ri,n) => to(`m${n}.o`, 6200, 350, 0));
 
-  /* 2 · now: the line arrives, then one quick sweep takes every row */
-  to('cu', 6850, 700, 5, E.io3);
+  /* 2 · select: one quick sweep takes every row */
+  to('cu', 6300, 700, 5, E.io3);
   to('cu.d', SW0-50, 90, 1); to('mq.o', SW0-30, 80, 1);
   to('cu', SW0, SWD, 6, E.ioQ);
   ROWS.forEach((r,i) => {
@@ -275,10 +267,10 @@ function build() {
     to(`r${i}.s`, ts, 200, 1); ticks.rows.push(ts+60); hit('bL', ts+60, .09);
   });
   to('cu.d', SW0+SWD+40, 100, 0); to('mq.o', SW0+SWD+40, 300, 0);
-  to('cu.o', 9250, 350, 0);
+  to('cu.o', 8400, 350, 0);
 
   /* 3 · grouped: a dish per account; every highlighted row sends a copy across together */
-  const A = S[1];
+  const A = S[2];
   for (let j = 0; j < NG; j++) { init(`g${j}.y`, 1); to(`tr${j}.o`, A+j*120, 450, 1); to(`g${j}.o`, A+100+j*120, 400, 1); to(`g${j}.y`, A+100+j*120, 550, 0, E.out5); }
   ROWS.forEach((r,i) => {
     if (r.skip) return;
@@ -289,7 +281,7 @@ function build() {
   });
 
   /* 4 · contacts: a ping from each account, then its people arrive */
-  const B = S[2];
+  const B = S[3];
   for (let j = 0; j < NG; j++) {
     const t0 = B + 50 + j*350;
     to(`g${j}.ping`, t0, 700, 1, E.out3);
@@ -300,7 +292,7 @@ function build() {
   }
 
   /* 5 · table: the copies press flat and close up. the line arrives. then backorders take the yellow. */
-  const C = S[3];
+  const C = S[4];
   let nb = 0;
   ROWS.forEach((r,i) => { if (!r.skip) to(`k${i}.f`, C + 50 + r.acc*150, 750, 1, E.io3); });
   for (let j = 0; j < NG; j++) to(`t${j}.o`, C + 600 + j*150, 400, 1);
@@ -311,7 +303,7 @@ function build() {
   }));
 
   /* 6 · drafts: a sheet opens around each table, one after another. the send button waits. */
-  const D = S[4];
+  const D = S[5];
   for (let j = 0; j < NG; j++) {
     const t0 = D + 50 + j*420;
     init(`d${j}.y`, 1);
@@ -323,7 +315,7 @@ function build() {
   to('cu', D+2690, 1, 7); to('cu.o', D+2750, 300, 1); to('cu', D+2750, 900, 8, E.io3);
   to('hv', D+3550, 300, 1);
 
-  /* 7 · the last line holds over the finished drafts; then everything clears for the next run */
+  /* the last line holds over the finished drafts; then everything clears for the next run */
   to('cu.o', X, 300, 0); to('hv', X, 300, 0);
   for (let j = 0; j < NG; j++) {
     const t0 = X + 100 + j*70;
@@ -362,8 +354,9 @@ const gRing = q(gEls,'.ring'), gBd = q(gEls,'.bd'), cBody = cEls.map(l => q(l,'.
 const bL = lblL.querySelector('.bd'), bR = lblR.querySelector('.bd');
 bL.style.setProperty('--b', SELDEEP);
 const slots = [...slip.querySelectorAll('.slot')], curSvg = cur.firstChild;
-const fill = document.getElementById('fill'), pp = document.getElementById('pp');
-const dotBtns = [...document.querySelectorAll('#rail button')];
+const pp = document.getElementById('pp');
+const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b'));
+segBtns.forEach((b,i) => b.style.setProperty('--d', S[i+1] - S[i]));
 const Z = (list, z) => list.forEach(e => { if (e) e.style.zIndex = z; });
 Z(trays, 0); Z(dEls, 1); Z(rEls, 2); Z(kEls, 3); Z([...tEls, ...gEls, ...cEls.flat()], 4); Z(lEls, 5);
 Z([slip], 8); Z(mEls, 9); Z([marq], 10); Z([cur], 12);
@@ -386,13 +379,13 @@ function layout() {
   const barH = 22, laneGap = wide ? 9 : 7, lane = Math.max(...lEls.map(e => e.offsetHeight)) + laneGap + 2;
   const room = H - barH - lane;
 
-  let ch = wide ? 48 : 46, gapR = wide ? 14 : 13, cell = wide ? 28 : 26;
+  let ch = wide ? 54 : 52, gapR = wide ? 18 : 17, cell = wide ? 31 : 29;
   const hh = wide ? 22 : 20, top = 6, mid = wide ? 4 : 3, bot = 7, pad = wide ? 11 : 9;
   const dhOf = c => top + hh + mid + 2*c + mid + hh + bot;
   while ((n*ch + (n-1)*gapR > room || 3*dhOf(cell) + 20 > room) && ch > 28) { ch -= 2; cell = Math.max(16, cell - 1); gapR = Math.max(6, gapR - 1); }
   const pitch = ch + gapR, leftH = n*ch + (n-1)*gapR;
-  const dh = dhOf(cell), dg = Math.max(10, Math.min(wide ? 22 : 20, (leftH - 3*dh)/2));
-  const oy = Math.max(0, (room - Math.max(leftH, 3*dh + 2*dg))*.4);   // spare height: sit a little above centre
+  const dh = dhOf(cell), dg = Math.max(10, Math.min(26, (leftH - 3*dh)/2));
+  const oy = Math.max(0, (room - 4 - Math.max(leftH, 3*dh + 2*dg))*.75);  // spare height: most of it above, so the scene sits on its timeline
   const y0 = oy + barH + lane;
   const rowY = i => y0 + i*pitch;
   const gy = j => y0 + j*(dh + dg);
@@ -547,14 +540,16 @@ function render(t) {
     place(marq, s0.x, s0.y); size(marq, Math.max(0, x1 - s0.x).toFixed(1), Math.max(0, y1 - s0.y).toFixed(1));
   }
 
-  /* hairline, step rail */
+  /* timeline: past segments full, the current one filling, the rest light */
   let step = 0;
-  for (let i = 1; i < 5; i++) if (t >= S[i]) step = i;
-  fill.style.transform = `scaleX(${(t/T).toFixed(4)})`;
+  segFill.forEach((e,i) => {
+    if (t >= S[i]) step = i;
+    e.style.transform = `scaleX(${clamp((t - S[i])/(S[i+1] - S[i])).toFixed(4)})`;
+  });
   if (step !== stepShown) {
     stepShown = step;
-    dotBtns.forEach((b,i) => {
-      b.classList.toggle('on', i === step); b.classList.toggle('done', i < step);
+    segBtns.forEach((b,i) => {
+      b.classList.toggle('on', i === step);
       if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
   }
@@ -583,8 +578,8 @@ function sync() {
 function seek(t) { now = wrapT(t); last = performance.now(); render(now); }
 
 pp.addEventListener('click', () => { paused = !paused; sync(); });
-/* a step jumps to its start while playing, and to its finished frame while paused */
-dotBtns.forEach((b,i) => b.addEventListener('click', () => seek(paused || mq.matches ? RESTS[i] : S[i])));
+/* a segment jumps to its start while playing, and to its finished frame while paused */
+segBtns.forEach((b,i) => b.addEventListener('click', () => seek(paused || mq.matches ? RESTS[i] : S[i])));
 
 new ResizeObserver(() => { layout(); render(now); }).observe(stage);
 new IntersectionObserver(es => { seen = es[0].isIntersecting; sync(); }).observe(sc);
