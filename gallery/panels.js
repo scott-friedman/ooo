@@ -322,11 +322,15 @@ async function renderGuitar(root, myGen) {
   }
 
   const list = el('ul', { class: 'dp-clips' },
-    clips.map(clip => {
-      const src = toAudioUrl(clip);
-      const label = (clip.title && String(clip.title).trim()) ||
-        (clip.artist && String(clip.artist).trim()) ||
-        'untitled';
+    clips.map(clip => clipRow(toAudioUrl(clip), (clip.title && String(clip.title).trim()) ||
+      (clip.artist && String(clip.artist).trim()) || 'untitled')),
+  );
+
+  root.replaceChildren(list);
+}
+
+// one playable row: play/pause glyph + name + progress bar, sharing the panel's single Audio
+function clipRow(src, label) {
       const fill = el('span', { class: 'dp-prog-fill' });
       const prog = el('span', { class: 'dp-prog', 'aria-hidden': 'true' }, fill);
       const btn = el('button', {
@@ -355,10 +359,6 @@ async function renderGuitar(root, myGen) {
       }, ppIcon(), el('span', { class: 'dp-clip-name' }, label));
       const li = el('li', { class: 'dp-clip' }, btn, prog);
       return li;
-    }),
-  );
-
-  root.replaceChildren(list);
 }
 
 function nonEmpty(v) {
@@ -988,7 +988,19 @@ const renderBoston = root => renderOut(root, {
 });
 // Built on Twarner491's AvianVisitors (CC BY-NC-SA 4.0): credit it plainly, then what this fork changed.
 const AV = 'https://github.com/Twarner491/AvianVisitors';
-const renderBirds = root => renderOut(root, {
+// The birds worker renders the latest day's song to one audio file each night (overwritten, so
+// only one exists): GET /api/day-song -> { date: 'YYYY-MM-DD', url }. When it answers, the
+// '#play' link becomes an inline player like the guitar songs; until then the link stays.
+const AVIAN_API = 'https://avian-worker.s-friedman.workers.dev';
+async function birdSongRow(root, myGen) {
+  const link = root.querySelector('a[href$="#play"]'); if (!link) return;
+  let j; try { const r = await fetch(`${AVIAN_API}/api/day-song`, { cache: 'no-cache' }); if (!r.ok) return; j = await r.json(); } catch { return; }
+  if (myGen !== gen || !j?.url || !link.isConnected) return;
+  const src = /^https:\/\//.test(j.url) ? j.url : AVIAN_API + j.url;
+  const day = j.date ? new Date(j.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toLowerCase() : 'the latest day';
+  link.replaceWith(el('ul', { class: 'dp-clips pg-song' }, clipRow(src, `the song for ${day}`)));
+}
+const renderBirdsOut = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
   notes: [
     ['built on', [
@@ -1162,7 +1174,7 @@ export function renderPanel(kind, root, item) {
   if (kind === 'concerts') return renderConcerts(root, myGen);
   if (kind === 'about') return renderAbout(root);
   if (kind === 'foobos') return renderFoobos(root);
-  if (kind === 'birds') return renderBirds(root);
+  if (kind === 'birds') { renderBirdsOut(root); return birdSongRow(root, myGen); }
   if (kind === 'denver') return renderDenver(root);
   if (kind === 'boston') return renderBoston(root);
   if (kind === 'resume') return renderResume(root);
