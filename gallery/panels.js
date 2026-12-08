@@ -1000,7 +1000,7 @@ const renderBirds = root => renderOut(root, {
       'night screens and an owl watch for the frame.',
       'new art for birds the original didn’t have, like the barred owl.',
     ]],
-    ['license', [[['cc by-nc-sa 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'], ', same as the original. ', ['my fork', 'https://github.com/scott-friedman/AvianVisitors'], '.']]],
+    ['license', [[['cc by-nc-sa 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'], ', same as the original.']]],
   ],
 });
 
