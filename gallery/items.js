@@ -18,7 +18,7 @@ export const ITEMS = [
   { id: 'mandolin', anim: A('mandolin', 4, '0:700 1:170 2:220 3:650'), png: 'icons/mandolin-anim-0.webp', kind: 'me', name: '1916 gibson a-4', line: 'a hundred-year-old teardrop mandolin that still gets played.', png: 'icons/mandolin.webp' },
   { id: 'kef', panel: 'kef', anim: A('kef', 4, '0:350 1:110 2:130 3:170'), kind: 'me', name: 'kef ls50 wireless ii', line: 'the speakers that play the phish and king gizzard archive.', png: 'icons/kef-ls50w2.webp' },
   { id: 'tesla', panel: 'tesla', anim: A('model3', 5, '0:700 1:200 0:140 1:600 4:1100'), kind: 'me', name: 'model 3', line: 'the car. every drive logged by teslamate.', views: ['icons/model3-gemini-a0.webp', 'icons/model3-gemini-a1.webp', 'icons/model3-gemini-a2.webp', 'icons/model3-gemini-a3.webp', 'icons/model3-gemini-a4.webp'] },
-  { id: 'foobos', kind: 'me', name: 'foobos', line: 'the live music guide built on the side.', anim: A('foobos', 4, '0:900 1:110 0:400 2:550 3:320 2:220 3:320 2:450'), png: 'icons/foobos-anim-0.webp' },
+  { id: 'foobos', panel: 'foobos', kind: 'me', name: 'foobos', line: 'the live music guide built on the side.', anim: A('foobos', 4, '0:900 1:110 0:400 2:550 3:320 2:220 3:320 2:450'), png: 'icons/foobos-anim-0.webp' },
   { id: 'records', panel: 'records', kind: 'me', name: 'records', line: 'about 250 of them, heavy on japanese city pop.', anim: A('records', 6, '0:600 1:220 2:280 3:150 4:150 5:150 3:150 4:150 5:150 3:150 4:150 5:500'), png: 'icons/records-anim-0.webp' },
   { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', line: 'every show, stub by stub.', anim: A('concerts', 4, '0:600 1:260 2:260 3:900'), png: 'icons/concerts-anim-0.webp' },
   { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', line: 'the cat. she will hiss at you.', anim: A('tot', 4, '0:900 1:220 2:160 3:800 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
@@ -26,7 +26,7 @@ export const ITEMS = [
   { id: 'lego', kind: 'me', name: 'lego', line: 'the day job.', anim: A('lego', 4, '0:700 1:320 2:380 3:1100'), png: 'icons/lego-anim-0.webp' },
   { id: 'boston', kind: 'me', name: 'boston', line: 'the old place. home for years.', anim: A('boston', 4, '0:800 1:420 2:420 3:1300'), png: 'icons/boston-anim-0.webp' },
   { id: 'denver', kind: 'me', name: 'denver', line: 'the new home, as of december 2026.', anim: A('denver', 4, '0:900 1:520 2:520 3:1500'), png: 'icons/denver-anim-0.webp' },
-  { id: 'birds', kind: 'me', name: 'barry’s birds', line: 'a pi and a mic that name the birds outside. top bird: the tufted titmouse, 26,070 times.', anim: A('birds', 4, '0:600 1:150 2:280 3:550'), png: 'icons/birds-anim-0.webp' },
+  { id: 'birds', panel: 'birds', kind: 'me', name: 'barry’s birds', line: 'a pi and a mic that name the birds outside. top bird: the tufted titmouse, 26,070 times.', anim: A('birds', 4, '0:600 1:150 2:280 3:550'), png: 'icons/birds-anim-0.webp' },
 
   { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas', date: '2026-05-01', when: 'may 1–2', line: '', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:1100 1:80 2:110 1:80 0:700 3:650 0:220 4:650 0:220'), ll: [36.1209, -115.1622], group: 'las vegas' },
 ];

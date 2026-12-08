@@ -755,40 +755,62 @@ async function renderConcerts(root, myGen) {
 }
 
 function renderAbout(root) {
-  const bio = el('p', { class: 'dp-prose' },
-    'Scott Friedman is a man living in Denver. Born and raised around Boston, he enjoys checking out concerts around town and going for long runs. He plays guitar and bass, once completed a half Ironman, and has a lovely black cat named Tot.',
+  root.classList.add('pg');
+  const bio = el('p', { class: 'pg-lede' },
+    'Scott Friedman lives in Denver. Born and raised around Boston, he spends his nights at concerts and his mornings on long runs. He plays guitar and bass, once finished a half Ironman, and shares the place with a black cat named Tot.',
   );
-
-  const projects = el('ul', { class: 'dp-proj' },
-    el('li', null,
-      el('a', { href: 'https://foobos.net', target: '_blank', rel: 'noopener' }, 'foobos'),
-      el('p', null, 'Live music and comedy database and iOS app for Boston, Denver, San Francisco, Nashville and New York. Updated every day, built and maintained by Scott.'),
-    ),
-    el('li', null,
-      el('a', { href: 'https://indianridgeroad.com/birds/', target: '_blank', rel: 'noopener' }, 'Barry’s Birds'),
-      el('p', null, 'A single Raspberry Pi listens for birds at Barry’s house, names the ones it hears, and shows them on an eink display. Adapted from Teddy Warner’s Avian Visitors.'),
-    ),
+  const proj = (name, href, host, text) => el('li', { class: 'pg-proj' },
+    el('a', { class: 'pg-proj-name', href, target: '_blank', rel: 'noopener' }, name, el('span', { class: 'pg-host' }, host + ' ↗')),
+    el('p', null, text),
   );
-
-  const resume = el('ul', { class: 'dp-resume' },
-    el('li', null, 'Founder · foobos.net · January 2026 – now.'),
-    el('li', null, 'Supply Execution Manager · The LEGO Group, Massachusetts · October 2023 – now.'),
-    el('li', null, 'Sales and Operations Associate · Tesla Inc, Massachusetts · 2016 – 2023.'),
-    el('li', null, 'Education: University of Massachusetts Amherst — BA, Philosophy and Economics. Class of 2016.'),
+  const projects = el('ul', { class: 'pg-list' },
+    proj('foobos', 'https://foobos.net', 'foobos.net', 'A daily-updated guide to live music and comedy in Boston, Denver, San Francisco, Nashville and New York, on the web and iOS.'),
+    proj('Barry’s Birds', 'https://indianridgeroad.com/birds/', 'indianridgeroad.com', 'A Raspberry Pi with a microphone at Barry’s house names the birds it hears and shows them on an e-ink display.'),
   );
-
+  const job = (role, org, when) => el('li', { class: 'pg-job' },
+    el('span', { class: 'pg-role' }, role, el('span', { class: 'pg-org' }, org)),
+    el('span', { class: 'pg-when' }, when),
+  );
+  const resume = el('ul', { class: 'pg-list' },
+    job('Founder', 'foobos', '2026 – now'),
+    job('Supply Execution Manager', 'The LEGO Group', '2023 – now'),
+    job('Sales and Operations', 'Tesla', '2016 – 2023'),
+    job('BA, Philosophy and Economics', 'UMass Amherst', '2016'),
+  );
   root.replaceChildren(
     bio,
-    section('projects', projects),
-    section('resume', resume),
+    el('section', { class: 'pg-sec' }, el('h3', { class: 'pg-hd' }, 'projects'), projects),
+    el('section', { class: 'pg-sec' }, el('h3', { class: 'pg-hd' }, 'work'), resume),
   );
 }
 
-function renderContact(root, myGen) {
-  const intro = el('p', { class: 'dp-prose' },
-    'Say hello, ask about a project, or tell Scott what you found in the room.',
+// foobos and Barry's Birds live elsewhere: say what they are, then a clear way there.
+function renderOut(root, { lede, links }) {
+  root.replaceChildren(
+    el('p', { class: 'dp-prose' }, lede),
+    el('ul', { class: 'pg-out' }, links.map(([label, href, note]) => el('li', null,
+      el('a', { class: 'pg-out-link', href, target: '_blank', rel: 'noopener' }, label, el('span', { class: 'pg-host' }, '↗')),
+      note ? el('p', null, note) : null,
+    ))),
   );
-  const mail = el('p', { class: 'dp-mail' },
+}
+const renderFoobos = root => renderOut(root, {
+  lede: 'foobos is Scott’s guide to live music and comedy: every show at every room, small clubs to arenas, updated every day for Boston, Denver, San Francisco, Nashville and New York.',
+  links: [
+    ['foobos.net', 'https://foobos.net', 'what’s on tonight, staff picks, and the full calendar'],
+    ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos', 'the iOS app, with your saved shows and history'],
+  ],
+});
+const renderBirds = root => renderOut(root, {
+  lede: 'Barry’s Birds is a Raspberry Pi and a microphone in a backyard, listening all day. It names every bird it hears and puts today’s visitors on an e-ink display. The Tufted Titmouse is the regular.',
+  links: [['see today’s birds', 'https://indianridgeroad.com/birds/', 'the live page, updated as birds are heard']],
+});
+
+function renderContact(root, myGen) {
+  root.classList.add('pg');
+  const intro = el('p', { class: 'pg-lede' }, 'Say hello, ask about a project, or tell Scott about a show he should see.');
+  const mail = el('p', { class: 'pg-mail' },
+    el('span', { class: 'pg-hd' }, 'email'),
     el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'),
   );
 
@@ -859,7 +881,7 @@ function renderContact(root, myGen) {
       }
     },
   },
-    el('p', { class: 'dp-hd' }, 'leave a note'),
+    el('h3', { class: 'pg-hd' }, 'or leave a note'),
     nameInput,
     msgInput,
     submitBtn,
@@ -889,6 +911,8 @@ export function renderPanel(kind, root, item) {
   if (kind === 'tesla') return renderTesla(root, myGen);
   if (kind === 'concerts') return renderConcerts(root, myGen);
   if (kind === 'about') return renderAbout(root);
+  if (kind === 'foobos') return renderFoobos(root);
+  if (kind === 'birds') return renderBirds(root);
   if (kind === 'contact') return renderContact(root, myGen);
   setEmpty(root);
 }

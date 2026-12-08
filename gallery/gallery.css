@@ -154,3 +154,44 @@ textarea.dp-field{resize:vertical;min-height:84px}
   .dp-submit{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.icon{transition:none}.detail{animation:none}}
+
+/* tiles blend as a whole, so a moving tile never shows a white box over its neighbours */
+.tile{mix-blend-mode:multiply}
+
+/* about / contact pages */
+.detail.is-page .d-info{max-width:560px;padding-top:96px}
+.detail.is-page .d-info h2{font-size:15px;color:var(--mute);margin:0 0 28px;letter-spacing:0}
+.d-panel.pg{border-top:0;padding-top:0;margin-top:0;font-size:13px;line-height:1.6}
+.pg-lede{margin:0 0 44px;font-size:clamp(18px,2.2vw,22px);line-height:1.45;color:var(--ink);letter-spacing:-.005em;text-wrap:pretty}
+.pg-sec+.pg-sec{margin-top:40px}
+.pg-hd{display:block;margin:0 0 14px;font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pg-list{list-style:none;margin:0;padding:0}
+.pg-proj+.pg-proj{margin-top:22px}
+.d-panel a.pg-proj-name,.d-panel a.pg-out-link{display:flex;align-items:baseline;gap:10px;padding:0;font-size:15px;color:var(--ink);text-decoration:none}
+.pg-host{font-size:11px;color:var(--mute);transition:color .15s}
+.d-panel a.pg-proj-name:hover .pg-host,.d-panel a.pg-out-link:hover .pg-host{color:var(--ink)}
+.pg-proj p,.pg-out p{margin:4px 0 0;color:var(--mute);max-width:46ch}
+.pg-job{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.pg-job:last-child{border-bottom:1px solid var(--line)}
+.pg-role{color:var(--ink)}
+.pg-org{display:block;color:var(--mute);font-size:12px}
+.pg-when{flex:0 0 auto;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.pg-out{list-style:none;margin:14px 0 0;padding:0}
+.pg-out li{padding:12px 0;border-top:1px solid var(--line)}
+.pg-out li:last-child{border-bottom:1px solid var(--line)}
+.pg-mail{margin:0 0 40px}
+.d-panel .pg-mail a{font-size:18px;color:var(--ink);text-decoration-color:var(--line)}
+.pg .dp-form{margin:0;padding:0;border:0;gap:10px}
+.pg .dp-field{padding:11px 12px;border-color:var(--line);transition:border-color .15s}
+.pg .dp-field::placeholder{color:#b5b5b5}
+.pg .dp-submit{margin-top:4px;padding:9px 22px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pg .dp-submit:hover:not(:disabled){opacity:.85}
+.pg .dp-status{margin-top:2px}
+
+/* desktop cursor: a little clay-ish figurine of Scott that follows the pointer */
+@media (hover:hover) and (pointer:fine){
+  html.has-fig,html.has-fig *{cursor:none}
+  html.has-fig input,html.has-fig textarea{cursor:text}
+  .fig{position:fixed;left:0;top:0;z-index:50;height:auto;pointer-events:none;user-select:none;transform-origin:var(--hx) var(--hy);will-change:transform;transition:opacity .15s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.14))}
+  .fig.off{opacity:0}
+}

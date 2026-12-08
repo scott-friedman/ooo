@@ -242,6 +242,7 @@ function mountPanel(kind, item, seq) {
   import('./panels.js').then(mod => {
     panelsMod = mod;
     if (det.hidden || seq !== panelSeq) return;
+    panelEl.className = 'd-panel';
     mod.renderPanel(kind, panelEl, item);
   }).catch(() => {});
 }
@@ -351,6 +352,41 @@ function detailTick() {
   requestAnimationFrame(detailTick);
 }
 requestAnimationFrame(detailTick);
+
+// Desktop cursor: the clay figurine of Scott, held by the tip of his guitar's headstock.
+// Mouse only; text fields keep the normal text cursor, and it hides when the pointer leaves the page.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const FW = 64, HX = 63, HY = 24;
+  const fig = new Image();
+  fig.className = 'fig off'; fig.alt = ''; fig.setAttribute('aria-hidden', 'true');
+  fig.style.width = FW + 'px'; fig.style.setProperty('--hx', HX + 'px'); fig.style.setProperty('--hy', HY + 'px');
+  let x = -200, y = -200, lastX = null, tilt = 0, lean = 1, leanTo = 1, raf = 0;
+  const draw = () => {
+    raf = 0;
+    tilt *= 0.86; lean += (leanTo - lean) * 0.25;
+    fig.style.transform = `translate(${x - HX}px, ${y - HY}px) rotate(${tilt.toFixed(2)}deg) scale(${lean.toFixed(3)})`;
+    if (Math.abs(tilt) > 0.05 || Math.abs(leanTo - lean) > 0.002) raf = requestAnimationFrame(draw);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  fig.onload = () => {
+    document.body.append(fig);
+    document.documentElement.classList.add('has-fig');
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      x = e.clientX; y = e.clientY;
+      if (!reduce && lastX !== null) tilt = Math.max(-14, Math.min(14, tilt + (x - lastX) * 0.35));
+      lastX = x;
+      const t = e.target instanceof Element ? e.target : null;
+      const typing = t && t.closest('input:not([type=range]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]');
+      fig.classList.toggle('off', !!typing);
+      leanTo = t && t.closest('a, button, .tile, input[type=range]') ? 1.12 : 1;
+      kick();
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => fig.classList.add('off'));
+    document.documentElement.addEventListener('mouseenter', () => fig.classList.remove('off'));
+  };
+  fig.src = 'scott-cursor.webp';
+}
 
 addEventListener('hashchange', render);
 render();
