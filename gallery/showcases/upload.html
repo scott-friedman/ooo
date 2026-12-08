@@ -37,7 +37,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 
 /* the scoreboard, top of every scene: by hand on the left, the tool on the right.
    each side is a clock that fills with the time spent, and a count of what got done in that time */
-.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
+.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:12px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
 .meter svg{flex:none;display:block;width:20px;height:20px;overflow:visible}
 .meter .face{fill:#f3f1ec;stroke:rgba(var(--shade),.3);stroke-width:1}
 .meter .wedge{fill:var(--ink)}
@@ -51,7 +51,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
 .cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
-.narrow .cap{font-size:13.5px}
+.narrow .cap{font-size:13px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
 .slab{position:absolute;inset:0;border-radius:var(--r,13px);transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
@@ -67,7 +67,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
 }
 /* a count badge: it ticks as things land */
-.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:10px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
+.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:11px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
   color:var(--mute);background:rgba(var(--shade),.07)}
 .cnt.on{color:#fff;background:var(--d,var(--ink));box-shadow:inset 0 -1px 0 rgba(var(--shade),.18)}
 /* a small round mark: a tick when something is done, a cross when it is not */
@@ -96,9 +96,9 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .seg span{display:inline-block;margin-top:6px;padding-right:var(--lp,9px)}
 /* the label keeps the width of its medium-weight form, so nothing shifts when a section becomes current */
-.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:400}
 .seg:hover,.seg[aria-current="step"]{color:var(--ink)}
-.seg[aria-current="step"] span{font-weight:500}
+.seg[aria-current="step"] span{font-weight:400}
 .seg:hover i{background:#d7d7d7}
 .seg:focus-visible,.play:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px;border-radius:3px}
 /* the first section is the "before": a hatched piece, set apart by a wider gap, with a small hand in its label */
@@ -129,37 +129,37 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .card{transform-origin:0 0;opacity:0;will-change:transform,opacity}
 /* an order form: a small spreadsheet, a column per store, an amount per item */
 .form{z-index:6}
-.form .ft{position:absolute;left:11px;top:6px;font-size:11.5px;line-height:14px;white-space:nowrap;color:var(--ink)}
+.form .ft{position:absolute;left:11px;top:6px;font-size:12px;line-height:14px;white-space:nowrap;color:var(--ink)}
 .form .sh,.form .nm{position:absolute;width:44px;margin-left:-22px;text-align:center;white-space:nowrap}
-.form .sh{font-size:9.5px;line-height:12px;color:#6f6a64}
-.form .nm{font-size:10.5px;line-height:14px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.form .sh{font-size:11px;line-height:12px;color:#6f6a64}
+.form .nm{font-size:11px;line-height:14px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .form .nm.odd{color:#8a6210}
 .form .chk{position:absolute;right:8px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--ink);box-shadow:0 1px 2px rgba(var(--shade),.4);transform:scale(0)}
 .form .chk svg{display:block;width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .narrow .form .ft{left:9px}
 /* the sheet the amounts go into: a column per store, a row per item */
 .up{z-index:0}
-.hpill{z-index:2;opacity:0;border-radius:9px;font-size:10.5px;text-align:center;white-space:nowrap;color:var(--ink);--c:#f1efea;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1.5px 0 rgba(var(--shade),.12),0 0 0 .5px rgba(var(--shade),.1)}
-.narrow .hpill{font-size:10px}
+.hpill{z-index:2;opacity:0;border-radius:9px;font-size:11px;text-align:center;white-space:nowrap;color:var(--ink);--c:#f1efea;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1.5px 0 rgba(var(--shade),.12),0 0 0 .5px rgba(var(--shade),.1)}
+.narrow .hpill{font-size:11px}
 .well{border-radius:99px;background:#f2f0eb;opacity:0;z-index:1;box-shadow:inset 0 1px 2px rgba(var(--shade),.20),0 1px 0 #fff}
 .rlab{font-size:11px;white-space:nowrap;color:var(--mute);opacity:0;z-index:1}
-.narrow .rlab{font-size:10.5px}
-.foot{z-index:2;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;font-size:11.5px;opacity:0}
+.narrow .rlab{font-size:11px}
+.foot{z-index:2;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;font-size:12px;opacity:0}
 .foot .fl{display:flex;align-items:center;gap:6px;opacity:0}
-.corner{font-size:10px;line-height:12px;color:var(--mute);opacity:0;z-index:1}
+.corner{font-size:11px;line-height:12px;color:var(--mute);opacity:0;z-index:1}
 .foot .fr{display:flex;align-items:center;gap:6px;font-size:11px;color:#6f6a64;opacity:0}
 /* an amount: a small clay pill with its number. it flies from a form to its cell */
-.tok{border-radius:99px;opacity:0;z-index:4;--c:#e6e2da;--lift:0;background:var(--c);font-size:10.5px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);will-change:transform,opacity;
+.tok{border-radius:99px;opacity:0;z-index:4;--c:#e6e2da;--lift:0;background:var(--c);font-size:11px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);will-change:transform,opacity;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(var(--shade),.16),0 calc(1px + var(--lift)*4px) calc(1.5px + var(--lift)*5px) rgba(var(--shade),calc(.26 - var(--lift)*.06))}
 .tok.bad{color:#a44a37}
-.flag{height:16px;padding:0 6px;border-radius:8px;font-size:10px;line-height:16px;white-space:nowrap;color:#a44a37;background:#fff;opacity:0;z-index:7;box-shadow:0 0 0 .5px rgba(var(--shade),.2),0 1px 3px rgba(var(--shade),.22)}
+.flag{height:16px;padding:0 6px;border-radius:8px;font-size:11px;line-height:16px;white-space:nowrap;color:#a44a37;background:#fff;opacity:0;z-index:7;box-shadow:0 0 0 .5px rgba(var(--shade),.2),0 1px 3px rgba(var(--shade),.22)}
 .ring{width:26px;height:18px;margin:-9px 0 0 -13px;border-radius:9px;border:1.5px solid var(--ink);opacity:0;z-index:9;pointer-events:none}
 .rip{z-index:19;opacity:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
-.xchip{z-index:7;opacity:0;height:18px;padding:0 8px;border-radius:9px;font-size:10.5px;line-height:17px;white-space:nowrap;background:linear-gradient(180deg,#fbfaf8,#f1efea 70%);
+.xchip{z-index:7;opacity:0;height:18px;padding:0 8px;border-radius:9px;font-size:11px;line-height:17px;white-space:nowrap;background:linear-gradient(180deg,#fbfaf8,#f1efea 70%);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.4)}
-.narrow .xchip{font-size:10px;padding:0 6px}
+.narrow .xchip{font-size:11px;padding:0 6px}
 /* the rows with a problem get their own dish */
-.ckhd{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;white-space:nowrap;opacity:0;z-index:2}
+.ckhd{display:flex;align-items:center;gap:6px;height:22px;font-size:12px;white-space:nowrap;opacity:0;z-index:2}
 .rs{display:flex;align-items:center;gap:6px;height:18px;font-size:11px;white-space:nowrap;color:#3d3d3d;opacity:0;z-index:2}
 .rs .m{color:#8a6210}
 .narrow .rs .m{margin-left:auto}

@@ -37,7 +37,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .flow svg{position:absolute;right:-1px;top:-3.5px;width:5px;height:8px;color:#d6d6d6}
 
 /* before and now: a clay chip over the sheet says which one you are watching */
-.era{display:flex;align-items:center;gap:5px;height:20px;padding:0 9px 0 8px;border-radius:10px;font-size:10.5px;white-space:nowrap;color:#6b6b6b;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
+.era{display:flex;align-items:center;gap:5px;height:20px;padding:0 9px 0 8px;border-radius:10px;font-size:11px;white-space:nowrap;color:#6b6b6b;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
   background:linear-gradient(180deg,#fbfaf8,#f1efea);
   box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.3)}
 .era svg{flex:none;width:9px;height:10px}
@@ -50,7 +50,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .wide .ln br{display:none}
 
 /* a count badge: an empty dimple at zero, a filled bead once it ticks */
-.bd{display:inline-block;flex:none;min-width:17px;height:16px;padding:0 5px;border-radius:8px;font-weight:400;font-size:10.5px;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
+.bd{display:inline-block;flex:none;min-width:17px;height:16px;padding:0 5px;border-radius:8px;font-weight:400;font-size:11px;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
   color:var(--mute);background:#f1efea;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.2),0 1px 0 #fff}
 .bd.on{color:#fff;background:var(--b,var(--ink));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(var(--shade),.3)}
 
@@ -78,36 +78,36 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .ven .hd .pip{width:7px;height:7px}
 .ven .slot{position:absolute;left:var(--tp);right:var(--tp);height:calc(var(--cell) - 3px);border-radius:7px;background:rgba(var(--shade),.05);box-shadow:inset 0 1px 2px rgba(var(--shade),.13)}
 .ven .hd span{overflow:hidden;text-overflow:ellipsis}
-.narrow .ven .hd{font-size:9.5px;gap:4px}
+.narrow .ven .hd{font-size:11px;gap:4px}
 
 /* a show: when, and what kind. its dot is its venue's colour */
 .tok{--wn:62px;height:var(--cell);opacity:0;will-change:transform,opacity}
 .tok .slab{--r:7px;inset:1.5px 0}
 .tok .pip{position:absolute;left:8px;top:calc(50% - 4.5px)}
-.tok .it{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:10.5px;line-height:1.2;color:#3d3d3d}
+.tok .it{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;line-height:1.2;color:#3d3d3d}
 .tok .it span{color:var(--mute)}
 .tok .nm{position:absolute;left:22px;top:50%;transform:translateY(-50%);right:calc(var(--wn) + 26px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.3;color:#2b2b2b}
-.tok .wn{position:absolute;right:24px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:10.5px;line-height:1.2;color:var(--mute)}
+.tok .wn{position:absolute;right:24px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;line-height:1.2;color:var(--mute)}
 .tok .wn span{color:#b0aca4}
 .tok:not(.in) .it,.tok.in .nm,.tok.in .wn{display:none}
-.narrow .tok .nm{font-size:10px;left:18px}
+.narrow .tok .nm{font-size:11px;left:18px}
 .narrow .tok{--wn:58px}
-.narrow .tok .wn{font-size:9.5px;right:8px}
+.narrow .tok .wn{font-size:11px;right:8px}
 .narrow .tok:not(.in) .kd{display:none}
 .narrow .tok:not(.in) .pip{left:6px}
 .narrow .tok .nm{right:calc(var(--wn) + 12px)}
 .tok .kd{position:absolute;right:8px;top:calc(50% - 5.5px);width:10px;height:10px;color:#a9a59d}
-.wide .tok .it{font-size:11.5px}
+.wide .tok .it{font-size:12px}
 .tok.in .kd{display:none}
-.tok.in .it{left:18px;font-size:10px}
+.tok.in .it{left:18px;font-size:11px}
 .tok.in .pip{left:7px;width:7px;height:7px;top:calc(50% - 4px)}
-.narrow .tok.in .it{font-size:9px;left:6px}
+.narrow .tok.in .it{font-size:11px;left:6px}
 .narrow .tok.in .pip{display:none}
 
 /* the filter over the list: all, or tonight */
 .flt{display:flex;gap:2px;height:20px;padding:2px;border-radius:10px;opacity:0;
   background:linear-gradient(180deg,#f1efea,#f7f6f3);box-shadow:inset 0 1px 3px rgba(var(--shade),.16),0 1px 0 #fff}
-.flt span{display:flex;align-items:center;height:16px;padding:0 8px;border-radius:8px;font-size:10.5px;white-space:nowrap;color:var(--mute)}
+.flt span{display:flex;align-items:center;height:16px;padding:0 8px;border-radius:8px;font-size:11px;white-space:nowrap;color:var(--mute)}
 .cur{width:14px;height:18px;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 1px 1.5px rgba(var(--shade),.4))}
 .cur svg{position:absolute;left:0;top:0;display:block;width:14px;height:18px;transform-origin:1px 1px}
 .cur .hand{left:-4.5px;top:-.5px;width:17px;height:19px;transform-origin:5.5px 1px}
@@ -124,10 +124,10 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg span svg{flex:none;width:11px;height:12px}
 /* the current label goes medium weight; each label keeps room for that so nothing shifts */
 .seg em{display:inline-flex;flex-direction:column;font-style:normal}
-.seg em::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg em::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:400}
 .seg:hover{color:var(--ink)}
 .seg:hover i{background:#d6d6d6}
-.seg.on{color:var(--ink);font-weight:500}
+.seg.on{color:var(--ink);font-weight:400}
 /* the first segment is the "before": hatched, not solid, and set apart from the tool's own steps */
 .seg.pre{margin-right:6px}
 .seg.pre i{background:repeating-linear-gradient(-45deg,#cdcdcd 0 1.6px,transparent 1.6px 5px)}

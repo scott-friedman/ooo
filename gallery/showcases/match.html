@@ -38,7 +38,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 
 /* the scoreboard, top of every scene: by hand on the left, the tool on the right.
    each side is a clock that fills with the time spent, and a count of what got done in that time */
-.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
+.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:12px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
 .meter svg{flex:none;display:block;width:20px;height:20px;overflow:visible}
 .meter .face{fill:#f3f1ec;stroke:rgba(var(--shade),.3);stroke-width:1}
 .meter .wedge{fill:var(--ink)}
@@ -52,7 +52,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
 .cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
-.narrow .cap{font-size:13.5px}
+.narrow .cap{font-size:13px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
 .slab{position:absolute;inset:0;border-radius:var(--r,13px);transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
@@ -68,7 +68,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
 }
 /* a count badge: it ticks as things land */
-.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:10px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
+.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:11px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
   color:var(--mute);background:rgba(var(--shade),.07)}
 .cnt.on{color:#fff;background:var(--d,var(--ink));box-shadow:inset 0 -1px 0 rgba(var(--shade),.18)}
 /* a small round mark: a tick when something is done, a cross when it is not */
@@ -97,9 +97,9 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .seg span{display:inline-block;margin-top:6px;padding-right:var(--lp,9px)}
 /* the label keeps the width of its medium-weight form, so nothing shifts when a section becomes current */
-.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:400}
 .seg:hover,.seg[aria-current="step"]{color:var(--ink)}
-.seg[aria-current="step"] span{font-weight:500}
+.seg[aria-current="step"] span{font-weight:400}
 .seg:hover i{background:#d7d7d7}
 .seg:focus-visible,.play:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px;border-radius:3px}
 /* the first section is the "before": a hatched piece, set apart by a wider gap, with a small hand in its label */
@@ -127,20 +127,20 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 @media (prefers-reduced-motion:reduce){.seg,.seg i,.play{transition:none}}
 
 /* ---------- this scene ---------- */
-.colhd{display:flex;align-items:center;gap:6px;height:20px;color:var(--mute);font-size:11.5px;line-height:20px;white-space:nowrap;opacity:0}
+.colhd{display:flex;align-items:center;gap:6px;height:20px;color:var(--mute);font-size:12px;line-height:20px;white-space:nowrap;opacity:0}
 /* the stock that the promises hold: one block per promise, as wide as its amount */
-.blbl{height:20px;font-size:11.5px;line-height:20px;white-space:nowrap;color:var(--ink);opacity:0}
+.blbl{height:20px;font-size:12px;line-height:20px;white-space:nowrap;color:var(--ink);opacity:0}
 .blk{height:12px;border-radius:4px;opacity:0;--c:#c9c3b8;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1.5px 0 rgba(var(--shade),.2),0 1px 2px rgba(var(--shade),.22)}
-.free{height:16px;border-radius:6px;border:1px dashed rgba(var(--shade),.32);font-size:10.5px;line-height:14px;text-align:center;white-space:nowrap;color:#3f7335;opacity:0}
+.free{height:16px;border-radius:6px;border:1px dashed rgba(var(--shade),.32);font-size:11px;line-height:14px;text-align:center;white-space:nowrap;color:#3f7335;opacity:0}
 .card{width:var(--cw);height:var(--ch);transform-origin:0 0;opacity:0;will-change:transform,opacity}
 .glyph{position:absolute;left:11px;top:calc(50% - 6.5px);width:10px;height:10px;border-radius:50%;
   background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
 .order .glyph{border-radius:3px}
 .txt{position:absolute;left:29px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.25}
-.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
-.txt i{display:block;font-style:normal;font-size:10.5px;color:var(--m,var(--mute))}
+.txt b{display:block;font-weight:400;font-size:12px;color:var(--ink)}
+.txt i{display:block;font-style:normal;font-size:11px;color:var(--m,var(--mute))}
 .wide .txt b{font-size:12px}.wide .txt i{font-size:11px}
-.qn{position:absolute;right:11px;top:calc(50% - 1.5px);transform:translateY(-100%);font-size:10.5px;line-height:15px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#6f6a62}
+.qn{position:absolute;right:11px;top:calc(50% - 1.5px);transform:translateY(-100%);font-size:11px;line-height:15px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#6f6a62}
 .narrow .glyph{left:8px}.narrow .txt,.narrow .lines{left:23px}.narrow .qn{right:8px}
 /* once sorted, the writing becomes two pressed-in lines */
 .lines{position:absolute;left:29px;right:16%;top:calc(50% - 1.5px);transform:translateY(-50%);opacity:0}
@@ -148,7 +148,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .lines u+u{margin-top:6px;width:64%}
 .lines u:first-child{width:44%}
 /* a promise with no order keeps an empty place for it */
-.slot{width:var(--cw);height:calc(var(--ch) - 3px);border-radius:13px;border:1px dashed rgba(var(--shade),.26);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--mute);opacity:0;z-index:0}
+.slot{width:var(--cw);height:calc(var(--ch) - 3px);border-radius:13px;border:1px dashed rgba(var(--shade),.26);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mute);opacity:0;z-index:0}
 /* checking by eye: a loupe, and the dotted line of its gaze */
 .loupe{width:26px;height:26px;opacity:0;z-index:20;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(var(--shade),.3));will-change:transform,opacity}
 .loupe svg,.gaze{display:block}
@@ -159,14 +159,14 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .score .bar{flex:none;width:var(--bw);height:7px;border-radius:4px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff;overflow:hidden}
 .score .bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p,#1a1a1a)}
 .score .why{opacity:0;color:var(--ink)}
-.narrow .score{font-size:10.5px;gap:6px}
-.tlbl{display:flex;align-items:center;justify-content:center;gap:6px;height:22px;font-size:11.5px;white-space:nowrap;color:var(--ink);opacity:0}
+.narrow .score{font-size:11px;gap:6px}
+.tlbl{display:flex;align-items:center;justify-content:center;gap:6px;height:22px;font-size:12px;white-space:nowrap;color:var(--ink);opacity:0}
 .narrow .tlbl{gap:5px;font-size:11px}
 /* what is left: a short list */
 .list{padding:3px 14px 8px;transform-origin:50% 0;z-index:8;will-change:transform,opacity}
 .list .lh,.list .li{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.list .lh{height:27px;font-size:11.5px}
-.list .li{height:24px;border-top:1px solid var(--line);font-size:11.5px;color:#3d3d3d;opacity:0}
+.list .lh{height:27px;font-size:12px}
+.list .li{height:24px;border-top:1px solid var(--line);font-size:12px;color:#3d3d3d;opacity:0}
 .list .m{margin-left:auto;color:#8a6210}
 .narrow .list{padding:3px 11px 8px}
 .narrow .list .li{font-size:11px}
@@ -591,7 +591,6 @@ function renderScene(t) {
     const n = count('bin'+j, t);
     setText(cnts[j], String(n)); cnts[j].classList.toggle('on', n > 0);
     cnts[j].style.transform = `scale(${(1 + wob('n:bin'+j, t)*2.6).toFixed(3)})`;
-    tname[j].style.fontWeight = j === 1 && todo > .5 ? 500 : 400;
   });
   const ly = at('list.y', t);
   if (show(list, at('list.o', t))) list.style.transform = `translate3d(0,${(list._y + ly*16).toFixed(2)}px,0) scale(${(1 - ly*.03).toFixed(4)})`;

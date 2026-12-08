@@ -38,7 +38,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 
 /* the scoreboard, top of every scene: by hand on the left, the tool on the right.
    each side is a clock that fills with the time spent, and a count of what got done in that time */
-.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
+.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:12px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
 .meter svg{flex:none;display:block;width:20px;height:20px;overflow:visible}
 .meter .face{fill:#f3f1ec;stroke:rgba(var(--shade),.3);stroke-width:1}
 .meter .wedge{fill:var(--ink)}
@@ -52,7 +52,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
 .cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
-.narrow .cap{font-size:13.5px}
+.narrow .cap{font-size:13px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
 .slab{position:absolute;inset:0;border-radius:var(--r,13px);transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
@@ -68,7 +68,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
 }
 /* a count badge: it ticks as things land */
-.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:10px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
+.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:11px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
   color:var(--mute);background:rgba(var(--shade),.07)}
 .cnt.on{color:#fff;background:var(--d,var(--ink));box-shadow:inset 0 -1px 0 rgba(var(--shade),.18)}
 /* a small round mark: a tick when something is done, a cross when it is not */
@@ -97,9 +97,9 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .seg span{display:inline-block;margin-top:6px;padding-right:var(--lp,9px)}
 /* the label keeps the width of its medium-weight form, so nothing shifts when a section becomes current */
-.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:400}
 .seg:hover,.seg[aria-current="step"]{color:var(--ink)}
-.seg[aria-current="step"] span{font-weight:500}
+.seg[aria-current="step"] span{font-weight:400}
 .seg:hover i{background:#d7d7d7}
 .seg:focus-visible,.play:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px;border-radius:3px}
 /* the first section is the "before": a hatched piece, set apart by a wider gap, with a small hand in its label */
@@ -127,7 +127,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 @media (prefers-reduced-motion:reduce){.seg,.seg i,.play{transition:none}}
 
 /* ---------- this scene ---------- */
-.colhd{height:20px;font-size:11.5px;line-height:20px;white-space:nowrap;color:var(--mute);opacity:0}
+.colhd{height:20px;font-size:12px;line-height:20px;white-space:nowrap;color:var(--mute);opacity:0}
 .pip{flex:none;width:8px;height:8px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
 @supports (color:color-mix(in srgb,red,blue)){
   .pip{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
@@ -136,12 +136,12 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .row{width:var(--lw);height:var(--ch);opacity:0;will-change:transform,opacity}
 .row .pip{position:absolute;left:10px;top:calc(50% - 5.5px)}
 .row .txt{position:absolute;left:25px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.22}
-.row .txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
-.row .txt i{display:block;font-style:normal;font-size:10.5px;color:#6f6c67}
+.row .txt b{display:block;font-weight:400;font-size:12px;color:var(--ink)}
+.row .txt i{display:block;font-style:normal;font-size:11px;color:#6f6c67}
 .narrow .row .pip{left:8px}
 .narrow .row .txt{left:21px}
 .narrow .row .txt b{font-size:11px}
-.narrow .row .txt i{font-size:10px}
+.narrow .row .txt i{font-size:11px}
 /* a row's copy on its way to an email, and then a line of its table.
    --flat presses it into a table cell: square corners, a hairline for an edge, no shadow */
 .tok{height:var(--cell);opacity:0;will-change:transform,opacity}
@@ -152,18 +152,18 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
     0 0 0 .5px var(--edge),
     0 calc(4px + var(--lift)*11px - var(--flat)*4px) calc(8px + var(--lift)*14px - var(--flat)*8px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc((.34 - var(--lift)*.12)*(1 - var(--flat))))}
 .tok .hl{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#fdf1c2,#f8de86);box-shadow:inset 0 -1px 0 rgba(176,128,20,.26);clip-path:inset(0 100% 0 0)}
-.tok span{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:10.5px;line-height:1.2}
+.tok span{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;line-height:1.2}
 .wide .tok span{font-size:11px}
 .tok .it{left:8px;color:#3d3d3d}
 .tok .st{right:8px;color:var(--mute)}
 /* right: one email per customer. before the tool, three of them can only wait */
-.wait{display:flex;align-items:center;gap:6px;padding:0 var(--pad);border-radius:13px;border:1.5px dashed rgba(var(--shade),.22);font-size:11.5px;white-space:nowrap;color:var(--mute);opacity:0}
-.wait .w{margin-left:auto;font-size:10.5px}
+.wait{display:flex;align-items:center;gap:6px;padding:0 var(--pad);border-radius:13px;border:1.5px dashed rgba(var(--shade),.22);font-size:12px;white-space:nowrap;color:var(--mute);opacity:0}
+.wait .w{margin-left:auto;font-size:11px}
 .wait .pip{opacity:.6}
 .narrow .wait{font-size:11px}
 .slip{transform-origin:50% 100%;will-change:transform,opacity}
 .slip .slot{position:absolute;left:var(--pad);right:var(--pad);height:calc(var(--cell) - 3px);border-radius:7px;background:rgba(var(--shade),.045);box-shadow:inset 0 1px 2px rgba(var(--shade),.12)}
-.tag{display:flex;align-items:center;gap:5px;height:var(--hh);font-size:11.5px;white-space:nowrap;opacity:0}
+.tag{display:flex;align-items:center;gap:5px;height:var(--hh);font-size:12px;white-space:nowrap;opacity:0}
 .narrow .tag{font-size:11px}
 .tag .ring{position:absolute;left:-3px;top:calc(var(--hh)/2 - 7px);width:14px;height:14px;border-radius:50%;border:1.5px solid var(--d);opacity:0}
 .tag .to{color:var(--mute)}
@@ -177,7 +177,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .narrow .chip u{display:none}
 .tbl{border-radius:3px;box-shadow:0 0 0 1px rgba(var(--shade),.2);opacity:0;pointer-events:none}
 .draft{transform-origin:50% 100%;will-change:transform,opacity}
-.snd{display:flex;align-items:center;justify-content:center;gap:5px;height:18px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px #dedcd7;color:var(--mute);font-size:10.5px;white-space:nowrap;opacity:0}
+.snd{display:flex;align-items:center;justify-content:center;gap:5px;height:18px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px #dedcd7;color:var(--mute);font-size:11px;white-space:nowrap;opacity:0}
 .snd svg{flex:none;width:9px;height:9px}
 .narrow .snd span{display:none}
 /* the pointer and its selection box */

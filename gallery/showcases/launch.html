@@ -38,7 +38,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 
 /* the scoreboard, top of every scene: by hand on the left, the tool on the right.
    each side is a clock that fills with the time spent, and a count of what got done in that time */
-.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
+.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:12px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
 .meter svg{flex:none;display:block;width:20px;height:20px;overflow:visible}
 .meter .face{fill:#f3f1ec;stroke:rgba(var(--shade),.3);stroke-width:1}
 .meter .wedge{fill:var(--ink)}
@@ -52,7 +52,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .narrow .meter{font-size:11px;gap:5px}
 /* the scene's words: one short line at a time, always in the same place, under the scoreboard */
 .cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:normal;text-wrap:balance;max-width:100%;will-change:transform,opacity}
-.narrow .cap{font-size:13.5px}
+.narrow .cap{font-size:13px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
 .slab{position:absolute;inset:0;border-radius:var(--r,13px);transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
@@ -68,7 +68,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
 }
 /* a count badge: it ticks as things land */
-.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:10px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
+.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:11px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
   color:var(--mute);background:rgba(var(--shade),.07)}
 .cnt.on{color:#fff;background:var(--d,var(--ink));box-shadow:inset 0 -1px 0 rgba(var(--shade),.18)}
 /* a small round mark: a tick when something is done, a cross when it is not */
@@ -97,9 +97,9 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .seg span{display:inline-block;margin-top:6px;padding-right:var(--lp,9px)}
 /* the label keeps the width of its medium-weight form, so nothing shifts when a section becomes current */
-.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:400}
 .seg:hover,.seg[aria-current="step"]{color:var(--ink)}
-.seg[aria-current="step"] span{font-weight:500}
+.seg[aria-current="step"] span{font-weight:400}
 .seg:hover i{background:#d7d7d7}
 .seg:focus-visible,.play:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px;border-radius:3px}
 /* the first section is the "before": a hatched piece, set apart by a wider gap, with a small hand in its label */
@@ -134,8 +134,8 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .lline{width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);opacity:0;z-index:1}
 .star{width:18px;height:18px;margin:-9px 0 0 -9px;opacity:0;z-index:5;transform-origin:50% 50%}
 .star svg{display:block;width:18px;height:18px}
-.llbl{height:16px;font-size:11.5px;line-height:16px;white-space:nowrap;color:var(--ink);opacity:0}
-.lane{display:flex;align-items:center;gap:6px;font-size:11.5px;white-space:nowrap;color:var(--ink);opacity:0}
+.llbl{height:16px;font-size:12px;line-height:16px;white-space:nowrap;color:var(--ink);opacity:0}
+.lane{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;color:var(--ink);opacity:0}
 .narrow .lane{font-size:11px;gap:5px}
 .socks{height:8px;margin-top:-4px;opacity:0;background-image:radial-gradient(circle,rgba(var(--shade),.15) 0 2.6px,transparent 3.2px);background-repeat:repeat-x;background-position:0 50%}
 /* a trip: the day an order is sent, and the day it arrives */
@@ -148,7 +148,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 @supports (color:color-mix(in srgb,red,blue)){
   .peg{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--p),#fff 32%),var(--p) 62%)}
 }
-.flag{height:16px;padding:0 6px;border-radius:8px;font-size:10px;line-height:16px;white-space:nowrap;color:#a44a37;background:#fff;opacity:0;z-index:7;box-shadow:0 0 0 .5px rgba(var(--shade),.2),0 1px 3px rgba(var(--shade),.22)}
+.flag{height:16px;padding:0 6px;border-radius:8px;font-size:11px;line-height:16px;white-space:nowrap;color:#a44a37;background:#fff;opacity:0;z-index:7;box-shadow:0 0 0 .5px rgba(var(--shade),.2),0 1px 3px rgba(var(--shade),.22)}
 .flag.amb{color:#8a6210}
 .today{width:1.5px;margin-left:-.75px;background:rgba(26,26,26,.55);opacity:0;z-index:5}
 .today::before{content:"";position:absolute;left:-3.25px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
@@ -156,25 +156,25 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .mark.sm svg{width:13px;height:13px}
 /* the rules: a card. before there is one, its place is an empty outline */
 .rules{padding:6px 12px 8px;display:flex;flex-direction:column;transform-origin:50% 100%;will-change:transform,opacity;z-index:8}
-.rrow{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px}
+.rrow{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px}
 .rrow+.rrow{border-top:1px solid var(--line)}
 .rrow .rv{margin-left:auto;color:var(--mute)}
 .rrow .rv em{font-style:normal}
 .narrow .rrow{font-size:11px;gap:5px}
 .narrow .rrow .rv em{display:none}
 .narrow .rules{padding:6px 9px 8px}
-.ph{display:grid;place-items:center;padding:0 12px;border-radius:14px;border:1.5px dashed rgba(var(--shade),.26);font-size:11.5px;line-height:15px;text-align:center;color:var(--mute);text-wrap:balance;opacity:0}
+.ph{display:grid;place-items:center;padding:0 12px;border-radius:14px;border:1.5px dashed rgba(var(--shade),.26);font-size:12px;line-height:15px;text-align:center;color:var(--mute);text-wrap:balance;opacity:0}
 .blbl{height:18px;font-size:11px;line-height:18px;text-align:center;white-space:nowrap;color:var(--mute);opacity:0}
 /* orders against the plan, one bar per customer type */
 .plan{display:flex;flex-direction:column;padding:6px 12px 8px;transform-origin:50% 100%;will-change:transform,opacity;z-index:8}
-.prow{flex:1;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:11.5px}
+.prow{flex:1;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px}
 .prow+.prow{border-top:1px solid var(--line)}
 .prow .bar{flex:1;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(var(--shade),.16) 0 4px,transparent 4px 7px);overflow:hidden}
 .prow .bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--d);box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.16)}
 .prow .of{font-variant-numeric:tabular-nums;color:var(--mute);opacity:0}
 .narrow .plan{padding:6px 9px 8px}
 .narrow .prow{font-size:11px;gap:6px}
-.key{font-size:10px;line-height:12px;white-space:nowrap;color:var(--mute);opacity:0;z-index:3}
+.key{font-size:11px;line-height:12px;white-space:nowrap;color:var(--mute);opacity:0;z-index:3}
 </style>
 </head>
 <body>
@@ -513,7 +513,6 @@ function renderScene(t) {
     pBar[gi].style.width = (at('pb'+gi, t)*100).toFixed(1) + '%'; pOf[gi].style.opacity = at('pn'+gi, t);
     const short = ORD.filter(o => o.g === gi).length !== g.plan;   // off plan either way: short (small shops) or over (online)
     pOf[gi].style.color = short ? mix(MUTE, AMBER.text, gap) : '';
-    pOf[gi].style.fontWeight = short && gap > .5 ? 500 : 400;
     pOf[gi].style.transform = short ? `scale(${(1 + gw*.3).toFixed(3)})` : '';
     prows[gi].style.opacity = short ? 1 : 1 - gap*.45;
   });

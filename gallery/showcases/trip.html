@@ -35,13 +35,13 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .stage>*{position:absolute;left:0;top:0}
 /* the step's own line, at the top of the scene */
 .say{font-size:15px;line-height:20px;letter-spacing:0;color:var(--ink);white-space:nowrap;opacity:0;z-index:8;will-change:transform,opacity}
-.narrow .say{font-size:14.5px}
+.narrow .say{font-size:15px}
 .colhd{color:var(--mute);font-size:11px;line-height:16px;white-space:nowrap;opacity:0;z-index:2;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 4px #fff,0 0 4px #fff}
-.keychip{padding:3px 10px 4px;border-radius:99px;font-size:10.5px;line-height:14px;white-space:nowrap;color:var(--mute);opacity:0;z-index:3;
+.keychip{padding:3px 10px 4px;border-radius:99px;font-size:11px;line-height:14px;white-space:nowrap;color:var(--mute);opacity:0;z-index:3;
   background:linear-gradient(180deg,#fff,#f6f4f0);
   box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e6e2da,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.26)}
 .keychip b{font-weight:400;color:var(--ink)}
-.tiny .keychip{font-size:10px;padding:3px 8px 4px}
+.tiny .keychip{font-size:11px;padding:3px 8px 4px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
 .card{transform-origin:0 0;opacity:0;will-change:transform,opacity}
@@ -55,23 +55,23 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .glyph{position:absolute;left:12px;top:calc(50% - 6px);width:9px;height:9px;border-radius:50%;
   background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.28),0 1px 0 rgba(255,255,255,.75)}
 .txt{position:absolute;left:30px;right:10px;top:calc(50% - 1px);transform:translateY(-50%);white-space:nowrap;line-height:1.3}
-.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
-.txt i{display:block;font-style:normal;font-size:10.5px;color:#77726a;overflow:hidden;text-overflow:ellipsis}
+.txt b{display:block;font-weight:400;font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.txt i{display:block;font-style:normal;font-size:11px;color:#77726a;overflow:hidden;text-overflow:ellipsis}
 .tiny .glyph{left:10px}.tiny .txt{left:26px;right:8px}
 
 /* 1 · the car and what its logs say */
 .cg{position:absolute;left:14px;top:calc(50% - 8.5px);width:30px;height:15px}
 .cg svg{display:block;width:30px;height:15px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.8))}
 .s1car .txt{left:56px}
-.met{display:grid;grid-template-columns:62px 1fr 28px;align-items:center;gap:10px;font-size:10.5px;line-height:14px;white-space:nowrap;opacity:0}
+.met{display:grid;grid-template-columns:62px 1fr 28px;align-items:center;gap:10px;font-size:11px;line-height:14px;white-space:nowrap;opacity:0}
 .met .ml{color:var(--mute)}
 .met .mv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
 .bar{height:6px;border-radius:3px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.2),0 1px 0 #fff;overflow:hidden}
 .bar b{display:block;height:100%;width:0;border-radius:3px;background:var(--p,var(--acc))}
 .tile .slab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-bottom:2.5px;text-align:center}
 .tile b{display:block;font-weight:400;font-size:15px;line-height:19px;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--ink)}
-.tile i{display:block;font-style:normal;font-size:10.5px;line-height:13px;white-space:nowrap;color:#77726a}
-.tiny .tile i{font-size:10px}
+.tile i{display:block;font-style:normal;font-size:11px;line-height:13px;white-space:nowrap;color:#77726a}
+.tiny .tile i{font-size:11px}
 
 /* the map: clay ribbons, white stops, a few town names */
 .map{display:block;overflow:visible;opacity:0;pointer-events:none;z-index:1}
@@ -80,7 +80,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .pin{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;opacity:0;z-index:2;
   box-shadow:0 0 0 .5px rgba(var(--shade),.3),0 1px 1.5px rgba(var(--shade),.32)}
 .pin.night{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-shadow:inset 0 0 0 2.2px var(--ink),0 1px 2px rgba(var(--shade),.36)}
-.lbl{font-size:10.5px;line-height:13px;color:var(--mute);white-space:nowrap;opacity:0;z-index:2;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 4px #fff,0 0 4px #fff}
+.lbl{font-size:11px;line-height:13px;color:var(--mute);white-space:nowrap;opacity:0;z-index:2;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 4px #fff,0 0 4px #fff}
 .car{width:22px;height:13px;margin:-8.5px 0 0 -11px;opacity:0;z-index:6;will-change:transform,opacity}
 .car .slab{border-radius:6px;--c:#fff;--edge:#cfc9be}
 .car .slab i{position:absolute;left:3.5px;top:2.5px;width:6px;height:5.5px;border-radius:2px 1px 1px 2px;background:rgba(var(--shade),.55)}
@@ -89,7 +89,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .pct{z-index:7;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 8px 3px}
 
 /* 2 · the plan: battery leg by leg */
-.axl{font-size:10px;line-height:12px;color:var(--mute);white-space:nowrap;opacity:0}
+.axl{font-size:11px;line-height:12px;color:var(--mute);white-space:nowrap;opacity:0}
 
 /* 3 · the follow page: a small sheet */
 .sheet{background:#fff;border-radius:var(--r);padding:4px 16px 12px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;z-index:4;
@@ -99,24 +99,24 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .fc-hd span:last-child{display:inline-flex;align-items:center;gap:6px}
 .live{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2.5px rgba(220,137,115,.18)}
 .fc-town{height:34px;padding-top:5px;justify-content:space-between}
-.fc-town b{font-weight:400;font-size:13.5px;letter-spacing:0;color:var(--ink)}
-.fc-town span{font-size:10.5px;color:var(--mute)}
+.fc-town b{font-weight:400;font-size:13px;letter-spacing:0;color:var(--ink)}
+.fc-town span{font-size:11px;color:var(--mute)}
 .sheet .met{opacity:1;height:24px;grid-template-columns:42px 1fr 30px}
-.fc-st{height:26px;padding-top:4px;justify-content:space-between;font-size:10.5px;color:var(--mute)}
-.pill{display:inline-flex;align-items:center;height:18px;padding:0 9px 1px;border-radius:99px;font-size:10.5px;white-space:nowrap;
+.fc-st{height:26px;padding-top:4px;justify-content:space-between;font-size:11px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;height:18px;padding:0 9px 1px;border-radius:99px;font-size:11px;white-space:nowrap;
   color:var(--fg,#6f6a62);background:var(--pb,#f4f2ed);box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.07)}
 
 /* 4 · chat on the left, the car's queue on the right */
 .bub{opacity:0;transform-origin:0 100%;z-index:3}
-.bub .who{display:block;padding-left:4px;font-size:10px;line-height:15px;color:var(--mute);white-space:nowrap}
+.bub .who{display:block;padding-left:4px;font-size:11px;line-height:15px;color:var(--mute);white-space:nowrap}
 .bub p{display:inline-block;margin:0;padding:5px 10px 6px;border-radius:var(--r) var(--r) var(--r) 4px;font-size:11px;line-height:14px;white-space:nowrap;color:var(--ink);
   background:linear-gradient(180deg,#faf9f6,#f1efea);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 6px -3px rgba(var(--shade),.26)}
 .bub.me{transform-origin:100% 100%}
 .bub.me p{border-radius:var(--r) var(--r) 4px var(--r);color:#fff;background:linear-gradient(180deg,#3a3835,#1f1e1d);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 #000,0 3px 6px -3px rgba(var(--shade),.42)}
-.tiny .bub p{padding:5px 8px 6px;font-size:10.5px}
-.tag{position:absolute;right:8px;top:-11px;height:16px;padding:0 7px;border-radius:99px;font-size:10px;line-height:16px;white-space:nowrap;
+.tiny .bub p{padding:5px 8px 6px;font-size:11px}
+.tag{position:absolute;right:8px;top:-11px;height:16px;padding:0 7px;border-radius:99px;font-size:11px;line-height:16px;white-space:nowrap;
   color:var(--tf,var(--acc-deep));background:var(--tb,#fff);box-shadow:0 0 0 .5px rgba(var(--shade),.2),0 1px 2px rgba(var(--shade),.2)}
 
 @supports (color:color-mix(in srgb,red,blue)){
@@ -136,11 +136,11 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .seg .knob{position:absolute;left:-6px;top:-3px;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 2px 4px -1px rgba(var(--shade),.5);opacity:0;pointer-events:none;will-change:transform}
 .seg[aria-current="step"] .knob{opacity:1}
 .seg .lb{display:block;padding:6px 7px 0 0;font-size:14px;line-height:18px;white-space:nowrap}
-.seg .lb::after{content:attr(data-l);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:500}   /* keeps the width of the medium weight, so nothing shifts */
+.seg .lb::after{content:attr(data-l);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:400}   /* keeps the width of the medium weight, so nothing shifts */
 .seg:hover{color:#4a4a4a}
 .seg:hover .trk{background:#d8d8d8}
 .seg[aria-current="step"]{color:var(--ink)}
-.seg[aria-current="step"] .lb{font-weight:500}
+.seg[aria-current="step"] .lb{font-weight:400}
 .pp{flex:none;display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:50%;cursor:pointer;color:#4a4742;-webkit-tap-highlight-color:transparent;transition:color .2s ease;
   background:linear-gradient(180deg,#fbfaf8,#f1efea);
   box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 .5px #e2ded6,0 4px 7px -4px rgba(var(--shade),.4)}
