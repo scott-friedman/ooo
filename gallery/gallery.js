@@ -25,10 +25,9 @@ const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches; // a mous
 const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.localeCompare(a.date));
 
 // ---------- tiles ----------
-// A spotlight item (the resume) sits first in the grid with a soft glow and its label showing,
-// until this browser has opened it once; then it shuffles like the rest.
-const seenKey = it => `seen:${it.id}`;
-const spotOn = it => it.spotlight && !localStorage.getItem(seenKey(it));
+// The spotlight item (the resume) always sits first in the grid, through every shuffle, with a soft
+// glow and its label showing: it's the main thing on the site (Scott 12/8)
+const spotOn = it => !!it.spotlight;
 const pinSpot = list => { const s = list.find(spotOn); return s ? [s, ...list.filter(x => x !== s)] : list; };
 const tile = (it, opts = {}) => {
   const sub = it.kind === 'place' ? it.where : it.spotlight ? 'open to work' : ''; // same as the open view: name, then place
@@ -375,7 +374,6 @@ function open(i) {
   const seq = ++panelSeq;
   endShowcase();
   detailMode = 'item';
-  if (spotOn(it)) { localStorage.setItem(seenKey(it), '1'); view.querySelector(`.tile[data-id="${CSS.escape(it.id)}"]`)?.classList.remove('spot'); }
   det.classList.remove('is-page');
   panelsMod?.stopPanels();
   panelEl.textContent = '';
