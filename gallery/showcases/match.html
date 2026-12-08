@@ -7,13 +7,15 @@
 <style>
 /*
 VOICE   quiet, gallery-plain. the clay slabs are the only colour.
-IDEA    a sorting bench. before: a hand checks one quote against the orders, one at a time.
-        now: one click. every slab is pulled, paired, scored and dropped into one of three dishes.
-WORDS   in the scene, one word or short line at a time, next to the thing it describes.
-MOTION  one clock drives everything. slow enough to read; the hand is slow, the tool is quick.
-PLAYER  right under the stage, set off by a hairline: one timeline bar with a knob, cut into six sections sized by their time,
-        each with its label under it. click a section to go there. pause / play at the right.
-        nothing else is in this file. the page that embeds it shows the name and the why.
+IDEA    a bench of promises. customers say ahead of time what they will order, and stock is held for each promise.
+        before: a loupe checks one promise against the real orders, one at a time, while the clock runs.
+        now: every pair is found at once, scored, and sorted into three dishes. the stale promises let go of their stock.
+WORDS   plain ones, for someone who has never done this job. one short line at a time, always in the same place.
+SCORE   top of the stage: two clocks. the left one fills while the work is done by hand, the right one while the tool does it.
+        next to each, how much got done in that time.
+MOTION  one clock drives everything, so pause and the timeline are just a seek. the hand is slow, the tool is quick.
+PLAYER  right under the stage: one timeline bar with a knob, cut into sections sized by their time, each with its label under it.
+        click a section to go there. pause / play at the right. the page that embeds this shows the name and the why.
 */
 :root{
   color-scheme:light;
@@ -24,126 +26,69 @@ PLAYER  right under the stage, set off by a hairline: one timeline bar with a kn
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
 body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
 
-.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:560px;margin:0 auto;padding:16px 20px 13px}
-.sc.narrow{padding:12px 16px 11px}
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:560px;margin:0 auto;padding:14px 20px 12px}
+.sc.narrow{padding:12px 16px 10px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- stage ---------- */
 .stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 8px;user-select:none;-webkit-user-select:none}
-.stage>*{position:absolute;left:0;top:0}
-.colhd{color:var(--mute);font-size:12px;line-height:16px;white-space:nowrap;opacity:0}
-.colhd.r{width:var(--cw);text-align:right}
-/* a scene line: one short sentence, set next to what it describes */
-.say{margin:0;font-size:13.5px;line-height:18px;color:var(--ink);opacity:0;z-index:9;pointer-events:none;text-wrap:balance}
-.narrow .say{font-size:13px;line-height:17px}
-/* a small clay chip in the top-left corner: "before · by hand", which flips to "now" when the tool takes over */
-.tag{padding:3px 9px 4px;border-radius:99px;font-size:11px;line-height:14px;white-space:nowrap;color:var(--ink);opacity:0;z-index:9;pointer-events:none;
-  background:linear-gradient(180deg,#fff,#f4f2ed);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 5px -2px rgba(var(--shade),.22)}
-.tag.now{color:#fff;background:var(--ink);box-shadow:0 3px 5px -2px rgba(var(--shade),.45)}
-.narrow .tag{font-size:10.5px;padding:3px 8px 4px}
-/* the "before" bench is a little washed out */
-.stage.pre .card{filter:saturate(var(--sat,1))}
-/* the one click: a round clay button, and the ring it sends out */
-.btn{width:38px;height:38px;opacity:0;z-index:4}
-.btn .cap{position:absolute;inset:0;border-radius:50%;transform-origin:50% 100%;background:linear-gradient(180deg,#fbfaf7,#efece5 70%);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -3px 0 #ddd8ce,0 0 0 .5px #ddd8ce,0 calc(5px - var(--dn,0)*3px) calc(9px - var(--dn,0)*5px) -4px rgba(var(--shade),.38)}
-.btn svg{position:absolute;left:14px;top:11.5px;width:12px;height:13px;fill:rgba(var(--shade),.34)}
-.ripbox{width:100%;height:100%;overflow:hidden;z-index:0;pointer-events:none}
-.rip{position:absolute;left:0;top:0;border-radius:50%;border:1.5px solid rgba(var(--shade),.34);opacity:0}
+/* the bench holds the whole scene. it is laid out for the real width; if the stage is too short, it scales down as one piece */
+.bench{position:absolute;left:0;top:0;transform-origin:0 0}
+.bench>*{position:absolute;left:0;top:0}
+
+/* the scoreboard, top of every scene: by hand on the left, the tool on the right.
+   each side is a clock that fills with the time spent, and a count of what got done in that time */
+.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
+.meter svg{flex:none;display:block;width:20px;height:20px;overflow:visible}
+.meter .face{fill:#f3f1ec;stroke:rgba(var(--shade),.3);stroke-width:1}
+.meter .wedge{fill:var(--ink)}
+.meter .hd{stroke:var(--ink);stroke-width:1.4;stroke-linecap:round}
+.meter .mc{display:inline-block;font-variant-numeric:tabular-nums;transform-origin:0 50%}
+.meter.b .mc{transform-origin:100% 50%}
+.meter.past{color:var(--mute)}
+.meter.past .wedge{fill:#b9b5ad}
+.meter.past .hd{stroke:#9d9991}
+.narrow .meter{font-size:11px;gap:5px}
+/* the scene's words: one short line at a time, always in the same place, under the scoreboard */
+.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
+.narrow .cap{font-size:13.5px}
+
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
-.card{width:var(--cw);height:var(--ch);transform-origin:0 0;opacity:0;will-change:transform,opacity}
-.slab{position:absolute;inset:0;border-radius:14px;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
+.slab{position:absolute;inset:0;border-radius:var(--r,13px);transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
   background:var(--c);
   box-shadow:
     inset 0 1.5px 0 rgba(255,255,255,.9),
     inset 0 -3px 0 var(--edge),
     0 0 0 .5px var(--edge),
     0 calc(4px + var(--lift)*11px) calc(8px + var(--lift)*14px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc(.34 - var(--lift)*.12))}
-.glyph{position:absolute;left:11px;top:calc(50% - 6.5px);width:10px;height:10px;border-radius:50%;
-  background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
-.order .glyph{border-radius:3px}
-.txt{position:absolute;left:30px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
-.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
-.txt i{display:block;font-style:normal;font-size:10.5px;color:var(--m,var(--mute))}
-.wide .txt b{font-size:12px}.wide .txt i{font-size:11px}
-.qn{position:absolute;right:11px;top:calc(50% - 1.5px);transform:translateY(-100%);font-size:10px;line-height:15px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#6f6a62}
-.wide .qn{right:13px;font-size:10.5px}
-.narrow .glyph{left:9px}.narrow .txt,.narrow .lines{left:25px}.narrow .qn{right:9px}
-/* a row with no order keeps an empty place for it */
-.slot{width:var(--cw);height:calc(var(--ch) - 3px);border-radius:14px;border:1px dashed rgba(var(--shade),.24);display:flex;align-items:center;justify-content:center;
-  font-size:10.5px;color:var(--mute);opacity:0;z-index:0}
-/* three stitches in the seam: customer, item, week */
-.stitch{width:7px;height:var(--ch);opacity:0;z-index:3}
-.stitch .pip{position:absolute;left:0}
-/* once sorted, the writing becomes two pressed-in lines */
-.lines{position:absolute;left:30px;right:16%;top:calc(50% - 1.5px);transform:translateY(-50%);opacity:0}
-.lines u{display:block;height:5px;border-radius:3px;background:rgba(var(--shade),.13);box-shadow:inset 0 1px 1px rgba(var(--shade),.16),0 1px 0 rgba(255,255,255,.45)}
-.lines u+u{margin-top:6px;width:64%}
-.lines u:first-child{width:44%}
-
-/* the manual beat: a hand, the line of its gaze, and a verdict for each order it checks */
-.hand{width:24px;height:24px;opacity:0;z-index:20;transform-origin:8px 2px;pointer-events:none;
-  filter:drop-shadow(0 2px 2px rgba(var(--shade),.3));will-change:transform,opacity}
-.hand svg,.chip svg,.link{display:block}
-.link{overflow:visible;opacity:0;z-index:6;pointer-events:none}
-.chip{width:14px;height:14px;border-radius:50%;background:#fff;opacity:0;z-index:7;
-  box-shadow:0 0 0 .5px rgba(var(--shade),.28),0 1px 2px rgba(var(--shade),.26)}
-.chip svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.chip.yes{background:var(--ink);box-shadow:0 1px 2px rgba(var(--shade),.4)}
-.chip.yes svg{stroke:#fff}
-
-.pip{width:7px;height:7px;border-radius:50%;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.26),0 1px 0 #fff}
-.pip b{position:absolute;inset:0;border-radius:50%;background:var(--p,#1a1a1a);box-shadow:0 1px 1.5px rgba(var(--shade),.35);transform:scale(0)}
-/* scores: a match bar and a quantity bar, each with its percent */
-.score{height:var(--ch);padding-bottom:3px;display:flex;flex-direction:column;justify-content:center;gap:4px;opacity:0}
-.met{display:grid;grid-template-columns:33px 1fr 31px;align-items:center;gap:6px;height:14px;font-size:10.5px;line-height:14px;white-space:nowrap}
-.met .ml{color:var(--mute)}
-.met .mv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.bar{height:7px;border-radius:4px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff;overflow:hidden}
-.bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p,#1a1a1a)}
-.wide .met{grid-template-columns:38px 1fr 34px;gap:8px;font-size:11px}
-
+.dot{flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
 @supports (color:color-mix(in srgb,red,blue)){
   .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
-  .pip b{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--p,#1a1a1a),#fff 32%),var(--p,#1a1a1a) 62%)}
-  .bar b{background:linear-gradient(180deg,color-mix(in srgb,var(--p,#1a1a1a),#fff 22%),var(--p,#1a1a1a) 70%)}
   .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
 }
+/* a count badge: it ticks as things land */
+.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:10px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
+  color:var(--mute);background:rgba(var(--shade),.07)}
+.cnt.on{color:#fff;background:var(--d,var(--ink));box-shadow:inset 0 -1px 0 rgba(var(--shade),.18)}
+/* a small round mark: a tick when something is done, a cross when it is not */
+.mark{width:15px;height:15px;border-radius:50%;background:var(--ink);opacity:0;z-index:7;box-shadow:0 1px 2px rgba(var(--shade),.4)}
+.mark svg{display:block;width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mark.no{background:#fff;box-shadow:0 0 0 .5px rgba(var(--shade),.28),0 1px 2px rgba(var(--shade),.26)}
+.mark.no svg{stroke:var(--mute);stroke-width:1.4}
+/* the hand: the manual work that went away */
+.hand{width:24px;height:24px;opacity:0;z-index:20;transform-origin:8px 2px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(var(--shade),.3));will-change:transform,opacity}
+.hand svg{display:block;width:24px;height:24px}
+/* a dish: things are sorted into it */
+.tray{border-radius:14px;background:linear-gradient(180deg,#f1efea,#f7f6f3);opacity:0;box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+/* a sheet of paper: a finished thing */
+.paper{background:#fff;border-radius:14px;opacity:0;box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 18px 26px -20px rgba(var(--shade),.42)}
 
-/* the three dishes */
-.tray{border-radius:16px;background:linear-gradient(180deg,#f1efea,#f7f6f3);box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
-.tlbl{display:flex;align-items:center;justify-content:center;gap:6px;height:22px;font-size:11px;white-space:nowrap;color:var(--ink)}
-.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
-/* count badges: they tick up as slabs land, and carry over to the report */
-.cnt{flex:none;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-size:10px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
-  color:var(--mute);background:rgba(var(--shade),.07);transition:background .25s ease,color .25s ease}
-.cnt.on{color:#fff;background:var(--d);box-shadow:inset 0 -1px 0 rgba(var(--shade),.18)}
-.narrow .tlbl{gap:5px;font-size:10.5px}
-
-/* the report: a sheet with three folds */
-.sheet{background:#fff;border-radius:16px;padding:4px 14px 7px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;z-index:8;
-  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 20px 26px -22px rgba(var(--shade),.4)}
-.sh-hd,.sec-hd,.row{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.sh-hd{height:30px;justify-content:space-between;font-size:11px;color:var(--mute)}
-.sec{border-top:1px solid var(--line)}
-.sec-hd{height:28px;font-size:12px}
-.sec-hd svg{flex:none;width:8px;height:8px;color:var(--mute)}
-.sec-hd .cnt{margin-left:auto}
-.sum{display:flex;gap:6px;height:30px;align-items:flex-start}
-.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 9px 1px 7px;border-radius:99px;font-size:10.5px;white-space:nowrap;font-variant-numeric:tabular-nums;
-  color:var(--fg);background:var(--bg);box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.08)}
-.narrow .sum{gap:5px}.narrow .pill{padding:0 7px 1px 6px}
-.sec-rows{height:0;overflow:hidden}
-.row{height:var(--rh,21px);padding-left:16px;font-size:11px;color:#3d3d3d}
-.row .m{margin-left:auto;height:16px;padding:0 7px;border-radius:99px;font-size:10px;line-height:16px;color:var(--fg);background:var(--bg)}
-
-/* ---------- under the stage: the timeline. a hairline sets it off as the player for the picture above. ---------- */
+/* ---------- under the stage: the timeline. a hairline sets it off as the player for the picture above ---------- */
 .copy{flex:none;margin:0;padding-top:5px;border-top:1px solid var(--line)}
 .copy p{margin:0}
 .tl{display:flex;align-items:center;gap:8px}
 .segs{position:relative;flex:1 1 0;display:flex;gap:4px}
-/* one section: a piece of the bar, and its label under the piece's left edge */
+/* one section: a piece of the bar, as wide as its share of the loop, and its label under the piece's left edge */
 .seg{flex:1 1 0;min-width:min-content;display:block;margin:0;padding:5px 0 1px;border:0;background:none;text-align:left;
   font:inherit;font-size:var(--ls,14px);line-height:18px;letter-spacing:0;color:var(--mute);white-space:nowrap;cursor:pointer;
   transition:color .2s ease;-webkit-tap-highlight-color:transparent}
@@ -178,28 +123,71 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .paused .play .i-play{display:block}
 .paused .play .i-pause{display:none}
 .still .play{display:none}
+@media (prefers-reduced-motion:reduce){.seg,.seg i,.play{transition:none}}
+
+/* ---------- this scene ---------- */
+.colhd{display:flex;align-items:center;gap:6px;height:20px;color:var(--mute);font-size:11.5px;line-height:20px;white-space:nowrap;opacity:0}
+/* the stock that the promises hold: one block per promise, as wide as its amount */
+.blbl{height:20px;font-size:11.5px;line-height:20px;white-space:nowrap;color:var(--ink);opacity:0}
+.blk{height:12px;border-radius:4px;opacity:0;--c:#c9c3b8;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1.5px 0 rgba(var(--shade),.2),0 1px 2px rgba(var(--shade),.22)}
+.free{height:16px;border-radius:6px;border:1px dashed rgba(var(--shade),.32);font-size:10.5px;line-height:14px;text-align:center;white-space:nowrap;color:#3f7335;opacity:0}
+.card{width:var(--cw);height:var(--ch);transform-origin:0 0;opacity:0;will-change:transform,opacity}
+.glyph{position:absolute;left:11px;top:calc(50% - 6.5px);width:10px;height:10px;border-radius:50%;
+  background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
+.order .glyph{border-radius:3px}
+.txt{position:absolute;left:29px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.25}
+.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
+.txt i{display:block;font-style:normal;font-size:10.5px;color:var(--m,var(--mute))}
+.wide .txt b{font-size:12px}.wide .txt i{font-size:11px}
+.qn{position:absolute;right:11px;top:calc(50% - 1.5px);transform:translateY(-100%);font-size:10.5px;line-height:15px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#6f6a62}
+.narrow .glyph{left:8px}.narrow .txt,.narrow .lines{left:23px}.narrow .qn{right:8px}
+/* once sorted, the writing becomes two pressed-in lines */
+.lines{position:absolute;left:29px;right:16%;top:calc(50% - 1.5px);transform:translateY(-50%);opacity:0}
+.lines u{display:block;height:5px;border-radius:3px;background:rgba(var(--shade),.13);box-shadow:inset 0 1px 1px rgba(var(--shade),.16),0 1px 0 rgba(255,255,255,.45)}
+.lines u+u{margin-top:6px;width:64%}
+.lines u:first-child{width:44%}
+/* a promise with no order keeps an empty place for it */
+.slot{width:var(--cw);height:calc(var(--ch) - 3px);border-radius:13px;border:1px dashed rgba(var(--shade),.26);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--mute);opacity:0;z-index:0}
+/* checking by eye: a loupe, and the dotted line of its gaze */
+.loupe{width:26px;height:26px;opacity:0;z-index:20;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(var(--shade),.3));will-change:transform,opacity}
+.loupe svg,.gaze{display:block}
+.gaze{overflow:visible;opacity:0;z-index:6;pointer-events:none}
+.scan{border-radius:12px;background:linear-gradient(180deg,rgba(var(--shade),0),rgba(var(--shade),.09));opacity:0;z-index:8;pointer-events:none}
+/* how well a pair matches: a bar and one or two words */
+.score{height:var(--ch);padding-bottom:3px;display:flex;align-items:center;gap:8px;font-size:11px;white-space:nowrap;opacity:0}
+.score .bar{flex:none;width:var(--bw);height:7px;border-radius:4px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff;overflow:hidden}
+.score .bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p,#1a1a1a)}
+.score .why{opacity:0;color:var(--ink)}
+.narrow .score{font-size:10.5px;gap:6px}
+.tlbl{display:flex;align-items:center;justify-content:center;gap:6px;height:22px;font-size:11.5px;white-space:nowrap;color:var(--ink);opacity:0}
+.narrow .tlbl{gap:5px;font-size:11px}
+/* what is left: a short list */
+.list{padding:3px 14px 8px;transform-origin:50% 0;z-index:8;will-change:transform,opacity}
+.list .lh,.list .li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.list .lh{height:27px;font-size:11.5px}
+.list .li{height:24px;border-top:1px solid var(--line);font-size:11.5px;color:#3d3d3d;opacity:0}
+.list .m{margin-left:auto;color:#8a6210}
+.narrow .list{padding:3px 11px 8px}
+.narrow .list .li{font-size:11px}
 </style>
 </head>
 <body>
 <figure class="sc" id="sc">
-  <div class="stage" id="stage" aria-hidden="true">
-    <noscript><p class="say" style="position:static;opacity:1">only what needs action</p></noscript>
-  </div>
+  <div class="stage" id="stage" aria-hidden="true"><div class="bench" id="bench"></div></div>
 
   <figcaption class="copy">
     <div class="tl">
       <div class="segs" id="rail" role="group" aria-label="sections">
         <button type="button" class="seg was" aria-current="step"><i><b></b></i><span data-t="before"><svg class="hg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/></svg>before</span></button>
-        <button type="button" class="seg"><i><b></b></i><span data-t="one click">one click</span></button>
-        <button type="button" class="seg"><i><b></b></i><span data-t="match">match</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="compare">compare</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="score">score</span></button>
         <button type="button" class="seg"><i><b></b></i><span data-t="sort">sort</span></button>
-        <button type="button" class="seg"><i><b></b></i><span data-t="report">report</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="release">release</span></button>
         <i class="knob" id="knob" aria-hidden="true"></i>
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: before, a hand checks one quote against the orders. then one click pulls every quote and order. they are matched, scored and sorted. the report shows only what needs action.</p>
+    <p class="sr">the animation: customers promise orders ahead of time, and stock is held for each promise. before, each promise was checked against the real orders by eye, one at a time. the tool compares them all at once, scores each match and sorts them into matched, to check and stale. the stale promises release their stock, and a short list is left to check.</p>
   </figcaption>
 </figure>
 
@@ -207,45 +195,11 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 (() => {
 'use strict';
 
-/* ---------- data: generic on purpose ---------- */
-const Q = [
-  {a:'account a', i:'item 41', w:'wk 32', n:20, keys:[1,1,1], qty:1,   bin:0, note:'matched'},
-  {a:'account b', i:'item 07', w:'wk 32', n:10, keys:[1,1,1], qty:1,   bin:0, note:'matched'},
-  {a:'account c', i:'item 18', w:'wk 33', n:20, keys:[1,1,1], qty:.75, bin:1, note:'qty 75%'},
-  {a:'account a', i:'item 23', w:'wk 33', n:30, keys:[1,1,0], qty:1,   bin:1, note:'week off'},
-  {a:'account d', i:'item 12', w:'wk 29', n:40, keys:[0,0,0], qty:0,   bin:2, note:'no order'},
-];
-/* orders arrive in a different order, so the match has to find them */
-const O = [
-  {q:1, a:'account b', i:'item 07', w:'wk 32', n:10},
-  {q:3, a:'account a', i:'item 23', w:'wk 34', n:30},
-  {q:0, a:'account a', i:'item 41', w:'wk 32', n:20},
-  {q:2, a:'account c', i:'item 18', w:'wk 33', n:15},
-];
-const HR = 2;                                 // the order the hand ends up finding for quote 0, after checking rows 0 and 1
-const BINS = [
-  {name:'close',       tone:[188,220,180], deep:'#79b06c', ink:[92,150,80],  soft:'#e7f1e3', text:'#3f7335'},
-  {name:'investigate', tone:[244,213,144], deep:'#dfa635', ink:[206,146,28], soft:'#faedcb', text:'#8a6210'},
-  {name:'past due',    tone:[240,171,156], deep:'#d96f5a', ink:[205,96,76],  soft:'#f9e1da', text:'#a44a37'},
-];
-const CLAY = [244,242,237], STONE = [224,222,217], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], MISS = [190,126,18];
-const TUCK = 6;                               // how far an order peeks out from under its quote
-
-/* ---------- clock ---------- */
-const S = [0, 5950, 10900, 15400, 20300, 26300, 32900]; // section starts: before (by hand), one click, match, score, sort, report; the last is the loop length
-const N = S.length - 1, T = S[N];
-const X = T - 900;                            // where the last step starts to clear
-const REST = [5400, 10200, 14800, 19600, 25600, 31200]; // a settled frame for each section
-/* the scene lines. each stays at least 1.2 s + 0.3 s per word. */
-const SAY = [
-  'matched: customer, item, week',
-  'scored',
-  'sorted',
-  'only what needs action',
-];
+const sc = document.getElementById('sc'), stage = document.getElementById('stage'), bench = document.getElementById('bench');
 
 /* ---------- tiny timeline: every value is a pure function of time ---------- */
 const E = {
+  lin: p => p,
   inQ: p => p*p,
   outQ: p => 1-(1-p)*(1-p),
   out3: p => 1-Math.pow(1-p,3),
@@ -253,12 +207,9 @@ const E = {
   io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
   back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
 };
-const tracks = Object.create(null), hits = Object.create(null);
-const init = (k,v) => { tracks[k] = {v, segs:[]}; };
-const to = (k,t0,dur,v,e=E.out3) => {
-  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
-  tr.segs.push({t0, t1:t0+dur, a:0, b:v, e});
-};
+const tracks = Object.create(null), hits = Object.create(null), ticks = Object.create(null);
+const init = (k,v) => { (tracks[k] || (tracks[k] = {v, segs:[]})).v = v; };
+const to = (k,t0,dur,v,e=E.out3) => { (tracks[k] || (tracks[k] = {v:0, segs:[]})).segs.push({t0, t1:t0+dur, a:0, b:v, e}); };
 const seal = () => { for (const k in tracks) { const tr = tracks[k]; tr.segs.sort((x,y) => x.t0 - y.t0); let a = tr.v; for (const s of tr.segs) { s.a = a; a = s.b; } } };
 const at = (k,t) => {
   const tr = tracks[k]; if (!tr) return 0;
@@ -267,184 +218,388 @@ const at = (k,t) => {
   return v;
 };
 /* a hit is a damped wobble: clay that gives, then recovers */
-let calm = false;                             // settled frames skip the wobble
 const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
 const wob = (k,t) => {
-  const h = hits[k]; if (!h || calm) return 0;
+  const h = hits[k]; if (!h) return 0;
   let v = 0;
   for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
   return v;
 };
-const lands = [[],[],[]];
+/* a counter is a list of moments; its badge bumps on each one */
+const tick = (k,t0,d=1) => { (ticks[k] || (ticks[k] = [])).push({t0, d}); hit('n:'+k, t0, .09); };
+const count = (k,t) => { const a = ticks[k]; let n = 0; if (a) for (const x of a) if (t >= x.t0) n += x.d; return n; };
+/* common moves: a slab drops in, a slab lifts while it travels, a line of words comes and goes */
+const drop = (k,t0) => { to(k+'.o', t0, 180, 1); to(k+'.p', t0, 340, 1, E.inQ); hit(k, t0+340, .11); };
+const lift = (k,t0,dur) => { to(k+'.l', t0, dur*.42, 1, E.outQ); to(k+'.l', t0+dur*.48, dur*.52, 0, E.inQ); };
+const press = (k,t0) => { to(k, t0-90, 90, 1, E.outQ); to(k, t0+40, 220, 0, E.out3); };
+
+/* ---------- small helpers ---------- */
+const lerp = (a,b,k) => a + (b-a)*k;
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+const mix = (a,b,k) => rgb(mixA(a,b,k));
+const along = (A, p, arcs) => {
+  const n = Math.max(0, Math.min(Math.floor(p), A.length-2)), f = clamp(p - n), a = A[n], b = A[n+1];
+  return {x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) - Math.sin(Math.PI*f)*((arcs && arcs[n]) || 0), s: lerp(a.s == null ? 1 : a.s, b.s == null ? 1 : b.s, f), w: lerp(a.w || 0, b.w || 0, f)};
+};
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; bench.appendChild(d); return d; };
+const place = (e,x,y) => { e.style.transform = `translate3d(${(+x).toFixed(2)}px,${(+y).toFixed(2)}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; };
+const show = (e,o) => { e.style.opacity = o; e.style.visibility = o > 0 ? 'visible' : 'hidden'; return o > 0; };
+const squash = (e,w,kx=.42) => { e.style.transform = `scale(${(1 + w*kx).toFixed(4)},${(1 - w).toFixed(4)})`; };
+const setText = (e,s) => { if (e._s !== s) { e._s = s; e.textContent = s; } };
+const CLAY = [244,242,237], STONE = [226,224,219], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], PAPER = [251,250,247];
+const GREEN = {tone:[188,220,180], deep:[121,176,108], text:[63,115,53]}, AMBER = {tone:[244,213,144], deep:[223,166,53], text:[138,98,16]}, RED = {tone:[240,171,156], deep:[217,111,90], text:[164,74,55]};
+const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v2.7M14 10v1.7M18 11v1" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const YES = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M4.4 7.8 6.6 10l4.1-4.6"/></svg>', NO = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M5 5l5 5M10 5l-5 5"/></svg>';
+
+/* ---------- the top of every scene: the scoreboard and the line of words ---------- */
+const TOP = 52;                               // the height they take
+const clock = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="face" cx="10" cy="10" r="9"/><path class="wedge" d=""/><line class="hd" x1="10" y1="10" x2="10" y2="3.6"/></svg>';
+let mA, mB, caps = [], topParts = null;
+function mountTop() {
+  mA = el('meter', `<span class="ml">by hand</span>${clock}<span class="mc"></span>`);
+  mB = el('meter b', `<span class="ml">the tool</span>${clock}<span class="mc"></span>`);
+  caps = CAPS.map(c => el('cap', c[0]));
+  topParts = [mA, mB].map(m => ({m, wedge: m.querySelector('.wedge'), hd: m.querySelector('.hd'), mc: m.querySelector('.mc')}));
+  const T = S[S.length-1], X = T - 700;
+  /* the scoreboard: the left clock runs while the hand works. when the tool takes over it goes quiet, and the right one starts */
+  to('top.o', 250, 400, 1); to('top.o', X, 350, 0);
+  to('flip', S[1], 500, 1, E.io3); to('flip', X + 300, 300, 0);
+  to('mB.o', S[1] + 120, 380, 1, E.back); to('mB.o', X, 350, 0);
+  CAPS.forEach((c,i) => { to('cap'+i, c[1], 420, 1); to('cap'+i, c[2], 300, 0, E.inQ); });
+}
+function layoutTop(W) {
+  place(mA, 0, 0);
+  setText(topParts[1].mc, METER.total + ' of ' + METER.total);
+  topParts[1].x = W - mB.offsetWidth;
+  topParts[1].mc._s = null;
+}
+const wedgePath = a => {
+  if (a <= 0.002) return '';
+  if (a >= .999) return 'M10 10m-6.6 0a6.6 6.6 0 1 0 13.2 0a6.6 6.6 0 1 0-13.2 0';
+  const r = 6.6, th = a*Math.PI*2, x = 10 + r*Math.sin(th), y = 10 - r*Math.cos(th);
+  return `M10 10V${10 - r}A${r} ${r} 0 ${a > .5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`;
+};
+let lastSat = null;
+function renderTop(t) {
+  const o = at('top.o', t), flip = at('flip', t);
+  ['A','B'].forEach((k,n) => {
+    const p = topParts[n], a = at('dial'+k, t), w = wob('n:'+k, t);
+    p.m.style.opacity = n ? Math.min(o, clamp(at('mB.o', t))) : o;
+    if (n) p.m.style.transform = `translate3d(${p.x.toFixed(2)}px,0,0) scale(${(.8 + .2*at('mB.o', t)).toFixed(3)})`;
+    else p.m.classList.toggle('past', flip > .5);
+    const d = wedgePath(a);
+    if (p._d !== d) { p._d = d; p.wedge.setAttribute('d', d); p.hd.setAttribute('transform', `rotate(${(a*360).toFixed(1)} 10 10)`); }
+    setText(p.mc, count(k, t) + ' of ' + METER.total);
+    p.mc.style.transform = `scale(${(1 + w).toFixed(3)})`;
+  });
+  /* the "before" is a little washed out; the colour comes back when the tool takes over */
+  const sat = flip < .996 ? `saturate(${(.55 + .45*flip).toFixed(3)})` : '';
+  if (sat !== lastSat) { lastSat = sat; bench.style.filter = sat; }
+  caps.forEach((e,i) => {
+    const v = at('cap'+i, t);
+    if (show(e, v)) place(e, 1, 27 + (1 - v)*5);
+  });
+}
+
+/* ---------- data: generic on purpose ---------- */
+const P = [                                   // what customers said they would order
+  {c:'customer a', i:'item 41', w:'wk 32', n:20, bin:0, v:1,   why:'same'},
+  {c:'customer b', i:'item 07', w:'wk 32', n:10, bin:0, v:1,   why:'same'},
+  {c:'customer c', i:'item 18', w:'wk 33', n:20, bin:1, v:.75, why:'smaller amount', miss:2},
+  {c:'customer a', i:'item 23', w:'wk 33', n:30, bin:1, v:.66, why:'other week',     miss:1},
+  {c:'customer d', i:'item 12', w:'wk 29', n:40, bin:2, v:0,   why:'no order'},
+  {c:'customer b', i:'item 30', w:'wk 30', n:10, bin:2, v:0,   why:'no order'},
+];
+const O = [                                   // what they really ordered, in the order it came in
+  {p:3, w:'wk 34', n:30}, {p:1}, {p:0}, {p:2, n:15},
+].map(o => ({c:P[o.p].c, i:P[o.p].i, w:P[o.p].w, n:P[o.p].n, ...o}));
+const BINS = [{name:'matched', ...GREEN}, {name:'to check', ...AMBER}, {name:'stale', ...RED}];
+const VISITS = [[0,[0,1,2]], [1,[0,1]]];      // by eye: a promise, and the orders looked at until its own turns up
+const TUCK = 6;                               // how far an order peeks out from under its promise
+const METER = {total: P.length};
+
+/* ---------- clock ---------- */
+const S = [0, 10300, 15700, 20900, 27100, 35300];       // before, compare, score, sort, release; the last is the loop length
+const REST = [9700, 15200, 20400, 26600, 34100];       // a finished frame of each section
+const CAPS = [
+  ['each promise holds stock', 600, 2900],
+  ['checked by eye, one by one', 3300, S[1]-450],
+  ['all compared at once', S[1]+350, S[2]-350],
+  ['each match scored', S[2]+350, S[3]-350],
+  ['sorted into three piles', S[3]+350, S[4]-350],
+  ['stale promises release stock', S[4]+350, S[4]+3700],
+  ['only 2 left to check', S[4]+4100, S[5]-700],
+];
+const gazes = [];
 
 function build() {
-  const say = (k, t0, t1) => { to('say'+k, t0, 380, 1); to('say'+k, t1, 300, 0); };
-  const drop = (k, t0) => { to(k+'.o', t0, 160, 1); to(k+'.p', t0, 320, 1, E.inQ); hit(k, t0+320, .13); };
+  const X = S[5] - 700;
+  /* the bench: the stock on hold, the promises, the real orders */
+  to('bar.o', 150, 400, 1); to('hp', 150, 400, 1); to('ho', 1400, 400, 1);
+  P.forEach((p,i) => { drop('p'+i, 200 + i*160); to(`blk${i}.o`, 520 + i*160, 300, 1); hit('blk'+i, 560 + i*160, .2); });   // a promise lands, and its block of stock is put on hold
+  O.forEach((o,r) => drop('o'+r, 1500 + r*110));
 
-  /* the corner chip: "before · by hand" through the hand beat. it flips to "now" as the tool takes over, stays about 1.5 s, then fades.
-     the before bench is 40% less saturated; the colour comes back at the flip. */
-  to('tagA.o', 150, 350, 1); init('tagA.s', 1); to('tagA.s', S[1], 170, 0, E.inQ);
-  init('tagB.o', 1); to('tagB.s', S[1]+170, 260, 1, E.back); to('tagB.o', S[1]+1700, 300, 0);
-  init('sat', .6); to('sat', S[1], 300, 1);
-
-  /* 1 · by hand. one quote and the orders are on the bench. a hand checks the orders one at a time,
-         slowly: no, no, yes, and drags the match over. about 3.3 s for one pair. */
-  init('q0.p', 1); O.forEach((o,r) => init(`o${r}.p`, 1));
-  init('pre.y', 1); to('pre.y', 100, 650, 0);
-  init('pre.row', 1); to('pre.row', 6350, 0, 0);     // in this scene the orders sit one row lower, so the pair made by hand covers nothing
-  to('q0.o', 100, 400, 1); O.forEach((o,r) => to(`o${r}.o`, 180 + r*70, 400, 1));
-  const a = 1050;
-  to('hand.o', a, 300, 1); to('hand.in', a, 380, 1);
-  to('q0.l', a, 300, .55);
-  const mv = [a+450, a+1300, a+2150];
-  mv.forEach((t0,n) => to('hand.p', t0, 400, n+1, E.io3));
-  to('link', a+500, 300, 1);
-  [0,1].forEach(r => {
-    const t0 = mv[r] + 330;
-    to(`o${r}.l`, t0, 200, .5); to(`o${r}.l`, t0+520, 260, 0);
-    to(`chip${r}`, t0+170, 300, 1, E.back);
-    hit(`o${r}.x`, t0+180, .1);
-  });
-  const tm = mv[2] + 330, td = tm + 520;
-  to(`o${HR}.l`, tm, 200, .6); to(`chip${HR}`, tm+170, 300, 1, E.back);
-  init('hand.s', 1); to('hand.s', td-80, 90, .9); to('hand.s', td+700, 160, 1);
-  to('link', td-20, 200, 0); [0,1,HR].forEach(r => to(`chip${r}`, td, 200, 0));
-  to(`o${HR}.l`, td, 240, 1, E.outQ); to(`o${HR}.l`, td+420, 300, 0, E.inQ);
-  to(`o${HR}.p`, td, 700, 2, E.io3);
-  hit('q0', td+680, .07); hit(`o${HR}`, td+700, .05);
-  to('q0.l', td+700, 300, 0, E.inQ);
-  /* the bench clears */
-  to('q0.o', 5800, 380, 0); O.forEach((o,r) => to(`o${r}.o`, 5800 + r*30, 380, 0));
-  to('q0.p', 6350, 0, 0); O.forEach((o,r) => to(`o${r}.p`, 6350, 0, 0));
-
-  /* 2 · one click on a clay button. a ring goes out, the dishes arrive, and both columns fill. */
-  to('hand.b', 5850, 750, 1, E.io3);
-  init('btn.y', 1); to('btn.o', 6000, 300, 1); to('btn.y', 6000, 450, 0, E.back);
-  const tp = 7150;
-  to('hand.s', tp-60, 110, .86); to('hand.s', tp+140, 220, 1);
-  to('btn.s', tp, 110, 1, E.outQ); to('btn.s', tp+150, 340, 0, E.back);
-  to('rip', tp+40, 950, 1, E.out3);
-  init('tray.y', 1); to('tray.o', tp+300, 450, 1); to('tray.y', tp+300, 650, 0);
-  to('hand.o', 7650, 300, 0); to('btn.o', 7800, 320, 0);
-  init('hq.k', 1); init('ho.k', 1);
-  to('hq', 7950, 350, 1); Q.forEach((q,i) => drop(`q${i}`, 8050 + i*110));
-  to('ho', 8950, 350, 1); O.forEach((o,r) => drop(`o${r}`, 9050 + r*110));
-  to('hq.k', 9950, 400, 0); to('ho.k', S[2] + 200, 400, 0);
-
-  /* 3 · match. every order lands beside its quote at the same moment. the line names the three keys,
-         and three stitches per pair light in turn: customer, item, week. */
-  const d0 = S[2] + 50;
-  to('ox', d0, 800, 1, E.io3);
-  O.forEach((o,r) => {
-    const t0 = d0 + o.q*35;
-    to(`o${r}.p`, t0, 800, 2, E.io3);
-    to(`o${r}.l`, t0, 340, 1, E.outQ); to(`o${r}.l`, t0+380, 400, 0, E.inQ);
-    hit(`q${o.q}`, t0+760, .07); hit(`o${r}`, t0+780, .05);
-  });
-  to('slot', d0+700, 350, 1);
-  say(0, d0+900, d0+4050);
-  const tc = [d0+1450, d0+1900, d0+2350];
-  Q.forEach((q,i) => {
-    to(`st${i}`, d0+780 + i*25, 300, 1);
-    q.keys.forEach((on,j) => { if (on) to(`pip${i}.${j}`, tc[j] + i*30, 380, 1, E.back); });
-  });
-  to('miss', tc[2]+80, 350, 1);
-
-  /* 4 · score. each order tucks under its quote. a match bar fills, then a quantity bar. then the word. */
-  const e0 = S[3] + 50;
-  to('ho', e0, 280, 0); to('slot', e0, 260, 0);
-  O.forEach((o,r) => { const t0 = e0 + 80 + o.q*35; to(`o${r}.p`, t0, 520, 3, E.io3); hit(`q${o.q}`, t0+480, .05); });
-  say(1, e0+3100, e0+4500);
-  Q.forEach((q,i) => {
-    to(`st${i}`, e0+20, 260, 0);
-    to(`s${i}.o`, e0+650 + i*40, 300, 1);
-    to(`s${i}.mv`, e0+900 + i*50, 800, Math.round(q.keys.reduce((x,y)=>x+y,0)/3*100), E.out3);
-    to(`s${i}.qo`, e0+2050 + i*50, 260, 1);
-    to(`s${i}.qv`, e0+2150 + i*50, 760, q.qty, E.out5);
-  });
-
-  /* 5 · sort. each slab takes its colour, then the pairs settle into their dishes one by one, unhurried,
-         so the bench is never empty for long. the badges count up. then the word. */
-  const f0 = S[4] + 50;
-  to('tl', f0, 400, 1);
-  to('hq', f0+700, 300, 0);
-  Q.forEach((q,i) => {
-    const tk = f0 + 100 + i*90, tf = f0 + 1000 + i*420, r = O.findIndex(o => o.q === i);
-    const who = [`q${i}`].concat(r >= 0 ? [`o${r}`] : []);
-    who.forEach((k,n) => {
-      to(`${k}.k`, tk, 450, 1, E.io3);
-      to(`${k}.p`, tf, 1000, n ? 4 : 2, E.io3);
-      to(`${k}.l`, tf, 420, 1, E.outQ); to(`${k}.l`, tf+460, 540, 0, E.inQ);
-      hit(k, tf+1000, .13);
+  /* 1 · before: a loupe goes from a promise to each order in turn. no, no, yes. slow on purpose */
+  let t = 3000, idx = 0;
+  to('lp.o', t-250, 300, 1);
+  VISITS.forEach(([pi, rows], h) => {
+    if (h) { to('lp.p', t, 480, ++idx, E.io3); t += 640; }
+    const g = {pi, t0: t, t1: 0}; gazes.push(g);
+    rows.forEach((r,n) => {
+      to('lp.p', t, 480, ++idx, E.io3);
+      const ta = t + 520, yes = n === rows.length - 1;
+      to(`ch${h}.${n}`, ta, 300, 1, E.back);
+      if (yes) { to('pt'+pi, ta+260, 320, 1, E.back); tick('A', ta+260); hit('p'+pi, ta+260, .06); hit('o'+r, ta, .06); }
+      else hit(`o${r}.x`, ta, .08);
+      t = ta + (yes ? 760 : 400);
     });
-    hit(`q${i}`, tk+40, .045);
-    to(`s${i}.o`, tf-120, 240, 0);
-    to(`q${i}.x`, tf+80, 380, 1);
-    hit(`tray${q.bin}`, tf+1000, 1);
-    lands[q.bin].push(tf+1000);
+    rows.forEach((r,n) => to(`ch${h}.${n}`, t, 200, 0));
+    g.t1 = t; t += 120;
   });
-  say(2, f0+3600, f0+5600);
+  to('lp.o', t, 300, 0);
+  to('dialA', 2800, S[1] - 3400, .9, E.lin);
 
-  /* 6 · report. a sheet rises over the filled dishes and opens fold by fold. then the last line holds for about 3 s.
-         if the stage is too short for both, the dishes clear first (clrA); otherwise the slabs clear at the end (clrB). */
-  const g0 = S[5] + 50;
-  to('clrA', g0-30, 300, 1);
-  to('clrB', X+330, 300, 1); to('tray.o', X+330, 300, 0);
-  to('sink', g0-30, 340, 1, E.inQ);
-  init('sh.y', 1);
-  to('sh.o', g0, 350, 1); to('sh.y', g0, 800, 0, E.out5);
-  [0,1,2].forEach(j => { to(`sum${j}`, g0+500 + j*110, 360, 1, E.back); to(`sec${j}`, g0+1150 + j*330, 520, 1, E.io3); });
-  say(3, g0+2300, X);
-  [2,1,0].forEach((j,n) => to(`sec${j}`, X + n*70, 280, 0, E.io3));
-  to('sh.o', X+320, 260, 0); to('sh.y', X+320, 300, .5, E.inQ);
-  seal();
+  /* 2 · compare: one pass over the bench, then every order lands beside its promise at the same moment */
+  const a = S[1];
+  P.forEach((p,i) => to('pt'+i, a+150, 250, 0));
+  to('tray.o', a+300, 500, 1);
+  to('scan', a+500, 900, 1, E.io3);
+  const d0 = a + 1400;
+  to('ox', d0, 800, 1, E.io3);
+  O.forEach((o,r) => { const t0 = d0 + o.p*40; to(`o${r}.p`, t0, 800, 2, E.io3); lift('o'+r, t0, 800); hit('p'+o.p, t0+770, .07); hit('o'+r, t0+790, .05); });
+  to('slot', d0+700, 350, 1);
+  P.forEach((p,i) => { const tt = d0 + 950 + i*60; to('pt'+i, tt, 320, 1, E.back); tick('B', tt); });
+  to('miss', d0+1900, 400, 1);
+  to('dialB', a+500, 2200, .08, E.lin);
+
+  /* 3 · score: each order tucks under its promise. a bar fills, then a word says why */
+  const b = S[2];
+  to('ho', b, 280, 0); to('slot', b, 260, 0);
+  O.forEach((o,r) => { const t0 = b + 80 + o.p*35; to(`o${r}.p`, t0, 520, 3, E.io3); hit('p'+o.p, t0+480, .05); });
+  P.forEach((p,i) => {
+    to('pt'+i, b, 220, 0);
+    to(`s${i}.o`, b+650 + i*50, 300, 1);
+    to(`s${i}.v`, b+950 + i*110, 800, p.v, E.out3);
+    to(`s${i}.w`, b+1550 + i*110, 320, 1);
+  });
+
+  /* 4 · sort: each pair takes its colour, and so does its block of stock. then they settle into the dishes one by one */
+  const c = S[3];
+  to('hp', c+700, 300, 0);
+  P.forEach((p,i) => {
+    const tk = c + 150 + i*90, tf = c + 1150 + i*480, r = O.findIndex(o => o.p === i);
+    ['p'+i].concat(r >= 0 ? ['o'+r] : []).forEach((k,n) => {
+      to(k+'.k', tk, 450, 1, E.io3);
+      to(k+'.p', tf, 1000, n ? 4 : 2, E.io3); lift(k, tf, 1000); hit(k, tf+1000, .12);
+    });
+    to(`blk${i}.k`, tk, 450, 1, E.io3); hit('blk'+i, tk+60, .12);
+    to(`s${i}.o`, tf-120, 240, 0);
+    to(`p${i}.x`, tf+80, 380, 1);
+    tick('bin'+p.bin, tf+1000); hit('tray'+p.bin, tf+1000, 1);
+  });
+
+  /* 5 · release: the stale promises go, and the stock they held is free again. what is left is a short list */
+  const d = S[4];
+  to('rise', d+150, 950, 1, E.io3);           // the dishes come up to the stock bar, so the two can be read together
+  P.forEach((p,i) => {
+    if (p.bin !== 2) return;
+    const t0 = d + 1700 + (i - 4)*550;
+    to(`p${i}.g`, t0, 520, 1, E.inQ);
+    to(`blk${i}.g`, t0+80, 560, 1, E.inQ);
+    tick('bin2', t0+380, -1);
+  });
+  to('free', d+2900, 450, 1);
+  to('todo', d+4300, 500, 1, E.io3); hit('tray1', d+4350, -1.4);
+  init('list.y', 1); to('list.o', d+4450, 400, 1); to('list.y', d+4450, 750, 0, E.out5);
+  [0,1].forEach(n => to('li'+n, d+4900 + n*260, 380, 1));
+
+  /* everything clears for the next run */
+  to('bar.o', X, 320, 0); to('free', X, 300, 0); to('tray.o', X+100, 320, 0); to('todo', X, 300, 0); to('list.o', X, 300, 0);
+  P.forEach((p,i) => { to(`p${i}.o`, X + i*25, 320, 0); to(`blk${i}.o`, X + i*20, 300, 0); });
+  O.forEach((o,r) => to(`o${r}.o`, X + o.p*25, 320, 0));
 }
 
 /* ---------- dom ---------- */
-const sc = document.getElementById('sc'), stage = document.getElementById('stage');
-const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.appendChild(d); return d; };
-const face = x => `<div class="slab"><i class="glyph"></i><div class="txt"><b>${x.a}</b><i><span>${x.i}</span> · <span>${x.w}</span></i></div><span class="qn">qty ${x.n}</span><div class="lines"><u></u><u></u></div></div>`;
-
+const face = x => `<div class="slab"><i class="glyph"></i><div class="txt"><b>${x.c}</b><i><span>${x.i}</span> · <span>${x.w}</span></i></div><span class="qn">×${x.n}</span><div class="lines"><u></u><u></u></div></div>`;
+const blbl = el('blbl', 'stock on hold'), freeEl = el('free', 'free again');
+const blks = P.map(() => el('blk'));
 const trays = BINS.map(() => el('tray'));
-const tlbls = BINS.map(b => el('tlbl', `<i class="dot" style="--d:${b.deep}"></i><span>${b.name}</span><span class="cnt" style="--d:${b.deep}">0</span>`));
-const hq = el('colhd', 'quotes'), ho = el('colhd r', 'orders');
-const rip = el('ripbox', '<div class="rip"></div>').firstChild, btn = el('btn', '<div class="cap"></div><svg viewBox="0 0 12 13"><path d="M1.2.9v11.2a.7.7 0 0 0 1.05.6l9.2-5.6a.7.7 0 0 0 0-1.2L2.25.3A.7.7 0 0 0 1.2.9z"/></svg>');
-const btnCap = btn.querySelector('.cap');
-const tagA = el('tag', 'before · by hand'), tagB = el('tag now', 'now');
-const NOORD = Q.findIndex((q,i) => !O.some(o => o.q === i));
-const slotEl = el('slot', 'no order');
-const stEls = Q.map(() => el('stitch', '<i class="pip"><b></b></i><i class="pip"><b></b></i><i class="pip"><b></b></i>'));
+const tlbls = BINS.map(b => el('tlbl', `<i class="dot" style="--d:${rgb(b.deep)}"></i><span>${b.name}</span><i class="cnt" style="--d:${rgb(b.deep)}">0</i>`));
+const hp = el('colhd', 'promised orders'), ho = el('colhd', 'real orders');
+const slots = P.map((p,i) => O.some(o => o.p === i) ? null : el('slot', 'no order'));
+const scan = el('scan');
 const oEls = O.map(o => el('card order', face(o)));
-const qEls = Q.map(q => el('card quote', face(q)));
-const sEls = Q.map(() => el('score', '<div class="met"><span class="ml">match</span><i class="bar"><b></b></i><span class="mv">0%</span></div><div class="met"><span class="ml">qty</span><i class="bar"><b></b></i><span class="mv">0%</span></div>'));
+const pEls = P.map(p => el('card promise', face(p)));
+const sEls = P.map(p => el('score', `<i class="bar"><b></b></i><span class="why">${p.why}</span>`));
 const NS = 'http://www.w3.org/2000/svg';
-const link = document.createElementNS(NS, 'svg'); link.setAttribute('class', 'link');
-const gaze = document.createElementNS(NS, 'line');
-gaze.setAttribute('stroke-width', '1.5'); gaze.setAttribute('stroke-linecap', 'round'); gaze.setAttribute('stroke-dasharray', '.1 4.5');
-link.appendChild(gaze); stage.appendChild(link);
-const chips = [0,1,HR].map(r => el(r === HR ? 'chip yes' : 'chip', r === HR
-  ? '<svg viewBox="0 0 14 14"><path d="M4 7.3l2.1 2.1L10 5.1"/></svg>'
-  : '<svg viewBox="0 0 14 14"><path d="M4.7 4.7l4.6 4.6M9.3 4.7l-4.6 4.6"/></svg>'));
-const hand = el('hand', '<svg viewBox="0 0 24 24"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v2.7M14 10v1.7M18 11v1" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/></svg>');
-const chev = '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1.2 2.6 4 5.6l2.8-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const sheet = el('sheet', `<div class="sh-hd"><span>report</span><span>${Q.length} quotes</span></div>` + BINS.map((b,j) => {
-  const rows = Q.filter(q => q.bin === j);
-  return `<div class="sec"><div class="sec-hd">${chev}<i class="dot" style="--d:${b.deep}"></i><span>${b.name}</span><span class="cnt on" style="--d:${b.deep}">${rows.length}</span></div><div class="sec-rows">${rows.map(q => `<div class="row"><span>${q.a} · ${q.i} · ${q.w}</span><span class="m" style="--bg:${b.soft};--fg:${b.text}">${q.note}</span></div>`).join('')}</div></div>`;
-}).join(''));
-sheet.querySelector('.sh-hd').insertAdjacentHTML('afterend', '<div class="sum">' + BINS.map(b => `<span class="pill" style="--bg:${b.soft};--fg:${b.text}"><i class="dot" style="--d:${b.deep}"></i>${Q.filter(q => BINS[q.bin] === b).length} ${b.name}</span>`).join('') + '</div>');
+const gaze = document.createElementNS(NS, 'svg'); gaze.setAttribute('class', 'gaze');
+const gline = document.createElementNS(NS, 'line');
+gline.setAttribute('stroke', '#8a8a8a'); gline.setAttribute('stroke-width', '1.5'); gline.setAttribute('stroke-linecap', 'round'); gline.setAttribute('stroke-dasharray', '.1 4.5');
+gaze.appendChild(gline); bench.appendChild(gaze);
+const ptEls = P.map((p,i) => el(slots[i] ? 'mark no' : 'mark', slots[i] ? NO : YES));
+const chEls = VISITS.map(([pi, rows]) => rows.map((r,n) => { const yes = n === rows.length - 1, e = el(yes ? 'mark' : 'mark no', yes ? YES : NO); e._r = r; return e; }));
+const TODO = P.filter(p => p.bin === 1);
+const list = el('paper list', `<div class="lh"><i class="dot" style="--d:${rgb(AMBER.deep)}"></i><span>to check</span><i class="cnt on" style="--d:${rgb(AMBER.deep)}">${TODO.length}</i></div>` + TODO.map(p => `<div class="li"><span>${p.c} · ${p.i}</span><span class="m">${p.why}</span></div>`).join(''));
+const lis = [...list.querySelectorAll('.li')];
+const loupe = el('loupe', '<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="11" cy="11" r="7.2" fill="rgba(255,255,255,.72)" stroke="#1a1a1a" stroke-width="1.8"/><path d="M16.4 16.4 22.6 22.6" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/></svg>');
 
 const part = (list, sel) => list.map(e => e.querySelector(sel));
-const qSlab = part(qEls,'.slab'), oSlab = part(oEls,'.slab'), qTxt = part(qEls,'.txt'), qLines = part(qEls,'.lines'), oTxt = part(oEls,'.txt');
-const qQn = part(qEls,'.qn'), oQn = part(oEls,'.qn');
-const stPips = stEls.map(e => [...e.querySelectorAll('.pip')]);
-const sMet = sEls.map(e => [...e.querySelectorAll('.met')]), sFill = sEls.map(e => [...e.querySelectorAll('.bar b')]), sVal = sEls.map(e => [...e.querySelectorAll('.mv')]);
-const cnts = part(tlbls,'.cnt'), pills = [...sheet.querySelectorAll('.pill')];
-const says = SAY.map(h => { const e = document.createElement('p'); e.className = 'say'; e.innerHTML = h; stage.appendChild(e); return e; });
-/* the words that disagree between a quote and its order, e.g. the week */
-const tok = e => { const t = e.querySelector('.txt'); return [t.querySelector('b'), ...t.querySelectorAll('i span')]; };
+const pSlab = part(pEls,'.slab'), oSlab = part(oEls,'.slab'), pTxt = part(pEls,'.txt'), oTxt = part(oEls,'.txt'), pLines = part(pEls,'.lines');
+const pQn = part(pEls,'.qn'), oQn = part(oEls,'.qn');
+const sFill = part(sEls,'.bar b'), sWhy = part(sEls,'.why'), cnts = part(tlbls,'.cnt'), tname = tlbls.map(e => e.children[1]);
+/* the words that disagree between a promise and its order: the week, or the amount */
+const tok = e => [e.querySelector('.txt b'), ...e.querySelectorAll('.txt i span'), e.querySelector('.qn')];
 const missEls = [];
-O.forEach((o,r) => Q[o.q].keys.forEach((on,j) => { if (!on) missEls.push(tok(qEls[o.q])[j], tok(oEls[r])[j]); }));
-const secRows = [...sheet.querySelectorAll('.sec-rows')], secChev = [...sheet.querySelectorAll('.sec-hd svg')];
+O.forEach((o,r) => { const m = P[o.p].miss; if (m) missEls.push(tok(pEls[o.p])[m === 2 ? 3 : 2], tok(oEls[r])[m === 2 ? 3 : 2]); });
+
+/* ---------- geometry ---------- */
+let G = null;
+const BARH = 20, HEADH = 20, LBLH = 22;
+const dims = (W, wide) => {
+  const cw = Math.round(Math.max(126, Math.min(188, W*.36))), tg = wide ? 12 : 8, trayW = (W - 2*tg)/3;
+  return {cw, tg, trayW, s: Math.min(.6, (trayW - 16)/(cw + TUCK))};
+};
+const trayHOf = (ch, s) => Math.round(2*ch*s + TUCK*s + 3*7);
+const need = (W, wide) => TOP + BARH + 8 + HEADH + 5*40 + 34 + 12 + trayHOf(34, dims(W, wide).s) + LBLH;
+function layoutScene(W, H, wide) {
+  const {cw, tg, trayW, s} = dims(W, wide);
+  let ch = 34, pitch = 40;
+  const spare = H - need(W, wide);
+  if (spare > 0) { const d = Math.min(14, spare/7.2); pitch += d; ch += Math.min(10, d*.75); }
+  ch = Math.round(ch);
+  const trayH = trayHOf(ch, s), trayTop = H - LBLH - trayH;
+  const barY = TOP, headY = barY + BARH + 8, rowsTop = headY + HEADH;
+  const rowY = i => rowsTop + i*pitch, cy = i => rowY(i) + ch/2 - 1.5;
+  const seam = wide ? 20 : 12, px = cw + seam, ox = W - cw;
+  const rx = cw + TUCK + (wide ? 22 : 12);
+
+  bench.style.setProperty('--cw', cw + 'px'); bench.style.setProperty('--ch', ch + 'px');
+  /* the stock bar: its label, then one block per promise */
+  place(blbl, 1, barY);
+  const bx = blbl.offsetWidth + 12, bw = W - bx, tot = P.reduce((a,p) => a + p.n, 0), gap = 2;
+  let x = bx;
+  const bX = P.map(p => { const w = (bw - gap*(P.length-1))*p.n/tot, r = {x, w}; x += w + gap; return r; });
+  blks.forEach((e,i) => { e.style.width = bX[i].w.toFixed(2) + 'px'; });
+  const fx = bX[4].x, fw = bX[5].x + bX[5].w - fx;
+  size(freeEl, fw.toFixed(1)); place(freeEl, fx, barY + 2);
+
+  trays.forEach((e,j) => size(e, trayW, trayH));
+  tlbls.forEach(e => size(e, trayW));
+  place(hp, 2, headY);
+  slots.forEach((e,i) => { if (e) place(e, px, rowY(i)); });
+  size(scan, W + 8, ch + 10);
+  const bwid = wide ? 110 : 44;
+  sEls.forEach((e,i) => { e.style.setProperty('--bw', bwid + 'px'); place(e, rx, rowY(i)); });
+  ptEls.forEach((e,i) => { e._x = cw + seam/2 - 7.5; e._y = cy(i) - 7.5; });
+  chEls.forEach(list => list.forEach(e => { e._x = ox - 21; e._y = cy(e._r) - 7.5; }));
+  gaze.setAttribute('width', W); gaze.setAttribute('height', H);
+
+  const slot = (b,k) => ({x: b*(trayW + tg) + (trayW - (cw + TUCK)*s)/2, y: trayTop + 7 + k*(ch*s + TUCK*s + 7), s});
+  const seen = [0,0,0];
+  const pA = P.map((p,i) => { const k = seen[p.bin]++; return [{x:0,y:rowY(i)-26},{x:0,y:rowY(i)},slot(p.bin,k)]; });
+  const oA = O.map((o,r) => { const b = pA[o.p][2]; return [{x:ox,y:rowY(r)-26},{x:ox,y:rowY(r)},{x:px,y:rowY(o.p)},{x:TUCK,y:rowY(o.p)+TUCK},{x:b.x+TUCK*s,y:b.y+TUCK*s,s}]; });
+  /* where the loupe rests: on a promise, then on each order it checks */
+  const onP = i => ({x: cw - 30, y: cy(i) - 10}), onO = r => ({x: ox - 3, y: cy(r) - 10});
+  const LP = [];
+  VISITS.forEach(([pi, rows]) => { LP.push(onP(pi)); rows.forEach(r => LP.push(onO(r))); });
+  /* at the end the dishes come up under the stock bar, and the short list sits under them */
+  const listH = 30 + TODO.length*24 + 8, group = trayH + LBLH + 12 + listH, free = H - (barY + BARH);
+  const riseTo = barY + BARH + Math.max(14, (free - group)*.3), riseBy = Math.max(0, trayTop - riseTo);
+  size(list, W, listH); list._y = riseTo + trayH + LBLH + 12;
+  G = {W, H, cw, ch, pitch, trayW, tg, trayTop, trayH, pA, oA, LP, ox, px, headY, barY, bX, rowsTop, cy, seam, riseBy};
+}
+
+/* ---------- render ---------- */
+function drawCard(key, e, slab, txt, A, arcs, base, tone, t, gone, up) {
+  const o = at(key+'.o', t)*(1 - gone);
+  if (!show(e, o)) return;
+  const p = at(key+'.p', t), pos = along(A, p, arcs), w = wob(key, t), k = at(key+'.k', t), l = at(key+'.l', t);
+  pos.x += wob(key+'.x', t)*24;
+  e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${(pos.y + gone*9 - up).toFixed(2)}px,0) scale(${(pos.s*(1 - gone*.12)).toFixed(4)})`;
+  e.style.zIndex = base === CLAY ? (l > .01 ? 6 : 3) : (l > .01 ? 5 : 2);
+  squash(slab, w);
+  const c = mixA(base, tone, k);
+  slab.style.setProperty('--c', rgb(c));
+  slab.style.setProperty('--edge', mix(c, SHADE, base === CLAY ? .13 + k*.05 : .17 + k*.05));
+  slab.style.setProperty('--lift', l.toFixed(3));
+  txt.style.setProperty('--m', mix(MUTE, [84,80,74], k));
+}
+function renderScene(t) {
+  const bo = at('bar.o', t), up = at('rise', t)*G.riseBy;
+  blbl.style.opacity = bo;
+  hp.style.opacity = at('hp', t); ho.style.opacity = at('ho', t);
+  place(ho, lerp(G.ox, G.px, at('ox', t)) + 2, G.headY);
+  const miss = mix([111,106,98], [190,126,18], at('miss', t));
+  missEls.forEach(e => { e.style.color = miss; });
+  const so = at('slot', t);
+  slots.forEach(e => { if (e) e.style.opacity = so; });
+  /* the pass over the bench */
+  const sv = at('scan', t);
+  if (show(scan, sv > 0 && sv < 1 ? Math.sin(Math.PI*sv) : 0)) place(scan, -4, lerp(G.rowsTop - 14, G.rowsTop + 5*G.pitch, sv));
+
+  P.forEach((p,i) => {
+    const bin = BINS[p.bin], x = at(`p${i}.x`, t), gone = at(`p${i}.g`, t);
+    drawCard('p'+i, pEls[i], pSlab[i], pTxt[i], G.pA[i], {0:0, 1:26}, CLAY, bin.tone, t, gone, up);
+    pTxt[i].style.opacity = pQn[i].style.opacity = 1 - clamp(x*2.4); pLines[i].style.opacity = clamp(x*2.2 - 1.2);
+    const m = at('pt'+i, t);
+    if (show(ptEls[i], clamp(m*2.5))) ptEls[i].style.transform = `translate3d(${ptEls[i]._x}px,${ptEls[i]._y}px,0) scale(${m.toFixed(3)})`;
+    const o = at(`s${i}.o`, t);
+    if (show(sEls[i], o)) {
+      const k = at(`p${i}.k`, t);
+      sEls[i].style.setProperty('--p', mix(INK, bin.deep, k));
+      sFill[i].style.width = (at(`s${i}.v`, t)*100).toFixed(1) + '%';
+      sWhy[i].style.opacity = at(`s${i}.w`, t);
+    }
+    /* its block in the stock bar */
+    const b = blks[i], g = at(`blk${i}.g`, t), w = wob('blk'+i, t);
+    if (show(b, at(`blk${i}.o`, t)*(1 - g))) {
+      b.style.transform = `translate3d(${G.bX[i].x.toFixed(2)}px,${(G.barY + 4 + g*14).toFixed(2)}px,0) scale(1,${(1 - w).toFixed(3)})`;
+      b.style.setProperty('--c', mix([201,195,184], bin.deep, at(`blk${i}.k`, t)));
+    }
+  });
+  O.forEach((o,r) => {
+    const bin = BINS[P[o.p].bin];
+    drawCard('o'+r, oEls[r], oSlab[r], oTxt[r], G.oA[r], {1:10, 3:26}, STONE, mixA(bin.tone, SHADE, .1), t, 0, up);
+    oTxt[r].style.opacity = oQn[r].style.opacity = 1 - clamp((at(`o${r}.p`, t) - 2.5)*3);
+  });
+  show(freeEl, at('free', t));
+
+  /* the loupe, the line of its gaze, and a verdict on each order it checks */
+  const lo = at('lp.o', t);
+  let lpos = null;
+  if (show(loupe, lo)) { lpos = along(G.LP, at('lp.p', t), {}); place(loupe, lpos.x, lpos.y); }
+  const g = gazes.find(g => t >= g.t0 && t < g.t1 + 200);
+  if (show(gaze, g && lpos ? Math.min(clamp((t - g.t0)/250), clamp((g.t1 + 200 - t)/200)) : 0)) {
+    gline.setAttribute('x1', G.cw + G.seam/2 + 10); gline.setAttribute('y1', G.cy(g.pi));
+    gline.setAttribute('x2', (lpos.x + 2).toFixed(1)); gline.setAttribute('y2', (lpos.y + 10).toFixed(1));
+  }
+  chEls.forEach((list,h) => list.forEach((e,n) => {
+    const v = at(`ch${h}.${n}`, t);
+    if (show(e, clamp(v*2.5))) e.style.transform = `translate3d(${e._x}px,${e._y}px,0) scale(${v.toFixed(3)})`;
+  }));
+
+  /* the dishes and their counts */
+  const tro = at('tray.o', t), todo = at('todo', t);
+  trays.forEach((e,j) => {
+    const dip = wob('tray'+j, t)*2.6, x = j*(G.trayW + G.tg);
+    place(e, x, G.trayTop + dip - up); place(tlbls[j], x, G.trayTop + G.trayH + 1 - up);
+    e.style.opacity = tro; tlbls[j].style.opacity = tro*(j === 1 ? 1 : 1 - todo*.5);
+    const n = count('bin'+j, t);
+    setText(cnts[j], String(n)); cnts[j].classList.toggle('on', n > 0);
+    cnts[j].style.transform = `scale(${(1 + wob('n:bin'+j, t)*2.6).toFixed(3)})`;
+    tname[j].style.fontWeight = j === 1 && todo > .5 ? 500 : 400;
+  });
+  const ly = at('list.y', t);
+  if (show(list, at('list.o', t))) list.style.transform = `translate3d(0,${(list._y + ly*16).toFixed(2)}px,0) scale(${(1 - ly*.03).toFixed(4)})`;
+  lis.forEach((e,n) => { e.style.opacity = at('li'+n, t); });
+}
+
+/* ---------- player ---------- */
+const N = S.length - 1, T = S[N];
+mountTop(); build(); seal();
 const dots = [...document.querySelectorAll('#rail .seg')], fills = dots.map(e => e.querySelector('b'));
 dots.forEach((e,i) => { e.style.flexGrow = S[i+1] - S[i]; e.setAttribute('aria-label', `section ${i+1}, ${e.textContent.trim()}`); });   // each piece is as wide as its share of the loop
 const playBtn = document.getElementById('play'), segBox = document.getElementById('rail'), knob = document.getElementById('knob');
@@ -458,216 +613,25 @@ function fitTimeline() {
   const x0 = segBox.getBoundingClientRect().left;
   TLG = dots.map(e => { const r = e.querySelector('i').getBoundingClientRect(); return {x: r.left - x0, w: r.width}; });
 }
-
-/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
-let G = null;
-const place = (e,x,y) => { e.style.transform = `translate3d(${x}px,${y}px,0)`; };
+/* the scene is laid out for the real width, so type never shrinks. only a stage too short for it scales the bench down */
+let ready = false;
 function layout() {
+  const W0 = stage.clientWidth, H0 = stage.clientHeight;
   const wide = sc.clientWidth >= 480;
   sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
   fitTimeline();
-  const W = stage.clientWidth, H = stage.clientHeight;
-  if (!W || !H) return;
-  const cw = Math.round(Math.max(128, Math.min(188, W*.36)));
-  const roomy = H >= 540;
-  let ch = H < 440 ? 40 : roomy ? (wide ? 52 : 50) : wide ? 48 : 46;
-  const tg = wide ? 12 : 8, trayW = (W - 2*tg)/3;
-  const s = Math.min(.66, (trayW - 20)/(cw + TUCK));
-  const sgap = TUCK*s + 4, pad = 10;
-  const trayH = Math.round(2*ch*s + sgap + TUCK*s + pad*2);
-  const trayTop = H - 22 - trayH;
-  const bandH = 38, headH = 26;                    // the band: a clear strip between the rows and the dishes, for a line
-  const avail = trayTop - 8 - bandH - 8 - headH;
-  const pitch = Math.min(ch + (wide ? 12 : 10) + (roomy ? 2 : 0), avail/5);
-  if (pitch < ch + 5) ch = Math.floor(pitch - 5);
-  const block = 5*pitch - (pitch - ch);
-  const rowsTop = headH + Math.max(0, (avail - block)*.4);
-  const rowY = i => rowsTop + i*pitch;
-  const bandTop = rowsTop + block + 8;
-  const seam = wide ? 18 : 12, px = cw + seam;      // a matched order sits beside its quote, across a seam
-  const ox = W - cw, rx = cw + TUCK + (wide ? 22 : 15), availR = W - rx;
-
-  stage.style.setProperty('--cw', cw + 'px'); stage.style.setProperty('--ch', ch + 'px');
-  trays.forEach(e => { e.style.width = trayW + 'px'; e.style.height = trayH + 'px'; });
-  tlbls.forEach(e => { e.style.width = trayW + 'px'; });
-  sEls.forEach((e,i) => { e.style.width = Math.min(availR, 250) + 'px'; place(e, rx, rowY(i)); });
-  const hdY = rowsTop - headH + 3;
-  place(hq, 2, hdY);
-  stEls.forEach((e,i) => { place(e, cw + (seam - 7)/2, rowY(i)); stPips[i].forEach((p,j) => { p.style.top = (ch/2 - 1.5 + (j - 1)*(ch < 44 ? 10 : 11) - 3.5) + 'px'; }); });
-  if (NOORD >= 0) place(slotEl, px, rowY(NOORD));
-
-  const slot = (b,k) => ({x: b*(trayW + tg) + (trayW - (cw + TUCK)*s)/2, y: trayTop + trayH - pad - TUCK*s - ch*s - k*(ch*s + sgap), s});
-  const seen = [0,0,0];
-  const qA = Q.map((q,i) => { const k = seen[q.bin]++; return [{x:0,y:rowY(i)-30,s:1},{x:0,y:rowY(i),s:1},slot(q.bin,k)]; });
-  const oA = O.map((o,r) => { const b = qA[o.q][2]; return [{x:ox,y:rowY(r)-30,s:1},{x:ox,y:rowY(r),s:1},{x:px,y:rowY(o.q),s:1},{x:TUCK,y:rowY(o.q)+TUCK,s:1},{x:b.x+TUCK*s,y:b.y+TUCK*s,s}]; });
-
-  /* the hand: its fingertip rests near the right end of a slab */
-  const hox = cw - 15, hoy = ch/2 + 8, cy = r => rowY(r) + ch/2 - 1.5;
-  const hA = [{x:hox, y:rowY(0)+hoy}].concat([1,2,3].map(r => ({x:ox+hox, y:rowY(r)+hoy})));
-  link.setAttribute('width', W); link.setAttribute('height', H);
-  const lx1 = cw + 6, lx2 = ox - 13;
-  gaze.setAttribute('x1', lx1); gaze.setAttribute('x2', lx2); gaze.setAttribute('y1', cy(0));
-  chips.forEach((e,n) => { e._x = lx2 - 5; e._y = cy(n + 1) - 7; });
-
-  /* the one click: a button where the first quote will land, and its ring */
-  const bx = 3, by = rowY(0) + (ch - 3 - 38)/2, R = Math.hypot(W, trayTop)*.8;
-  rip.style.width = rip.style.height = 2*R + 'px';
-  rip._x = bx + 19 - R; rip._y = by + 19 - R;
-  const hRel = {x: px + hox, y: rowY(0) + hoy}, hBtn = {x: bx + 24, y: by + 25};
-
-  /* the report: above the band when there is room, else in place of the dishes */
-  const fixed = 4 + 30 + 30 + 3*29 + 7, room = bandTop - 8;
-  let rh = 21, keep = true;
-  if (fixed + Q.length*rh > room) rh = Math.floor((room - fixed)/Q.length);
-  if (rh < 19) { keep = false; rh = Math.max(15, Math.min(21, Math.floor((H - 44 - fixed)/Q.length))); }
-  const sheetH = fixed + Q.length*rh;
-  sheet.style.width = W + 'px'; sheet.style.setProperty('--rh', rh + 'px');
-  const sheetTop = Math.max(0, keep ? Math.max(rowsTop - headH, Math.min(room - sheetH, (trayTop - 46 - sheetH)*.5)) : (H - 44 - sheetH)*.4);
-
-  /* where each word sits. matched, scored: under the rows. sorted: over the dishes. the last line: under the report. */
-  says.forEach((e,k) => {
-    e.style.width = (W - 4) + 'px';
-    const h = e.offsetHeight;
-    e._x = 2;
-    e._y = k <= 1 ? rowsTop + block + 14 : k === 2 ? trayTop - 14 - h : keep ? Math.min(sheetTop + sheetH + 16, trayTop - 10 - h) : sheetTop + sheetH + 14;
-  });
-  G = {W, H, pitch, trayW, tg, trayTop, trayH, qA, oA, hA, hox, hoy, cy, rh, keep, sheetTop, ox, px, hdY, bx, by, hRel, hBtn};
+  if (!W0 || !H0) return;
+  let k = 1;
+  for (let n = 0; n < 3; n++) k = Math.min(1, H0/need(W0/k, wide));
+  const W = W0/k, H = H0/k;
+  size(bench, W, H); bench.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : '';
+  layoutTop(W); layoutScene(W, H, wide);
+  ready = true;
 }
-
-/* ---------- render ---------- */
-const lerp = (a,b,k) => a + (b-a)*k;
-const mix = (a,b,k) => `rgb(${Math.round(lerp(a[0],b[0],k))},${Math.round(lerp(a[1],b[1],k))},${Math.round(lerp(a[2],b[2],k))})`;
-const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
-const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
-function along(A, p, arcs) {
-  const n = Math.min(Math.floor(p), A.length-2), f = clamp(p - n), a = A[n], b = A[n+1];
-  return {x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) - Math.sin(Math.PI*f)*(arcs[n] || 0), s: lerp(a.s,b.s,f)};
-}
-function drawCard(key, e, slab, txt, A, arcs, base, tone, t, sink, fade, down) {
-  const o = at(key+'.o', t)*fade;
-  e.style.opacity = o;
-  if (o <= 0) return null;
-  const p = at(key+'.p', t), pos = along(A, p, arcs), w = wob(key, t), k = at(key+'.k', t), lift = at(key+'.l', t);
-  pos.x += wob(key+'.x', t)*24;
-  if (down) pos.y += down*(1 - clamp(p - 1));
-  e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${(pos.y + sink).toFixed(2)}px,0) scale(${pos.s.toFixed(4)})`;
-  e.style.zIndex = base === CLAY ? (lift > .01 ? 5 : 2) : (lift > .01 ? (p > 3.001 ? 4 : 3) : 1);
-  slab.style.transform = `scale(${(1 + w*.42).toFixed(4)},${(1 - w).toFixed(4)})`;
-  const c = mixA(base, tone, k);
-  slab.style.setProperty('--c', mix(c, c, 0));
-  slab.style.setProperty('--edge', mix(c, SHADE, base === CLAY ? .13 + k*.05 : .17 + k*.05));
-  slab.style.setProperty('--lift', lift.toFixed(3));
-  txt.style.setProperty('--m', mix(MUTE, [84,80,74], k));
-  return pos;
-}
-let shownStep = -1;
+let shownStep = -1, still = false;
 function render(t) {
-  if (!G) return;
-  const keep = G.keep, clr = at(keep ? 'clrB' : 'clrA', t);
-  const sink = keep ? 0 : at('sink', t)*10, pre = at('pre.y', t)*10;
-  hq.style.opacity = at('hq',t); ho.style.opacity = at('ho',t);
-  hq.style.color = mix(MUTE, INK, at('hq.k', t)); ho.style.color = mix(MUTE, INK, at('ho.k', t));
-  place(ho, (lerp(G.ox, G.px, at('ox', t)) - 3).toFixed(2), G.hdY);
-  const ta = at('tagA.s', t), tb = at('tagB.s', t), sat = at('sat', t);
-  tagA.style.opacity = ta > 0 ? at('tagA.o', t) : 0;
-  tagA.style.transform = `translate3d(1px,1px,0) scaleY(${ta.toFixed(3)})`;
-  tagB.style.opacity = tb > 0 ? at('tagB.o', t) : 0;
-  tagB.style.transform = `translate3d(1px,1px,0) scaleY(${tb.toFixed(3)})`;
-  if ((sat < 1) !== stage._pre) { stage._pre = sat < 1; stage.classList.toggle('pre', sat < 1); }
-  if (sat < 1) stage.style.setProperty('--sat', sat.toFixed(3));
-  says.forEach((e,k) => {
-    const v = at('say'+k, t);
-    e.style.opacity = v; e.style.visibility = v > 0 ? 'visible' : 'hidden';
-    if (v > 0) e.style.transform = `translate3d(${e._x}px,${(e._y + (1 - v)*4).toFixed(2)}px,0)`;
-  });
-  /* the button and its ring */
-  const bo = at('btn.o', t);
-  btn.style.opacity = bo; btn.style.visibility = bo > 0 ? 'visible' : 'hidden';
-  if (bo > 0) {
-    const dn = at('btn.s', t);
-    btn.style.transform = `translate3d(${G.bx}px,${(G.by + at('btn.y', t)*8).toFixed(2)}px,0)`;
-    btnCap.style.transform = `translateY(${(dn*2).toFixed(2)}px) scale(${(1 + dn*.04).toFixed(4)},${(1 - dn*.09).toFixed(4)})`;
-    btnCap.style.setProperty('--dn', dn.toFixed(3));
-  }
-  const rv = at('rip', t);
-  rip.style.opacity = rv > 0 && rv < 1 ? (1 - rv)*.9 : 0;
-  if (rv > 0 && rv < 1) rip.style.transform = `translate3d(${rip._x.toFixed(1)}px,${rip._y.toFixed(1)}px,0) scale(${(.03 + .97*rv).toFixed(4)})`;
-  const miss = mix(MUTE, MISS, at('miss', t));
-  missEls.forEach(e => { e.style.color = miss; });
-  slotEl.style.opacity = at('slot', t);
-
-  Q.forEach((q,i) => {
-    const x = at(`q${i}.x`, t);
-    drawCard(`q${i}`, qEls[i], qSlab[i], qTxt[i], G.qA[i], {0:0, 1:26}, CLAY, BINS[q.bin].tone, t, sink + pre, 1 - clr, 0);
-    qTxt[i].style.opacity = qQn[i].style.opacity = 1 - clamp(x*2.4); qLines[i].style.opacity = clamp(x*2.2 - 1.2);
-    const sto = at(`st${i}`, t);
-    stEls[i].style.opacity = sto;
-    if (sto > 0) stPips[i].forEach((p,j) => { p.firstChild.style.transform = `scale(${at(`pip${i}.${j}`, t).toFixed(3)})`; });
-    const so = at(`s${i}.o`, t);
-    sEls[i].style.opacity = so;
-    if (so > 0) {
-      const mv = at(`s${i}.mv`, t), qv = at(`s${i}.qv`, t)*100;
-      sEls[i].style.setProperty('--p', mix(INK, BINS[q.bin].ink, at(`q${i}.k`, t)));
-      sFill[i][0].style.width = mv.toFixed(1) + '%'; sVal[i][0].textContent = Math.round(mv) + '%';
-      sMet[i][1].style.opacity = at(`s${i}.qo`, t);
-      sFill[i][1].style.width = qv.toFixed(1) + '%'; sVal[i][1].textContent = i === NOORD ? '–' : Math.round(qv) + '%';
-    }
-  });
-  let held = null;
-  O.forEach((o,r) => {
-    const tone = mixA(BINS[Q[o.q].bin].tone, SHADE, .1);
-    const pos = drawCard(`o${r}`, oEls[r], oSlab[r], oTxt[r], G.oA[r], {1:10, 3:26}, STONE, tone, t, sink + pre, 1 - clr, at('pre.row', t)*G.pitch);
-    if (r === HR) held = pos;
-    const hid = clamp(at(`o${r}.p`, t) - 2.5)*3;           // its writing is covered once it is under the quote
-    oTxt[r].style.opacity = oQn[r].style.opacity = 1 - clamp(hid);
-  });
-
-  /* the hand, its gaze and its verdicts */
-  const hOp = at('hand.o', t);
-  hand.style.opacity = hOp;
-  if (hOp > 0) {
-    const hp = at('hand.p', t), k = 1 - at('hand.in', t), gb = at('hand.b', t);
-    let x, y;
-    if (gb > 0) { x = lerp(G.hRel.x, G.hBtn.x, gb); y = lerp(G.hRel.y, G.hBtn.y, gb) - Math.sin(Math.PI*gb)*10; }   // on its way to the button
-    else if (held && at(`o${HR}.p`, t) > 1.0005) { x = held.x + G.hox; y = held.y + G.hoy; }
-    else { const n = Math.min(Math.floor(hp), 2), f = hp - n, A = G.hA[n], B = G.hA[n+1]; x = lerp(A.x,B.x,f); y = lerp(A.y,B.y,f) - Math.sin(Math.PI*f)*5; }
-    hand.style.transform = `translate3d(${(x - 8 + k*8).toFixed(2)}px,${(y - 2 + k*12).toFixed(2)}px,0) scale(${at('hand.s', t).toFixed(3)})`;
-  }
-  const lo = at('link', t);
-  link.style.opacity = lo;
-  if (lo > 0) {
-    const row = Math.max(0, Math.min(2, at('hand.p', t) - 1));
-    gaze.setAttribute('y2', G.cy(row + 1).toFixed(2));
-    gaze.setAttribute('stroke', mix(MUTE, INK, clamp(at(`chip${HR}`, t))));
-  }
-  chips.forEach((e,n) => {
-    const v = at(`chip${n === 2 ? HR : n}`, t);
-    e.style.opacity = clamp(v*2.5);
-    if (v > 0) e.style.transform = `translate3d(${e._x}px,${e._y}px,0) scale(${v.toFixed(3)})`;
-  });
-
-  const tl = at('tl', t)*(1 - clr), tro = at('tray.o', t)*(keep ? 1 : 1 - clr), ty = at('tray.y', t)*10 + sink, last = keep ? X + 480 : S[N-1] + 340;
-  trays.forEach((e,j) => {
-    const dip = wob('tray'+j, t)*2.6, x = j*(G.trayW + G.tg);
-    place(e, x, G.trayTop + dip + ty); place(tlbls[j], x, G.trayTop + G.trayH + 2 + ty);
-    e.style.opacity = tro; tlbls[j].style.opacity = (.5 + .5*tl)*tro;
-    /* the badge ticks up, with a small pop, each time a slab lands */
-    let n = 0, pop = 0;
-    if (t < last) for (const x of lands[j]) if (t >= x) { n++; const d = t - x; if (!calm && d < 500) pop = .3*Math.exp(-d/110)*Math.cos(d*Math.PI*2/260); }
-    if (cnts[j]._n !== n) { cnts[j]._n = n; cnts[j].textContent = n; cnts[j].classList.toggle('on', n > 0); }
-    cnts[j].style.transform = `scale(${(1 + pop).toFixed(3)})`;
-  });
-
-  const so = at('sh.o', t), sy = at('sh.y', t);
-  sheet.style.opacity = so;
-  sheet.style.visibility = so > 0 ? 'visible' : 'hidden';
-  sheet.style.transform = `translate3d(0,${(G.sheetTop + sy*44).toFixed(2)}px,0) scale(${(1 - sy*.035).toFixed(4)})`;
-  pills.forEach((e,j) => { const v = at('sum'+j, t); e.style.opacity = clamp(v*2.5); e.style.transform = `scale(${(.7 + .3*v).toFixed(3)})`; });
-  secRows.forEach((e,j) => {
-    const v = at('sec'+j, t);
-    e.style.height = (e.childElementCount*G.rh*v).toFixed(2) + 'px'; e.style.opacity = clamp(v*1.4 - .2);
-    secChev[j].style.transform = `rotate(${(-90 + 90*v).toFixed(1)}deg)`;
-  });
+  if (!ready) return;
+  renderTop(t); renderScene(t);
   /* the timeline: past sections are full, the current one fills as it plays */
   let step = 0; while (step < N-1 && t >= S[step+1]) step++;
   const g = TLG[step], fc = still ? 1 : (t - S[step])/(S[step+1] - S[step]);
@@ -682,21 +646,18 @@ function render(t) {
     dots.forEach((e,i) => { if (i === step) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
   }
 }
-
-/* ---------- player ---------- */
-build();
 const mq = matchMedia('(prefers-reduced-motion: reduce)');
 const frozen = new URLSearchParams(location.search).get('t');
-let now = 0, last = 0, raf = 0, seen = true, playing = true, still = false;
+let now = 0, last = 0, raf = 0, seen = true, playing = true, rested = false;
 
 function halt() { cancelAnimationFrame(raf); raf = 0; }
-function tick(ts) {
+function frame(ts) {
   const dt = Math.max(0, Math.min(64, ts - last)); last = ts;
   now = (now + dt) % T; render(now);
-  raf = requestAnimationFrame(tick);
+  raf = requestAnimationFrame(frame);
 }
 function hold(t, settled) {                   // show one frame and stay on it
-  halt(); now = ((t % T) + T) % T; calm = !!settled; layout(); render(now);
+  halt(); now = ((t % T) + T) % T; rested = !!settled; layout(); render(now);
 }
 function run() {
   halt();
@@ -707,27 +668,29 @@ function run() {
   playBtn.setAttribute('aria-pressed', String(!playing));
   if (frozen !== null) { hold(+frozen, false); return; }
   if (still) { hold(REST[N-1], true); return; }
-  if (!playing) { hold(now, calm); return; }
-  calm = false; layout();
+  if (!playing) { hold(now, rested); return; }
+  rested = false; layout();
   if (!seen) { render(now); return; }
-  last = performance.now(); raf = requestAnimationFrame(tick);
+  last = performance.now(); raf = requestAnimationFrame(frame);
 }
+/* a section plays from its start. while paused, it shows the section finished */
 function jump(i) {
   if (still || !playing) { hold(REST[i], true); return; }
-  now = S[i]; calm = false; render(now);
-  if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  now = S[i]; render(now);
+  if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(frame); }
 }
 dots.forEach((e,i) => e.addEventListener('click', () => jump(i)));
-playBtn.addEventListener('click', () => { playing = !playing; if (playing && calm) { let i = 0; while (i < N-1 && now >= S[i+1]) i++; now = S[i]; } run(); });   // from a settled frame, play that step from its start
+playBtn.addEventListener('click', () => { playing = !playing; if (playing && rested) { let i = 0; while (i < N-1 && now >= S[i+1]) i++; now = S[i]; } run(); });   // from a finished frame, play that section from its start
 
 new ResizeObserver(() => { layout(); if (!raf) render(now); }).observe(stage);
 new IntersectionObserver(es => {
   seen = es[0].isIntersecting;
-  if (!seen) halt(); else if (!raf && playing && !still && frozen === null) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  if (!seen) halt(); else if (!raf && playing && !still && frozen === null) { last = performance.now(); raf = requestAnimationFrame(frame); }
 }).observe(sc);
 mq.addEventListener('change', run);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); if (!raf) render(now); });
 layout(); run();
-window.__showcase = { T, S, REST, at, seek(t) { hold(t, false); }, play() { playing = true; run(); }, get now() { return now; }, get playing() { return playing && !!raf; } };
+window.__showcase = { T, S, REST, at, seek(t) { playing = false; run(); hold(t, false); }, play() { playing = true; run(); }, get now() { return now; }, get playing() { return playing && !!raf; } };
 })();
 </script>
 </body>

@@ -3,232 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>order scheduling and plan tracking</title>
+<title>new-item order scheduling and plan tracking</title>
 <style>
 /*
 VOICE   quiet, gallery-plain. the clay slabs are the only colour.
-IDEA    one clay bench. a hand dates orders one by one; then a rules sheet dates them all.
-WORDS   in the scene: four short lines, one at a time, beside the thing they describe. below: the timeline with section names and pause. nothing else; the page shows the name.
-MOTION  one clock drives everything, so pause and the timeline are just a seek. each line gets time to be read before its motion starts.
+IDEA    a calendar with a launch day. every order for a new item is a trip: sent on one day, arriving on another.
+        before: a hand picks each send day from memory. one lands on a weekend, one arrives late.
+        now: a card of rules dates every order, weekends move to friday, and every trip ends on launch day.
+WORDS   plain ones, for someone who has never done this job. one short line at a time, always in the same place.
+SCORE   top of the stage: two clocks. the left one fills while the work is done by hand, the right one while the tool does it.
+        next to each, how much got done in that time.
+MOTION  one clock drives everything, so pause and the timeline are just a seek. the hand is slow, the tool is quick.
+PLAYER  right under the stage: one timeline bar with a knob, cut into sections sized by their time, each with its label under it.
+        click a section to go there. pause / play at the right. the page that embeds this shows the name and the why.
 */
 :root{
   color-scheme:light;
   --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
-  --shade:70,52,34;               /* warm shadow, like the icon renders */
+  --shade:70,52,34;               /* warm shadow */
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
 body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
-button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
-:focus-visible{outline:1px solid var(--ink);outline-offset:2px;border-radius:3px}
-.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:540px;margin:0 auto;padding:18px 20px 12px}
-.sc.narrow{padding:14px 16px 10px}
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:540px;margin:0 auto;padding:14px 20px 12px}
+.sc.narrow{padding:12px 16px 10px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 6px;user-select:none}
-.stage>*{position:absolute;left:0;top:0}
-.colhd{display:flex;align-items:center;gap:5px;height:16px;color:var(--mute);font-size:11px;line-height:16px;white-space:nowrap;opacity:0}
-/* a count badge that ticks as things land */
-.cnt{flex:none;display:inline-grid;place-items:center;min-width:16px;height:15px;padding:0 4px;border-radius:8px;font:400 10px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#6b665e;background:rgba(var(--shade),.08)}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 8px;user-select:none;-webkit-user-select:none}
+/* the bench holds the whole scene. it is laid out for the real width; if the stage is too short, it scales down as one piece */
+.bench{position:absolute;left:0;top:0;transform-origin:0 0}
+.bench>*{position:absolute;left:0;top:0}
 
-/* a clay chip in the top-left corner names the first beat as the "before", then flips to "now" and leaves */
-.chip{display:flex;align-items:center;height:21px;padding:0 10px 1px 8px;border-radius:11px;font-size:10.5px;line-height:1;white-space:nowrap;color:var(--ink);opacity:0;z-index:7;transform-origin:0 50%;will-change:transform,opacity;
-  background:linear-gradient(180deg,#fff,#f4f1eb);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(var(--shade),.12),0 0 0 .5px rgba(var(--shade),.14),0 2px 5px -1px rgba(var(--shade),.2)}
-.chip span{display:flex;align-items:center;gap:5px}
-.chip svg{flex:none;width:11px;height:11px}
-.chip .cn{padding-left:2px}
-
-/* the words: one short line at a time, set in the scene */
-.say{font-size:14px;line-height:19px;color:var(--ink);opacity:0;z-index:8;text-wrap:balance;pointer-events:none;will-change:transform,opacity}
-.say span{color:var(--mute)}
-.narrow .say{font-size:13.5px;line-height:18px}
+/* the scoreboard, top of every scene: by hand on the left, the tool on the right.
+   each side is a clock that fills with the time spent, and a count of what got done in that time */
+.meter{display:flex;align-items:center;gap:6px;height:22px;font-size:11.5px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;z-index:15;transform-origin:100% 50%;will-change:opacity}
+.meter svg{flex:none;display:block;width:20px;height:20px;overflow:visible}
+.meter .face{fill:#f3f1ec;stroke:rgba(var(--shade),.3);stroke-width:1}
+.meter .wedge{fill:var(--ink)}
+.meter .hd{stroke:var(--ink);stroke-width:1.4;stroke-linecap:round}
+.meter .mc{display:inline-block;font-variant-numeric:tabular-nums;transform-origin:0 50%}
+.meter.b .mc{transform-origin:100% 50%}
+.meter.past{color:var(--mute)}
+.meter.past .wedge{fill:#b9b5ad}
+.meter.past .hd{stroke:#9d9991}
+.narrow .meter{font-size:11px;gap:5px}
+/* the scene's words: one short line at a time, always in the same place, under the scoreboard */
+.cap{margin:0;font-size:14px;line-height:20px;color:var(--ink);opacity:0;z-index:15;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
+.narrow .cap{font-size:13.5px}
 
 /* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
-.card{width:var(--cw);height:var(--ch);transform-origin:0 0;opacity:0;will-change:transform,opacity}
-.slab{position:absolute;inset:0;border-radius:14px;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;--p:#1a1a1a;
+.slab{position:absolute;inset:0;border-radius:var(--r,13px);transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
   background:var(--c);
   box-shadow:
     inset 0 1.5px 0 rgba(255,255,255,.9),
     inset 0 -3px 0 var(--edge),
     0 0 0 .5px var(--edge),
     0 calc(4px + var(--lift)*11px) calc(8px + var(--lift)*14px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc(.34 - var(--lift)*.12))}
-.glyph{position:absolute;left:11px;top:calc(50% - 6.5px);width:10px;height:10px;border-radius:50%;
-  background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
-.glyph b{position:absolute;inset:1px;border-radius:50%;background:var(--p);box-shadow:0 1px 1.5px rgba(var(--shade),.35);transform:scale(0)}
-.quote .glyph,.quote .glyph b{border-radius:3px}
-.txt{position:absolute;left:30px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
-.txt b{display:block;font-weight:400;font-size:12px;color:var(--ink)}
-.txt i{display:block;font-style:normal;font-size:11px;color:var(--m,var(--mute))}
-.wide .txt b{font-size:12.5px}.wide .txt i{font-size:11.5px}
-
-.hand{width:26px;height:26px;opacity:0;z-index:9;transform-origin:42% 12%;filter:drop-shadow(0 2px 2px rgba(var(--shade),.32));will-change:transform,opacity}
-.hand svg{display:block;width:100%;height:100%}
-
-/* week strip: seven sockets, one peg */
-.strip{height:var(--ch);opacity:0}
-.strip>*{position:absolute;top:calc(50% - 1.5px)}
-.sock{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.26),0 1px 0 #fff}
-.peg{left:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;--p:#1a1a1a;--lift:0;background:var(--p);
-  box-shadow:0 calc(1px + var(--lift)*5px) calc(1.5px + var(--lift)*5px) rgba(var(--shade),calc(.42 - var(--lift)*.14))}
-.rd{font-size:11px;line-height:14px;margin-top:-7px;white-space:nowrap;color:var(--ink)}
-.rd b{position:absolute;left:0;top:0;font-weight:400;opacity:0}
-.wkh{height:16px;opacity:0}
-.wkh span{position:absolute;top:0;width:14px;margin-left:-7px;text-align:center;font-size:11px;line-height:16px;color:var(--mute)}
-.wkend{border-radius:9px;background:rgba(var(--shade),.085);opacity:0}
-
+.dot{flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
 @supports (color:color-mix(in srgb,red,blue)){
   .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
-  .glyph b,.peg{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--p),#fff 32%),var(--p) 62%)}
   .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
-  .bar b{background:linear-gradient(180deg,color-mix(in srgb,var(--p),#fff 22%),var(--p) 70%)}
 }
+/* a count badge: it ticks as things land */
+.cnt{flex:none;display:inline-block;min-width:16px;height:15px;padding:0 4.5px;border-radius:99px;font-style:normal;font-weight:400;font-size:10px;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
+  color:var(--mute);background:rgba(var(--shade),.07)}
+.cnt.on{color:#fff;background:var(--d,var(--ink));box-shadow:inset 0 -1px 0 rgba(var(--shade),.18)}
+/* a small round mark: a tick when something is done, a cross when it is not */
+.mark{width:15px;height:15px;border-radius:50%;background:var(--ink);opacity:0;z-index:7;box-shadow:0 1px 2px rgba(var(--shade),.4)}
+.mark svg{display:block;width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mark.no{background:#fff;box-shadow:0 0 0 .5px rgba(var(--shade),.28),0 1px 2px rgba(var(--shade),.26)}
+.mark.no svg{stroke:var(--mute);stroke-width:1.4}
+/* the hand: the manual work that went away */
+.hand{width:24px;height:24px;opacity:0;z-index:20;transform-origin:8px 2px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(var(--shade),.3));will-change:transform,opacity}
+.hand svg{display:block;width:24px;height:24px}
+/* a dish: things are sorted into it */
+.tray{border-radius:14px;background:linear-gradient(180deg,#f1efea,#f7f6f3);opacity:0;box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+/* a sheet of paper: a finished thing */
+.paper{background:#fff;border-radius:14px;opacity:0;box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 18px 26px -20px rgba(var(--shade),.42)}
 
-/* the rules sheet */
-.blbl{display:flex;align-items:center;justify-content:center;gap:5px;height:20px;font-size:11px;white-space:nowrap;color:var(--mute);opacity:0}
-.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
-.sheet{background:#fff;border-radius:14px;padding:6px 12px 9px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;display:flex;flex-direction:column;z-index:1;
-  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 16px 22px -18px rgba(var(--shade),.42)}
-.rrow{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px}
-.rrow+.rrow{border-top:1px solid var(--line)}
-.rrow .rv{position:relative;margin-left:auto;color:var(--mute)}
-.rrow .rv i{position:absolute;right:0;top:0;font-style:normal;color:var(--ink);opacity:0}
-.narrow .rrow{font-size:11px;gap:5px}
-/* before there is a sheet, its place is an empty socket */
-.ph{border-radius:14px;border:1.5px dashed rgba(var(--shade),.26);opacity:0}
-
-/* the comparison: per customer group, a bar and a percent of the plan that is ordered. a dashed socket marks a missing order */
-.ghd,.sum{display:flex;align-items:center;gap:7px;font-size:11px;white-space:nowrap;opacity:0}
-.ghd{height:18px;line-height:18px}
-.ghd .of,.ghd .pct,.sum .of,.sum .pct{opacity:var(--v,1)}
-.bar{flex:1;height:7px;border-radius:4px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff;overflow:hidden;--p:#1a1a1a}
-.bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p)}
-.of{color:var(--mute);font-variant-numeric:tabular-nums}
-.pct{width:2.7em;text-align:right;font-variant-numeric:tabular-nums}
-.gap{display:grid;place-items:center;width:var(--cw);height:var(--ch);padding-bottom:1px;border-radius:14px;border:1.5px dashed rgba(var(--shade),.3);font-size:11px;color:#8a6212;opacity:0}
-/* the summary: one raised sheet with the total */
-.sum{height:32px;padding:0 12px 2px;border-radius:12px;background:#fff;transform-origin:50% 100%;will-change:transform,opacity;
-  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 14px 18px -16px rgba(var(--shade),.42)}
-
-/* ---------- under the stage: the player for the picture above. a hairline, then the timeline, and nothing below it ---------- */
-.foot{flex:none;margin:0;border-top:1px solid var(--line)}
-.rail{display:flex;align-items:center;gap:12px}
-.narrow .rail{gap:8px}
-/* one bar, cut into a segment per section. each segment is as wide as its share of the loop, and its label hangs from its left edge */
-.segs{position:relative;flex:1;display:flex;gap:4px;--fs:14px}
-.seg{flex:1 1 0;display:block;padding:10px 0 2px;text-align:left;color:var(--mute);cursor:pointer;transition:color .2s ease}
-.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background-color .2s ease}
-.seg b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.seg span{display:flex;align-items:center;gap:.3em;width:max-content;margin-top:6px;font-size:var(--fs);line-height:18px;white-space:nowrap}
-.seg span svg{flex:none;width:.86em;height:.86em;opacity:.55;transition:opacity .2s ease}
-.seg:hover{color:#4a4a4a}
-.seg:hover i{background-color:#d6d6d6}
-.seg:hover span svg{opacity:.85}
-.seg[aria-current="step"]{color:var(--ink);font-weight:500}
-.seg[aria-current="step"] span svg{opacity:1}
-/* the first segment is the "before": hatched instead of solid, and set apart from the rest by a wider gap */
+/* ---------- under the stage: the timeline. a hairline sets it off as the player for the picture above ---------- */
+.copy{flex:none;margin:0;padding-top:5px;border-top:1px solid var(--line)}
+.copy p{margin:0}
+.tl{display:flex;align-items:center;gap:8px}
+.segs{position:relative;flex:1 1 0;display:flex;gap:4px}
+/* one section: a piece of the bar, as wide as its share of the loop, and its label under the piece's left edge */
+.seg{flex:1 1 0;min-width:min-content;display:block;margin:0;padding:5px 0 1px;border:0;background:none;text-align:left;
+  font:inherit;font-size:var(--ls,14px);line-height:18px;letter-spacing:0;color:var(--mute);white-space:nowrap;cursor:pointer;
+  transition:color .2s ease;-webkit-tap-highlight-color:transparent}
+.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background .2s ease}
+.seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.seg span{display:inline-block;margin-top:6px;padding-right:var(--lp,9px)}
+/* the label keeps the width of its medium-weight form, so nothing shifts when a section becomes current */
+.seg span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg:hover,.seg[aria-current="step"]{color:var(--ink)}
+.seg[aria-current="step"] span{font-weight:500}
+.seg:hover i{background:#d7d7d7}
+.seg:focus-visible,.play:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px;border-radius:3px}
+/* the first section is the "before": a hatched piece, set apart by a wider gap, with a small hand in its label */
 .seg.was{margin-right:6px}
-.seg.was i{background:repeating-linear-gradient(135deg,#c4c4c4 0 1.7px,transparent 1.7px 5px)}
-.seg.was:hover i{background:repeating-linear-gradient(135deg,#a9a9a9 0 1.7px,transparent 1.7px 5px)}
-.seg.was b{background:repeating-linear-gradient(135deg,var(--ink) 0 1.9px,transparent 1.9px 5px);transform:none;clip-path:inset(0 100% 0 0)}
-/* the playhead: a small knob that rides the edge of the fill */
-.knob{position:absolute;left:0;top:13px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;pointer-events:none;will-change:transform;
-  box-shadow:0 0 0 1.5px var(--ink),0 2px 4px rgba(var(--shade),.38)}
-/* pause and play: one round clay button, centred on the bar and its labels */
-.play{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-top:8px;border-radius:50%;color:var(--ink);cursor:pointer;
-  background:linear-gradient(180deg,#fff,#f1eee8);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(var(--shade),.13),0 0 0 .5px rgba(var(--shade),.2),0 2px 5px -1px rgba(var(--shade),.3);
-  transition:transform .15s ease,box-shadow .2s ease}
-.play:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(var(--shade),.16),0 0 0 .5px rgba(var(--shade),.3),0 3px 7px -1px rgba(var(--shade),.36)}
-.play:active{transform:translateY(1px) scale(.97)}
-.play svg{display:block;width:10px;height:10px}
+.seg.was i{border-radius:2px;background:repeating-linear-gradient(-45deg,#cdcdcd 0 2px,transparent 2px 5px)}
+.seg.was:hover i{background:repeating-linear-gradient(-45deg,#b4b4b4 0 2px,transparent 2px 5px)}
+.seg.was b{width:0;transform:none;background:repeating-linear-gradient(-45deg,var(--ink) 0 2px,#fff 2px 5px)}
+.seg .hg{display:inline-block;width:.82em;height:.82em;margin:0 .3em -.06em 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.seg.was span::after{padding-left:1.12em}
+/* the playhead: a small knob riding on the edge of the fill */
+.knob{position:absolute;left:0;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);
+  box-shadow:0 2px 4px -1px rgba(var(--shade),.5);pointer-events:none;will-change:transform}
+/* pause / play: a round clay button */
+.play{flex:none;display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:50%;color:#5d574e;cursor:pointer;
+  background:linear-gradient(180deg,#fbfaf7,#efece5 70%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 0 #ddd8ce,0 0 0 .5px #d3cec4,0 4px 6px -3px rgba(var(--shade),.45);
+  transition:color .2s ease,transform .12s ease;-webkit-tap-highlight-color:transparent}
+.play:hover{color:var(--ink)}
+.play:active{transform:translateY(1px)}
+.play svg{width:8px;height:9px;fill:currentColor}
 .play .i-play{display:none;margin-left:1px}
-.play[data-state="paused"] .i-play{display:block}
-.play[data-state="paused"] .i-pause{display:none}
-.sc.still .play{visibility:hidden}
+.paused .play .i-play{display:block}
+.paused .play .i-pause{display:none}
+.still .play{display:none}
+@media (prefers-reduced-motion:reduce){.seg,.seg i,.play{transition:none}}
 
-@media (prefers-reduced-motion:reduce){
-  .seg,.seg i,.seg span svg,.play{transition:none}
+/* ---------- this scene ---------- */
+/* the calendar: a column per day, a lane per order */
+.dayh{height:16px;opacity:0}
+.dayh span{position:absolute;top:0;width:16px;margin-left:-8px;text-align:center;font-size:11px;line-height:16px;color:var(--mute)}
+.wkend{border-radius:8px;background:rgba(var(--shade),.07);opacity:0}
+.lline{width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);opacity:0;z-index:1}
+.star{width:18px;height:18px;margin:-9px 0 0 -9px;opacity:0;z-index:5;transform-origin:50% 50%}
+.star svg{display:block;width:18px;height:18px}
+.llbl{height:16px;font-size:11.5px;line-height:16px;white-space:nowrap;color:var(--ink);opacity:0}
+.lane{display:flex;align-items:center;gap:6px;font-size:11.5px;white-space:nowrap;color:var(--ink);opacity:0}
+.narrow .lane{font-size:11px;gap:5px}
+.socks{height:8px;margin-top:-4px;opacity:0;background-image:radial-gradient(circle,rgba(var(--shade),.15) 0 2.6px,transparent 3.2px);background-repeat:repeat-x;background-position:0 50%}
+/* a trip: the day an order is sent, and the day it arrives */
+.trip{height:8px;margin-top:-4px;border-radius:4px;opacity:0;z-index:2;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1.5px 0 rgba(var(--shade),.14),0 1px 2px rgba(var(--shade),.18)}
+.over{height:8px;margin-top:-4px;border-radius:0 4px 4px 0;opacity:0;z-index:3;background:#d96f5a;box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.2)}
+.peg{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;opacity:0;z-index:4;--p:#777;--lift:0;--ring:0;background:var(--p);
+  box-shadow:0 0 0 calc(var(--ring)*3px) rgba(223,166,53,calc(var(--ring)*.55)),0 calc(1px + var(--lift)*5px) calc(1.5px + var(--lift)*5px) rgba(var(--shade),calc(.42 - var(--lift)*.14))}
+.end{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;border:2px solid var(--p);opacity:0;z-index:4}
+.box{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:2.5px;background:var(--ink);opacity:0;z-index:6;box-shadow:0 1px 2px rgba(var(--shade),.45)}
+@supports (color:color-mix(in srgb,red,blue)){
+  .peg{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--p),#fff 32%),var(--p) 62%)}
 }
+.flag{height:16px;padding:0 6px;border-radius:8px;font-size:10px;line-height:16px;white-space:nowrap;color:#a44a37;background:#fff;opacity:0;z-index:7;box-shadow:0 0 0 .5px rgba(var(--shade),.2),0 1px 3px rgba(var(--shade),.22)}
+.flag.amb{color:#8a6210}
+.today{width:1.5px;margin-left:-.75px;background:rgba(26,26,26,.55);opacity:0;z-index:5}
+.today::before{content:"";position:absolute;left:-3.25px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.mark.sm{width:13px;height:13px}
+.mark.sm svg{width:13px;height:13px}
+/* the rules: a card. before there is one, its place is an empty outline */
+.rules{padding:6px 12px 8px;display:flex;flex-direction:column;transform-origin:50% 100%;will-change:transform,opacity;z-index:8}
+.rrow{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px}
+.rrow+.rrow{border-top:1px solid var(--line)}
+.rrow .rv{margin-left:auto;color:var(--mute)}
+.rrow .rv em{font-style:normal}
+.narrow .rrow{font-size:11px;gap:5px}
+.narrow .rrow .rv em{display:none}
+.narrow .rules{padding:6px 9px 8px}
+.ph{display:grid;place-items:center;padding:0 12px;border-radius:14px;border:1.5px dashed rgba(var(--shade),.26);font-size:11.5px;line-height:15px;text-align:center;color:var(--mute);text-wrap:balance;opacity:0}
+.blbl{height:18px;font-size:11px;line-height:18px;text-align:center;white-space:nowrap;color:var(--mute);opacity:0}
+/* orders against the plan, one bar per customer type */
+.plan{display:flex;flex-direction:column;padding:6px 12px 8px;transform-origin:50% 100%;will-change:transform,opacity;z-index:8}
+.prow{flex:1;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:11.5px}
+.prow+.prow{border-top:1px solid var(--line)}
+.prow .bar{flex:1;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(var(--shade),.16) 0 4px,transparent 4px 7px);overflow:hidden}
+.prow .bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--d);box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.16)}
+.prow .of{font-variant-numeric:tabular-nums;color:var(--mute);opacity:0}
+.narrow .plan{padding:6px 9px 8px}
+.narrow .prow{font-size:11px;gap:6px}
+.key{font-size:10px;line-height:12px;white-space:nowrap;color:var(--mute);opacity:0;z-index:3}
 </style>
 </head>
 <body>
-<figure class="sc" id="sc" aria-label="animated explainer">
-  <div class="stage" id="stage" aria-hidden="true"></div>
-  <ol class="sr" id="said"></ol>
-  <figcaption class="foot">
-    <div class="rail">
-      <nav class="segs" id="segs" aria-label="sections">
-        <button type="button" class="seg was" data-step="0"><i><b></b></i><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#hand-shape"/></svg>before</span></button>
-        <button type="button" class="seg" data-step="1"><i><b></b></i><span>rules</span></button>
-        <button type="button" class="seg" data-step="2"><i><b></b></i><span>filter</span></button>
-        <button type="button" class="seg" data-step="3"><i><b></b></i><span>dates</span></button>
-        <button type="button" class="seg" data-step="4"><i><b></b></i><span>compare</span></button>
-        <button type="button" class="seg" data-step="5"><i><b></b></i><span>change</span></button>
-      </nav>
-      <button type="button" class="play" id="play" data-state="playing" aria-label="pause"><svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.4" y="1" width="2.6" height="8" rx=".8" fill="currentColor"/><rect x="6" y="1" width="2.6" height="8" rx=".8" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 1.3v7.4a.5.5 0 0 0 .76.43l6-3.7a.5.5 0 0 0 0-.86l-6-3.7a.5.5 0 0 0-.76.43z" fill="currentColor"/></svg></button>
+<figure class="sc" id="sc">
+  <div class="stage" id="stage" aria-hidden="true"><div class="bench" id="bench"></div></div>
+
+  <figcaption class="copy">
+    <div class="tl">
+      <div class="segs" id="rail" role="group" aria-label="sections">
+        <button type="button" class="seg was" aria-current="step"><i><b></b></i><span data-t="before"><svg class="hg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/></svg>before</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="rules">rules</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="weekends">weekends</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="arrive">arrive</span></button>
+        <button type="button" class="seg"><i><b></b></i><span data-t="plan">plan</span></button>
+        <i class="knob" id="knob" aria-hidden="true"></i>
+      </div>
+      <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
+    <p class="sr">the animation: orders for a new item must each be sent on the right day to arrive on launch day. before, each order was dated by hand from rules kept in people’s heads, and some landed late or on a weekend. the tool uses one rule per customer type, moves weekend dates to friday, and every order arrives on launch day. bars then compare orders with the plan for each group.</p>
   </figcaption>
 </figure>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <path id="hand-shape" d="M8.5 12.6V4.6a1.6 1.6 0 0 1 3.2 0V10l5.3 1.1a2 2 0 0 1 1.6 2.2l-.6 4.6a3.5 3.5 0 0 1-3.5 3.1h-3.2a3.5 3.5 0 0 1-2.9-1.5l-3.7-5.3a1.45 1.45 0 0 1 2.2-1.9z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-</defs></svg>
 
 <script>
 (() => {
 'use strict';
 
-/* ---------- the words in the scene, in order. each sits beside the rules sheet, in the same place. the first two sections carry no line ---------- */
-const SAY = [
-  'new items only',
-  'weekends move to friday',
-  'planned vs. ordered',
-  'rules are easy to change',
-];
-
-/* ---------- data: generic on purpose ---------- */
-const GROUPS = [
-  {name:'group a', tone:[186,207,226], deep:[111,155,193], ink:[86,130,172], rule:'1 wk before'},
-  {name:'group b', tone:[244,214,150], deep:[219,166,58],  ink:[202,146,32], rule:'2 wk before'},
-  {name:'group c', tone:[236,186,170], deep:[209,127,104], ink:[196,112,90], rule:'3 wk before', next:'4 wk before'},
-];
-const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
-/* six orders; four are new items. `day` is what the rule gives, `to` is the working day it moves to */
-const O = [
-  {g:0, item:'item 41', kind:'new',     wk:'wk 32', keep:1, day:1, slot:0},
-  {g:1, item:'item 07', kind:'standard', wk:'wk 32', keep:0, day:2, bad:'kd'},
-  {g:2, item:'item 18', kind:'new',     wk:'wk 33', keep:1, day:5, to:4, slot:4},
-  {g:0, item:'item 23', kind:'new',     wk:'wk 33', keep:1, day:3, slot:1},
-  {g:2, item:'item 12', kind:'standard', wk:'wk 33', keep:0, day:0, bad:'kd'},
-  {g:1, item:'item 36', kind:'new',     wk:'wk 34', keep:1, day:6, to:4, slot:2},
-];
-/* the plan: five quotes. item 52 is planned but not ordered */
-const QT = [
-  {g:0, item:'item 41', kind:'new',    wk:'wk 32', slot:0},
-  {g:0, item:'item 23', kind:'new',    wk:'wk 33', slot:1},
-  {g:1, item:'item 36', kind:'new',    wk:'wk 34', slot:2},
-  {g:1, item:'item 52', kind:'new',    wk:'wk 34', slot:3},
-  {g:2, item:'item 18', kind:'new',    wk:'wk 33', slot:4},
-];
-const BLOCKS = [2,2,1];                       // rows per customer group in the comparison
-const GAP_SLOT = 3;                           // group b, second row: planned, no order
-const BY_HAND = [0,1];                        // the two orders the hand gets to
-const KO = O.map((o,i) => o.keep ? i : -1).filter(i => i >= 0);
-const N_ORD = GROUPS.map((g,gi) => KO.filter(i => O[i].g === gi).length), N_PLAN = GROUPS.map((g,gi) => QT.filter(q => q.g === gi).length);
-const RATIO = N_ORD.map((n,g) => n/N_PLAN[g]);
-const CLAY = [244,242,237], STONE = [226,224,219], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], PLAIN = [74,70,64];
-
-/* ---------- clock: six sections. the timeline shows the same six ---------- */
-const S = [0, 5100, 9200, 13700, 18400, 25500];
-const T = 32400;
-const SEG = S, SEG_END = [...S.slice(1), T];
-const SETTLED = SEG_END.map((t,i) => i === 5 ? T - 1100 : t - 450);   // a finished frame of each section, its line still up
-const REST = SETTLED[5];                      // the still frame for reduced motion
+const sc = document.getElementById('sc'), stage = document.getElementById('stage'), bench = document.getElementById('bench');
 
 /* ---------- tiny timeline: every value is a pure function of time ---------- */
 const E = {
+  lin: p => p,
   inQ: p => p*p,
   outQ: p => 1-(1-p)*(1-p),
   out3: p => 1-Math.pow(1-p,3),
@@ -236,13 +212,10 @@ const E = {
   io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
   back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
 };
-const tracks = Object.create(null), hits = Object.create(null);
-const init = (k,v) => { tracks[k] = {v, segs:[]}; };
-const to = (k,t0,dur,v,e=E.out3) => {
-  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
-  const a = tr.segs.length ? tr.segs[tr.segs.length-1].b : tr.v;
-  tr.segs.push({t0, t1:t0+dur, a, b:v, e});
-};
+const tracks = Object.create(null), hits = Object.create(null), ticks = Object.create(null);
+const init = (k,v) => { (tracks[k] || (tracks[k] = {v, segs:[]})).v = v; };
+const to = (k,t0,dur,v,e=E.out3) => { (tracks[k] || (tracks[k] = {v:0, segs:[]})).segs.push({t0, t1:t0+dur, a:0, b:v, e}); };
+const seal = () => { for (const k in tracks) { const tr = tracks[k]; tr.segs.sort((x,y) => x.t0 - y.t0); let a = tr.v; for (const s of tr.segs) { s.a = a; a = s.b; } } };
 const at = (k,t) => {
   const tr = tracks[k]; if (!tr) return 0;
   let v = tr.v;
@@ -254,399 +227,398 @@ const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
 const wob = (k,t) => {
   const h = hits[k]; if (!h) return 0;
   let v = 0;
-  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 900) v += x.amp*1.35*Math.exp(-d/140)*Math.sin(d*Math.PI*2/340); }
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
   return v;
 };
 /* a counter is a list of moments; its badge bumps on each one */
-const ticks = Object.create(null);
-const tick = (k,t0,d=1) => { (ticks[k] || (ticks[k] = [])).push({t0, d}); hit('n:'+k, t0, .5); };
+const tick = (k,t0,d=1) => { (ticks[k] || (ticks[k] = [])).push({t0, d}); hit('n:'+k, t0, .09); };
 const count = (k,t) => { const a = ticks[k]; let n = 0; if (a) for (const x of a) if (t >= x.t0) n += x.d; return n; };
-const lift = (k,t0,dur) => { to(k+'.l', t0, dur*.45, 1, E.outQ); to(k+'.l', t0+dur*.5, dur*.5, 0, E.inQ); };
-/* a line eases in, stays, and leaves just before the next scene */
-const say = (n,t0,t1) => { to('say'+n, t0, 450, 1, E.out3); to('say'+n, t1, 300, 0, E.inQ); };
+/* common moves: a slab drops in, a slab lifts while it travels, a line of words comes and goes */
+const drop = (k,t0) => { to(k+'.o', t0, 180, 1); to(k+'.p', t0, 340, 1, E.inQ); hit(k, t0+340, .11); };
+const lift = (k,t0,dur) => { to(k+'.l', t0, dur*.42, 1, E.outQ); to(k+'.l', t0+dur*.48, dur*.52, 0, E.inQ); };
+const press = (k,t0) => { to(k, t0-90, 90, 1, E.outQ); to(k, t0+40, 220, 0, E.out3); };
+
+/* ---------- small helpers ---------- */
+const lerp = (a,b,k) => a + (b-a)*k;
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+const mix = (a,b,k) => rgb(mixA(a,b,k));
+const along = (A, p, arcs) => {
+  const n = Math.max(0, Math.min(Math.floor(p), A.length-2)), f = clamp(p - n), a = A[n], b = A[n+1];
+  return {x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) - Math.sin(Math.PI*f)*((arcs && arcs[n]) || 0), s: lerp(a.s == null ? 1 : a.s, b.s == null ? 1 : b.s, f), w: lerp(a.w || 0, b.w || 0, f)};
+};
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; bench.appendChild(d); return d; };
+const place = (e,x,y) => { e.style.transform = `translate3d(${(+x).toFixed(2)}px,${(+y).toFixed(2)}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; };
+const show = (e,o) => { e.style.opacity = o; e.style.visibility = o > 0 ? 'visible' : 'hidden'; return o > 0; };
+const squash = (e,w,kx=.42) => { e.style.transform = `scale(${(1 + w*kx).toFixed(4)},${(1 - w).toFixed(4)})`; };
+const setText = (e,s) => { if (e._s !== s) { e._s = s; e.textContent = s; } };
+const CLAY = [244,242,237], STONE = [226,224,219], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], PAPER = [251,250,247];
+const GREEN = {tone:[188,220,180], deep:[121,176,108], text:[63,115,53]}, AMBER = {tone:[244,213,144], deep:[223,166,53], text:[138,98,16]}, RED = {tone:[240,171,156], deep:[217,111,90], text:[164,74,55]};
+const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v2.7M14 10v1.7M18 11v1" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const YES = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M4.4 7.8 6.6 10l4.1-4.6"/></svg>', NO = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M5 5l5 5M10 5l-5 5"/></svg>';
+
+/* ---------- the top of every scene: the scoreboard and the line of words ---------- */
+const TOP = 52;                               // the height they take
+const clock = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="face" cx="10" cy="10" r="9"/><path class="wedge" d=""/><line class="hd" x1="10" y1="10" x2="10" y2="3.6"/></svg>';
+let mA, mB, caps = [], topParts = null;
+function mountTop() {
+  mA = el('meter', `<span class="ml">by hand</span>${clock}<span class="mc"></span>`);
+  mB = el('meter b', `<span class="ml">the tool</span>${clock}<span class="mc"></span>`);
+  caps = CAPS.map(c => el('cap', c[0]));
+  topParts = [mA, mB].map(m => ({m, wedge: m.querySelector('.wedge'), hd: m.querySelector('.hd'), mc: m.querySelector('.mc')}));
+  const T = S[S.length-1], X = T - 700;
+  /* the scoreboard: the left clock runs while the hand works. when the tool takes over it goes quiet, and the right one starts */
+  to('top.o', 250, 400, 1); to('top.o', X, 350, 0);
+  to('flip', S[1], 500, 1, E.io3); to('flip', X + 300, 300, 0);
+  to('mB.o', S[1] + 120, 380, 1, E.back); to('mB.o', X, 350, 0);
+  CAPS.forEach((c,i) => { to('cap'+i, c[1], 420, 1); to('cap'+i, c[2], 300, 0, E.inQ); });
+}
+function layoutTop(W) {
+  place(mA, 0, 0);
+  setText(topParts[1].mc, METER.total + ' of ' + METER.total);
+  topParts[1].x = W - mB.offsetWidth;
+  topParts[1].mc._s = null;
+}
+const wedgePath = a => {
+  if (a <= 0.002) return '';
+  if (a >= .999) return 'M10 10m-6.6 0a6.6 6.6 0 1 0 13.2 0a6.6 6.6 0 1 0-13.2 0';
+  const r = 6.6, th = a*Math.PI*2, x = 10 + r*Math.sin(th), y = 10 - r*Math.cos(th);
+  return `M10 10V${10 - r}A${r} ${r} 0 ${a > .5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`;
+};
+let lastSat = null;
+function renderTop(t) {
+  const o = at('top.o', t), flip = at('flip', t);
+  ['A','B'].forEach((k,n) => {
+    const p = topParts[n], a = at('dial'+k, t), w = wob('n:'+k, t);
+    p.m.style.opacity = n ? Math.min(o, clamp(at('mB.o', t))) : o;
+    if (n) p.m.style.transform = `translate3d(${p.x.toFixed(2)}px,0,0) scale(${(.8 + .2*at('mB.o', t)).toFixed(3)})`;
+    else p.m.classList.toggle('past', flip > .5);
+    const d = wedgePath(a);
+    if (p._d !== d) { p._d = d; p.wedge.setAttribute('d', d); p.hd.setAttribute('transform', `rotate(${(a*360).toFixed(1)} 10 10)`); }
+    setText(p.mc, count(k, t) + ' of ' + METER.total);
+    p.mc.style.transform = `scale(${(1 + w).toFixed(3)})`;
+  });
+  /* the "before" is a little washed out; the colour comes back when the tool takes over */
+  const sat = flip < .996 ? `saturate(${(.55 + .45*flip).toFixed(3)})` : '';
+  if (sat !== lastSat) { lastSat = sat; bench.style.filter = sat; }
+  caps.forEach((e,i) => {
+    const v = at('cap'+i, t);
+    if (show(e, v)) place(e, 1, 27 + (1 - v)*5);
+  });
+}
+
+/* ---------- data: generic on purpose ---------- */
+const TYPES = [                               // how long an order takes to arrive depends on who it is for
+  {name:'big stores',  one:'big store',  lead:9, plan:2, tone:[186,207,226], deep:[111,155,193]},
+  {name:'small shops', one:'small shop', lead:6, plan:3, tone:[244,214,150], deep:[219,166,58]},
+  {name:'online',      one:'online',     lead:3, plan:2, tone:[236,186,170], deep:[209,127,104]},
+];
+const DAYS = ['m','t','w','t','f','s','s','m','t','w','t','f','s'], NC = DAYS.length, WKND = [5,6,12], LAUNCH = 11;
+/* six orders for a new item. `rule` is the send day its rule gives; `send` is that day moved off the weekend */
+const ORD = [0,1,2,0,2,1].map(g => { const rule = LAUNCH - TYPES[g].lead; return {g, rule, send: rule === 6 ? 4 : rule === 5 ? 4 : rule}; });
+const BYHAND = [{i:0, day:2}, {i:1, day:5}, {i:2, day:9}];   // the three the hand gets to: one right, one on a saturday, one a day late
+const METER = {total: ORD.length};
+
+/* ---------- clock ---------- */
+const S = [0, 10100, 16100, 20700, 26700, 34300];       // before, rules, weekends, arrive, plan; the last is the loop length
+const REST = [9500, 15600, 20200, 26200, 33100];
+const CAPS = [
+  ['goal: arrive on launch day', 600, 2700],
+  ['send days picked by hand', 3100, S[1]-450],
+  ['one rule per customer type', S[1]+350, S[2]-350],
+  ['weekends move to friday', S[2]+350, S[3]-350],
+  ['all arrive on launch day', S[3]+350, S[4]-350],
+  ['orders against the plan', S[4]+350, S[4]+3500],
+  ['one group is short', S[4]+3900, S[5]-700],
+];
 
 function build() {
-  /* 1 · before: the bench is set. a hand dates two orders, slowly, one at a time */
-  O.forEach((o,i) => { const t0 = 80 + i*90; to(`o${i}.o`, t0, 220, 1); to(`o${i}.p`, t0, 400, 1, E.inQ); hit(`o${i}`, t0+400, .12); tick('ord', t0+400); });
-  to('ho', 200, 400, 1); to('hw', 520, 400, 1); to('wb', 700, 500, .55);
-  O.forEach((o,i) => to(`st${i}`, 480 + i*70, 380, 1));
-  to('ph', 350, 450, 1);
-  /* the chip says this is the before; the bench is a little grey until the tool takes over */
-  to('chip.o', 600, 420, 1); init('grey', 1);
-  to('h1.o', 1100, 320, 1);
-  to('h1.p', 1100, 800, 1, E.io3); to('h1.p', 2500, 850, 2, E.io3); to('h1.p', 3850, 600, 3, E.io3);
-  [[2000,0],[3450,1]].forEach(([t0,n]) => {
-    const i = BY_HAND[n];
-    to('h1.d', t0, 110, 1, E.outQ); to('h1.d', t0+130, 220, 0, E.outQ);
-    to(`peg${i}`, t0+60, 420, 1, E.back); to(`rd${i}`, t0+200, 320, 1); hit(`pg${i}`, t0+60, .12);
-  });
-  to('h1.o', 4200, 320, 0);
+  const X = S[5] - 700;
+  /* the calendar, the six orders, and where the rules would be if they were written down */
+  to('grid', 100, 450, 1); to('star', 450, 450, 1, E.back);
+  ORD.forEach((o,i) => { to(`ln${i}`, 200 + i*70, 350, 1); init('d'+i, o.rule); init('e'+i, LAUNCH); });   // d: the day it is sent. e: the day it arrives
+  to('ph', 450, 450, 1);
 
-  /* 2 · rules: the rules sheet rises. then each rule fires once, quickly, and every order has its day */
-  const b = S[1];
-  to('chip.f', b+100, 460, 1, E.io3); to('grey', b+100, 1000, 0, E.io3); to('chip.o', b+2050, 450, 0, E.inQ);
-  init('rs.y', 1); to('rs.o', b+150, 420, 1); to('rs.y', b+150, 760, 0, E.out5); to('ph', b+450, 400, 0);
-  GROUPS.forEach((g,gi) => {
-    const tg = b + 1350 + gi*300;
-    to(`rule${gi}`, tg, 260, 1); hit(`rule${gi}`, tg, .8);
-    O.forEach((o,i) => {
+  /* 1 · before: a hand sets the send day of three orders, one by one. it wavers. two of the three are wrong */
+  const put = (i,t0) => { press('h.d', t0); to('pg'+i, t0, 380, 1, E.back); hit('pg'+i, t0+40, .12); to('tr'+i, t0+180, 520, 1); tick('A', t0+180); };
+  BYHAND.forEach(b => { init('d'+b.i, b.day); init('e'+b.i, b.day + TYPES[ORD[b.i].g].lead); });
+  to('h.o', 2500, 300, 1); to('h.p', 2500, 750, 1, E.io3);
+  to('h.p', 3450, 480, 2, E.io3); put(0, 4100);
+  to('h.p', 4550, 800, 3, E.io3); put(1, 5550);
+  to('h.p', 6000, 850, 4, E.io3); put(2, 7050);
+  to('h.p', 7450, 600, 5, E.io3); to('h.o', 7550, 300, 0);
+  to('key', 4700, 400, 1); to('key', S[1] - 300, 300, 0);     // two small words name the two ends of the first trip
+  to('wk1', 7900, 350, 1); to('fl1', 7900, 350, 1); hit('pg1', 7900, .1);
+  to('fl2', 8400, 350, 1); to('late', 8400, 350, 1);
+  to('dialA', 2500, S[1] - 3300, .9, E.lin);
+
+  /* 2 · rules: the card arrives. each rule fires once, and every order of that type gets its send day */
+  const a = S[1];
+  to('ph', a+250, 350, 0); init('rs.y', 1); to('rs.o', a+250, 420, 1); to('rs.y', a+250, 760, 0, E.out5);
+  TYPES.forEach((g,gi) => {
+    const tg = a + 1500 + gi*850;
+    to('rule'+gi, tg, 260, 1); hit('rule'+gi, tg, .8);
+    ORD.forEach((o,i) => {
       if (o.g !== gi) return;
-      to(`o${i}.c`, tg+60, 460, 1, E.io3); hit(`o${i}`, tg+100, .05);
-      if (!BY_HAND.includes(i)) { to(`peg${i}`, tg+120, 400, 1, E.back); to(`rd${i}`, tg+240, 300, 1); }
+      if (BYHAND.some(b => b.i === i)) { to('d'+i, tg+100, 520, o.rule, E.io3); to('e'+i, tg+100, 520, LAUNCH, E.io3); hit('pg'+i, tg+600, .1); }
+      else { to('pg'+i, tg+100, 380, 1, E.back); hit('pg'+i, tg+140, .12); to('tr'+i, tg+280, 520, 1); }
+      tick('B', tg+280);
+      if (o.rule !== o.send) to('wk'+i, tg+520, 300, 1);
     });
   });
+  to('fl2', a+1500+2*850, 300, 0); to('late', a+1500+2*850+500, 200, 0);
+  to('dialB', a+1400, 2400, .08, E.lin);
 
-  /* 3 · filter: new items get a pip. the other two step back: they lose their colour, their peg and their day, and stay as ghosts */
-  const c = S[2];
-  say(0, c+250, S[3]-350);
-  let nd = 0;
-  O.forEach((o,i) => {
-    const t0 = c + 1150 + i*90, key = 'o'+i;
-    if (o.keep) { to(key+'.k', t0, 360, 1, E.back); return; }
-    const tf = c + 2150 + nd*340; nd++;
-    to(key+'.bad', t0, 260, 1);
-    to(key+'.o', tf, 560, .3, E.io3); to(key+'.c', tf, 560, 0, E.io3);
-    to('peg'+i, tf, 320, 0, E.inQ); to('rd'+i, tf, 320, 0); tick('ord', tf+200, -1);
-  });
-
-  /* 4 · working days: the weekend lights up, the line is read, then the two weekend pegs hop back to friday */
-  const d = S[3];
-  say(1, d+300, S[4]-350);
-  to('wb', d+500, 420, 1); to('wk', d+500, 420, 1);
+  /* 3 · weekends: the weekend lights up, and the two saturday send days hop back to friday */
+  const b = S[2];
+  to('wkend', b+450, 450, 1);
   let n = 0;
-  O.forEach((o,i) => {
-    if (!o.keep || o.to == null) return;
-    const t0 = d + 1500 + n*520; n++;
-    to(`hop${i}`, t0, 760, 1, E.io3); lift(`pg${i}`, t0, 760); to(`sw${i}`, t0+340, 340, 1); hit(`pg${i}`, t0+750, .16);
+  ORD.forEach((o,i) => {
+    if (o.rule === o.send) return;
+    const t0 = b + 1600 + (n++)*600;
+    to('d'+i, t0, 760, o.send, E.io3); to('hop'+i, t0, 760, 1, E.lin); lift('pg'+i, t0, 760); hit('pg'+i, t0+760, .16);
+    to('wk'+i, t0+500, 300, 0);
   });
-  to('wb', d+3200, 500, .55); to('wk', d+3200, 500, 0);
+  to('fl1', b+1900, 300, 0);
+  to('wkend', b+3500, 500, 0);
 
-  /* 5 · compare: the strips clear, the sheet stays. orders regroup by customer group, the plan lands beside them, then bars and a total */
-  const e = S[4];
-  init('so', 1); to('so', e, 380, 0);
-  to('hw', e, 340, 0); to('wb', e, 340, 0); to('ho', e, 320, 0);
-  O.forEach((o,i) => { if (!o.keep) to(`o${i}.o`, e+650, 320, 0); });
-  say(2, e+350, S[5]-350);
-  to('h5', e+700, 380, 1);
-  KO.forEach((i,r) => { const t0 = e + 900 + r*90; to(`o${i}.p`, t0, 780, 2, E.io3); lift(`o${i}`, t0, 780); hit(`o${i}`, t0+770, .07); tick('ordered', t0+740); });
-  GROUPS.forEach((g,gi) => to(`gh${gi}`, e+1150 + gi*120, 380, 1));
-  QT.forEach((q,i) => { const t0 = e + 2050 + i*160; to(`q${i}.o`, t0, 220, 1); to(`q${i}.p`, t0, 420, 1, E.inQ); hit(`q${i}`, t0+420, .12); tick('planned', t0+420); });
-  to('gap.o', e+3300, 420, 1); to('gap.k', e+3450, 400, 1); to('gap.k', e+4150, 700, .4);
-  GROUPS.forEach((g,gi) => to(`gb${gi}`, e+3450 + gi*230, 760, RATIO[gi], E.out3));
-  init('sum.y', 1); to('sum.o', e+4350, 420, 1); to('sum.y', e+4350, 760, 0, E.out5);
-  to('tb', e+4650, 850, KO.length/QT.length, E.out3);
+  /* 4 · arrive: the days go by. each order leaves on its send day, and they all land together */
+  const c = S[3], ta = c + 800 + 3300;
+  init('now.p', -.5); to('now.o', c+450, 300, 1); to('now.p', c+800, 3300, LAUNCH, E.lin);
+  hit('star', ta, -.3); to('gold', ta, 300, 1);
+  ORD.forEach((o,i) => to('ok'+i, ta + 120 + i*70, 320, 1, E.back));
+  to('now.o', ta+500, 400, 0);
 
-  /* 6 · change: the comparison steps back, so the sheet has the stage. the hand edits one rule, and the line holds */
-  const f = S[5];
-  to('dim', f, 520, 1, E.io3);
-  say(3, f+500, T-700);
-  to('h2.o', f+1450, 320, 1); to('h2.p', f+1450, 800, 1, E.io3);
-  to('h2.d', f+2330, 110, 1, E.outQ); to('h2.d', f+2460, 220, 0, E.outQ);
-  to('rv', f+2400, 520, 1, E.io3); hit('rule2', f+2400, .8);
-  to('h2.p', f+2950, 650, 0, E.io3); to('h2.o', f+3050, 320, 0);
+  /* 5 · plan: orders against the plan, one bar per customer type. one bar stops short */
+  const d = S[4];
+  init('pl.y', 1); to('pl.o', d+300, 420, 1); to('pl.y', d+300, 760, 0, E.out5);
+  TYPES.forEach((g,gi) => { const t0 = d + 1000 + gi*380; to('pb'+gi, t0, 800, ORD.filter(o => o.g === gi).length/g.plan); to('pn'+gi, t0+300, 300, 1); });
+  to('gap', d+3500, 450, 1); hit('gap', d+3950, .5);
 
   /* everything clears for the next run */
-  const X = T - 750;
-  to('h5', X, 300, 0); to('gap.o', X, 300, 0); to('sum.o', X, 300, 0); to('rs.o', X, 300, 0);
-  GROUPS.forEach((g,gi) => to(`gh${gi}`, X + gi*30, 300, 0));
-  O.forEach((o,i)  => { if (o.keep) to(`o${i}.o`, X + o.slot*24, 320, 0); });
-  QT.forEach((q,i) => to(`q${i}.o`, X + 30 + q.slot*24, 320, 0));
+  to('grid', X, 320, 0); to('star', X, 300, 0); to('gold', X, 300, 0); to('rs.o', X, 300, 0); to('pl.o', X, 300, 0);
+  ORD.forEach((o,i) => { to(`ln${i}`, X + i*25, 320, 0); to('pg'+i, X + i*25, 300, 0); to('tr'+i, X + i*25, 300, 0); to('ok'+i, X, 250, 0); });
 }
 
 /* ---------- dom ---------- */
-const sc = document.getElementById('sc'), stage = document.getElementById('stage');
-const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.appendChild(d); return d; };
-const face = x => `<div class="slab"><i class="glyph"><b></b></i><div class="txt"><b>${GROUPS[x.g].name} · ${x.item}</b><i><span class="kd">${x.kind}</span> · <span class="wk">${x.wk}</span></i></div></div>`;
-const parts = (e,x) => ({slab:e.querySelector('.slab'), txt:e.querySelector('.txt'), pip:e.querySelector('.glyph b'), bad:x.bad ? e.querySelector('.'+x.bad) : null});
-const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
-const dot = g => `<i class="dot" style="--d:${rgb(g.deep)}"></i>`;
-const cnt = '<b class="cnt">0</b>';
+const dotOf = g => `<i class="dot" style="--d:${rgb(g.deep)}"></i>`;
+const wkEls = [[5,2],[12,1]].map(() => el('wkend'));
+const dayh = el('dayh', DAYS.map(d => `<span>${d}</span>`).join('')), dayL = [...dayh.children];
+const lline = el('lline'), llbl = el('llbl', 'launch day'), ohd = el('blbl', 'orders');
+const star = el('star', '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L9 13.2l-4.7 2.6 1-5.3L1.4 6.8l5.3-.7z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/></svg>'), starP = star.querySelector('path');
+const lanes = ORD.map(o => el('lane', `${dotOf(TYPES[o.g])}<span>${TYPES[o.g].one}</span>`));
+const socks = ORD.map(() => el('socks'));
+const trips = ORD.map(o => { const e = el('trip'); e.style.setProperty('--c', mix(TYPES[o.g].tone, TYPES[o.g].deep, .25)); return e; });
+const over = el('over');
+const ends = ORD.map(o => { const e = el('end'); e.style.setProperty('--p', rgb(TYPES[o.g].deep)); return e; });
+const pegs = ORD.map(o => { const e = el('peg'); e.style.setProperty('--p', rgb(TYPES[o.g].deep)); return e; });
+const boxes = ORD.map(() => el('box'));
+const oks = ORD.map(() => el('mark sm', YES));
+const fl1 = el('flag amb', 'weekend'), fl2 = el('flag', 'late');
+const keyA = el('key', 'sent'), keyB = el('key', 'arrives');
+const today = el('today');
+const ph = el('ph', 'rules kept in people’s heads');
+const rules = el('paper rules', TYPES.map(g => `<div class="rrow">${dotOf(g)}<span>${g.name}</span><span class="rv">${g.lead} days<em> before</em></span></div>`).join('')), rlbl = el('blbl', 'rules: when to send');
+const plan = el('paper plan', TYPES.map((g,gi) => `<div class="prow" style="--d:${rgb(g.deep)}">${dotOf(g)}<i class="bar"><b></b></i><span class="of">${ORD.filter(o => o.g === gi).length} of ${g.plan}</span></div>`).join('')), plbl = el('blbl', 'ordered vs. planned');
+const hand = el('hand', HAND);
+const rrows = [...rules.querySelectorAll('.rrow')], rVals = rrows.map(e => e.querySelector('.rv')), rDots = rrows.map(e => e.querySelector('.dot'));
+const prows = [...plan.querySelectorAll('.prow')], pBar = prows.map(e => e.querySelector('.bar b')), pOf = prows.map(e => e.querySelector('.of'));
 
-const sheet = el('sheet', GROUPS.map(g => `<div class="rrow">${dot(g)}<span>${g.name}</span><span class="rv"><b style="font-weight:400">${g.rule}</b>${g.next ? `<i>${g.next}</i>` : ''}</span></div>`).join('')), sheetLbl = el('blbl', 'rules');
-const phEl = el('ph');
-const chip = el('chip', '<span class="cb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#hand-shape"/></svg>before · by hand</span><span class="cn">now</span>');
-const chipB = chip.querySelector('.cb'), chipN = chip.querySelector('.cn');
-const wkend = el('wkend');
-const gapEl = el('gap', 'not ordered');
-const ho = el('colhd', 'orders' + cnt), h5a = el('colhd', 'ordered' + cnt), h5b = el('colhd', 'planned' + cnt);
-const wkh = el('wkh', DAYS.map(d => `<span>${d[0]}</span>`).join(''));
-const ghd = GROUPS.map((g,gi) => el('ghd', `${dot(g)}<span>${g.name}</span><i class="bar" style="--p:${rgb(g.deep)}"><b></b></i><span class="of">${N_ORD[gi]} of ${N_PLAN[gi]}</span><span class="pct">0%</span>`));
-const sum = el('sum', `<span>total</span><i class="bar"><b></b></i><span class="of">${KO.length} of ${QT.length}</span><span class="pct">0%</span>`);
-const strips = O.map(o => el('strip', DAYS.map(() => '<i class="sock"></i>').join('') + `<i class="peg"></i><span class="rd"><b>${DAYS[o.day]}</b><b>${o.to != null ? DAYS[o.to] : ''}</b></span>`));
-const qEls = QT.map(q => el('card quote', face(q)));
-const oEls = O.map(o => el('card order', face(o)));
-const hand = el('hand', '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#hand-shape"/></svg>');
-const says = SAY.map(x => el('say', x));
-document.getElementById('said').innerHTML = SAY.map(x => `<li>${x}</li>`).join('');
-
-const oP = oEls.map((e,i) => parts(e, O[i])), qP = qEls.map((e,i) => parts(e, QT[i]));
-const socks = strips.map(e => [...e.querySelectorAll('.sock')]), pegs = strips.map(e => e.querySelector('.peg'));
-const rds = strips.map(e => e.querySelector('.rd')), rdB = rds.map(e => [...e.querySelectorAll('b')]);
-const wkLetters = [...wkh.querySelectorAll('span')];
-const rrows = [...sheet.querySelectorAll('.rrow')], rVals = rrows.map(e => e.querySelector('.rv')), rDots = rrows.map(e => e.querySelector('.dot'));
-const rOld = rVals[2].querySelector('b'), rNew = rVals[2].querySelector('i');
-const ghBar = ghd.map(e => e.querySelector('.bar b')), ghPct = ghd.map(e => e.querySelector('.pct'));
-const sumBar = sum.querySelector('.bar b'), sumPct = sum.querySelector('.pct');
-const badges = [[ho,'ord'],[h5a,'ordered'],[h5b,'planned']].map(([e,k]) => ({e: e.querySelector('.cnt'), k, n: -1}));
-const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b')), playBtn = document.getElementById('play');
-const segLbl = segBtns.map(b => b.querySelector('span'));
-const segsBox = document.getElementById('segs'), knob = document.createElement('i');
-knob.className = 'knob'; segsBox.appendChild(knob);
-let segX = [], segW = [];
-segBtns.forEach((b,i) => { b.style.flexGrow = SEG_END[i] - SEG[i]; });
-
-/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
+/* ---------- geometry ---------- */
 let G = null;
-const place = (e,x,y) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`; };
-function layout() {
-  const wide = sc.clientWidth >= 480;
-  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
-  /* a segment is never narrower than its own label plus a clear gap, so labels cannot run together */
-  /* labels are 14 px where they fit. on a narrow panel they step down until every label has its own segment. measured at the heavier weight the current label takes */
-  segBtns.forEach(b => { b.style.minWidth = '0px'; b.style.fontWeight = '500'; });
-  for (const fs of [14, 13, 12.5, 12, 11.5, 11, 10.5, 10]) {
-    segsBox.style.setProperty('--fs', fs + 'px');
-    const need = segLbl.reduce((a,e) => a + e.offsetWidth + 6, 0) + 4*(segBtns.length - 1) + 6;
-    if (need <= segsBox.clientWidth) break;
-  }
-  segBtns.forEach((b,i) => { b.style.minWidth = (segLbl[i].offsetWidth + 6) + 'px'; });
-  segBtns.forEach(b => { b.style.fontWeight = ''; });
-  segX = segBtns.map(b => b.offsetLeft); segW = segBtns.map(b => b.offsetWidth);
-  const W = stage.clientWidth, H = stage.clientHeight;
-  if (!W || !H) return;
-  const headH = 20, lblH = 20, gh = 20, sumH = 30;
-  const cw = wide ? 224 : Math.floor((W - 12)/2);
-  const chipH = 27, headY = chipH, r0 = headY + headH;
-  const rx = W - cw;
-  /* the rules sheet is fixed at the foot of the stage, just above the timeline. everything else is sized to reach it */
-  const shH = Math.round(Math.min(wide ? 116 : 112, H*.21));
-  const sheetY = H - lblH - shH;
-  /* one slab height, two pitches. the comparison (five rows, three heads, a total) sets the slab; the six-row bench then spreads to reach the sheet */
-  const pC = Math.max(30, Math.min(68, (sheetY - 10 - r0 - 3*gh - sumH + 6)/5));
-  const ch = Math.round(Math.max(22, Math.min(pC - 10, (sheetY - r0 - 42)/6)));
-  const pitch = (sheetY - 12 - r0 - ch)/5;
-  const rowY = i => r0 + i*pitch;
+const HDR = 36, BAND = 84, BLBL = 18;
+const need = () => TOP + HDR + 6*28 + 14 + BAND + BLBL;
+function layoutScene(W, H, wide) {
+  const lw = wide ? 96 : 78, dayW = (W - lw)/NC, dayX = j => lw + (j + .5)*dayW;
+  const spare = H - need();
+  const pitch = 28 + Math.max(0, Math.min(18, spare/7.5)), band = BAND + Math.max(0, Math.min(18, (spare - 6*(pitch - 28))*.3));
+  const hdrY = TOP + Math.max(0, Math.min(14, (spare - 6*(pitch - 28))*.2)), lanesTop = hdrY + HDR, laneY = i => lanesTop + (i + .5)*pitch;
+  const bandTop = H - BLBL - band;
 
-  /* the comparison rows, in blocks by customer group */
-  const slotY = [], ghY = [];
-  let y = r0;
-  BLOCKS.forEach(nRows => { ghY.push(y); y += gh; for (let k = 0; k < nRows; k++) { slotY.push(y); y += pC; } y -= 2; });
-  const sumY = slotY[slotY.length-1] + ch + 8;
-
-  /* week strips sit to the right of the orders */
-  const gapR = wide ? 24 : 12, availR = W - cw - gapR, readW = wide ? 34 : 27;
-  const sp = Math.max(12, Math.min(26, (availR - readW)/7));
-  const stripX = cw + gapR + Math.max(0, (availR - 7*sp - readW)/2);
-  const sock = (i,j) => ({x: stripX + j*sp + sp/2, y: rowY(i) + ch/2 - 1.5});
-
-  stage.style.setProperty('--cw', cw + 'px'); stage.style.setProperty('--ch', ch + 'px');
-  sheet.style.width = sheetLbl.style.width = phEl.style.width = cw + 'px'; sheet.style.height = phEl.style.height = shH + 'px';
-  place(phEl, 0, sheetY); wkend.style.height = (5*pitch + ch + 6) + 'px'; sum.style.height = sumH + 'px';
-  place(ho, 2, headY); place(h5a, 2, headY); place(h5b, rx + 2, headY);
-  place(wkh, stripX, headY);
-  wkLetters.forEach((e,j) => { e.style.left = (j*sp + sp/2) + 'px'; });
-  wkend.style.width = 2*sp + 'px';
-  place(wkend, stripX + 5*sp, rowY(0) - 3);
-  strips.forEach((e,i) => {
-    e.style.width = (7*sp + readW) + 'px';
-    socks[i].forEach((k,j) => { k.style.left = (j*sp + sp/2) + 'px'; });
-    rds[i].style.left = (7*sp + (wide ? 8 : 4)) + 'px';
-  });
-  ghd.forEach((e,g) => { e.style.width = W + 'px'; place(e, 0, ghY[g]); });
-  sum.style.width = W + 'px';
-  place(gapEl, 0, slotY[GAP_SLOT]);
-
-  /* where each line sits: beside the sheet, level with its middle. always the same place */
-  const sayAt = says.map(e => {
-    e.style.width = (cw - (wide ? 8 : 2)) + 'px';
-    return {x: rx + (wide ? 8 : 2), y: sheetY + shH/2 - e.offsetHeight/2 - 1};
-  });
-
-  const oA = O.map((o,i) => {
-    const A = [{x:0,y:rowY(i)-30,s:1},{x:0,y:rowY(i),s:1}];
-    if (o.keep) A.push({x:0,y:slotY[o.slot],s:1});
-    return A;
-  });
-  const qA = QT.map(q => [{x:rx,y:slotY[q.slot]-30,s:1},{x:rx,y:slotY[q.slot],s:1}]);
-  /* the hand's two trips: along the week strips, then down to one rule */
-  const tip = (i,j) => { const p = sock(i,j); return {x:p.x + 4, y:p.y + 5, s:1}; };
-  const t1 = tip(BY_HAND[0], O[BY_HAND[0]].day), t2 = tip(BY_HAND[1], O[BY_HAND[1]].day), t3 = tip(2, O[2].day);
-  const hA = [{x:t1.x + 44, y:t1.y + 2.4*pitch, s:1}, t1, t2, {x:lerp(t2.x,t3.x,.5), y:lerp(t2.y,t3.y,.6), s:1}];
-  const ruleY = sheetY + 6 + (shH - 15)*5/6;
-  const h2A = [{x:cw - 4, y:sheetY - 44, s:1}, {x:cw - 30, y:ruleY + 8, s:1}];
-  G = {W, H, rx, rowY, ch, pitch, sp, stripX, sheetY, shH, sumY, oA, qA, hA, h2A, sayAt};
+  place(dayh, 0, hdrY + 18); dayL.forEach((e,j) => { e.style.left = dayX(j) + 'px'; });
+  [[5,2],[12,1]].forEach(([j,n],k) => { size(wkEls[k], n*dayW - 2, 16 + 6*pitch + 4); place(wkEls[k], lw + j*dayW + 1, hdrY + 18); });
+  size(lline, 2, 6*pitch + 6); place(lline, dayX(LAUNCH), lanesTop - 2);
+  star._x = dayX(LAUNCH); star._y = hdrY + 8;
+  place(llbl, dayX(LAUNCH) - 13 - llbl.offsetWidth, hdrY);
+  place(ohd, 1, hdrY + 17);
+  lanes.forEach((e,i) => { size(e, lw - 4, pitch); place(e, 1, lanesTop + i*pitch - 1); });
+  socks.forEach((e,i) => { size(e, NC*dayW); e.style.backgroundSize = dayW + 'px 8px'; place(e, lw, laneY(i)); });
+  oks.forEach((e,i) => { e._x = dayX(12) - 6.5; e._y = laneY(i) - 6.5; });
+  size(today, 1.5, 6*pitch + 12);
+  place(keyA, dayX(BYHAND[0].day) - keyA.offsetWidth/2, laneY(0) + 6); place(keyB, dayX(LAUNCH) - 7 - keyB.offsetWidth, laneY(0) + 6);
+  /* the foot of the stage: the rules on the left, the plan on the right */
+  const cardW = wide ? 236 : Math.round(W*.47), planW = W - cardW - (wide ? 16 : 10);
+  size(ph, cardW, band); place(ph, 0, bandTop); size(rules, cardW, band); size(rlbl, cardW); place(rlbl, 0, bandTop + band);
+  size(plan, planW, band); size(plbl, planW); place(plbl, W - planW, bandTop + band);
+  /* the hand: in, a lane it wavers on, then the three send days it sets, and out */
+  const tip = (i,j) => ({x: dayX(j) + 3, y: laneY(i) + 4});
+  const hA = [{x: dayX(8), y: laneY(3)}, tip(0,4), tip(0,2), tip(1,5), tip(2,9), {x: dayX(11), y: laneY(4) + 10}];
+  G = {W, H, lw, dayW, dayX, pitch, lanesTop, laneY, bandTop, band, cardW, planW, hA};
 }
 
 /* ---------- render ---------- */
-function lerp(a,b,k) { return a + (b-a)*k; }
-const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
-const mix = (a,b,k) => rgb(mixA(a,b,k));
-const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
-function along(A, p, arcs) {
-  const n = Math.max(0, Math.min(Math.floor(p), A.length-2)), f = clamp(p - n), a = A[n], b = A[n+1];
-  return {x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) - Math.sin(Math.PI*f)*(arcs[n] || 0), s: lerp(a.s,b.s,f)};
-}
-function drawCard(key, e, P, A, arcs, base, tone, tilt, dm, t) {
-  const o = at(key+'.o', t)*dm;
-  e.style.opacity = o.toFixed(3);
-  if (o <= 0) return null;
-  const p = at(key+'.p', t), pos = along(A, p, arcs), w = wob(key, t), c = at(key+'.c', t), l = at(key+'.l', t);
-  e.style.transform = `translate3d(${pos.x.toFixed(2)}px,${pos.y.toFixed(2)}px,0)`;
-  e.style.zIndex = l > .01 ? 5 : 2;
-  P.slab.style.transform = `scale(${(1 + w*.42).toFixed(4)},${(1 - w).toFixed(4)})`;
-  const col = mixA(base, tone, c);
-  P.slab.style.setProperty('--c', rgb(col));
-  P.slab.style.setProperty('--edge', mix(col, SHADE, (base === CLAY ? .13 : .16) + c*.05));
-  P.slab.style.setProperty('--lift', l.toFixed(3));
-  P.txt.style.setProperty('--m', mix(MUTE, [84,80,74], c));
-  P.pip.style.transform = `scale(${at(key+'.k', t).toFixed(3)})`;
-  if (P.bad) P.bad.style.color = mix(MUTE, INK, at(key+'.bad', t));
-  return pos;
-}
-let shown = -1, lastSat = null;
-function render(t) {
-  if (!G) return;
-  const so = at('so', t), wk = at('wk', t), dm = 1 - at('dim', t)*.55;
+function renderScene(t) {
+  const grid = at('grid', t), wk = at('wkend', t);
+  dayh.style.opacity = lline.style.opacity = llbl.style.opacity = ohd.style.opacity = grid;
+  wkEls.forEach(e => { e.style.opacity = grid*(1 + wk*.9); });
+  dayL.forEach((e,j) => { if (WKND.includes(j)) e.style.color = mix(MUTE, INK, wk); });
+  const so = at('star', t), sw = wob('star', t), gold = at('gold', t);
+  if (show(star, clamp(so))) star.style.transform = `translate3d(${star._x.toFixed(2)}px,${star._y.toFixed(2)}px,0) scale(${(so*(1 - sw)).toFixed(3)})`;
+  starP.setAttribute('fill', mix(INK, [236,178,48], gold)); starP.setAttribute('stroke', mix(INK, [200,140,20], gold));
 
-  /* the chip, and the grey of the "before" */
-  const cO = at('chip.o', t), cF = at('chip.f', t), grey = at('grey', t);
-  chip.style.opacity = cO.toFixed(3);
-  if (cO > 0) {
-    const now = cF >= .5;
-    chipB.style.display = now ? 'none' : ''; chipN.style.display = now ? '' : 'none';
-    chip.style.transform = `translate3d(0,1px,0) scale(1,${Math.max(.02, Math.abs(Math.cos(Math.PI*cF))).toFixed(3)})`;
-  }
-  const sat = grey > .004 ? `saturate(${(1 - grey*.4).toFixed(3)})` : '';
-  if (sat !== lastSat) { lastSat = sat; stage.style.filter = sat; }
-
-  /* the words */
-  says.forEach((e,n) => {
-    const k = at('say'+n, t), p = G.sayAt[n];
-    e.style.opacity = k.toFixed(3);
-    if (k > 0) place(e, p.x, p.y + (1 - k)*6);
+  const np = at('now.p', t), no = at('now.o', t);
+  if (show(today, no)) place(today, G.dayX(np), G.lanesTop - 6);
+  let lateX = null;
+  ORD.forEach((o,i) => {
+    const g = TYPES[o.g], lo = at('ln'+i, t), y = G.laneY(i);
+    lanes[i].style.opacity = lo; socks[i].style.opacity = lo;
+    const d = at('d'+i, t), e = at('e'+i, t), k = at('pg'+i, t), tr = at('tr'+i, t), x0 = G.dayX(d), x1 = G.dayX(lerp(d, e, tr));
+    const hop = at('hop'+i, t), w = wob('pg'+i, t), l = at(`pg${i}.l`, t);
+    if (show(pegs[i], clamp(k*3))) {
+      pegs[i].style.transform = `translate3d(${x0.toFixed(2)}px,${(y - Math.sin(Math.PI*hop)*11).toFixed(2)}px,0) scale(${(k*(1 + w*.4)).toFixed(3)},${(k*(1 - w)).toFixed(3)})`;
+      pegs[i].style.setProperty('--lift', l.toFixed(3)); pegs[i].style.setProperty('--ring', at('wk'+i, t).toFixed(3));
+    }
+    if (show(trips[i], clamp(tr*4)*clamp(k))) { place(trips[i], x0, y); trips[i].style.width = Math.max(0, x1 - x0).toFixed(2) + 'px'; }
+    if (show(ends[i], clamp(tr*3 - 2)*clamp(k))) place(ends[i], x1, y);
+    if (lerp(d, e, tr) > LAUNCH + .02 && tr > 0) lateX = [G.dayX(LAUNCH), x1, y];
+    /* its parcel leaves when the day comes, and rides with the days */
+    const out = no > 0 && np >= d - .05, at1 = at('ok'+i, t);
+    if (show(boxes[i], out ? no : 0)) place(boxes[i], G.dayX(Math.min(np, e)), y);
+    if (show(oks[i], clamp(at1*2.5))) oks[i].style.transform = `translate3d(${oks[i]._x.toFixed(2)}px,${oks[i]._y.toFixed(2)}px,0) scale(${at1.toFixed(3)})`;
   });
+  const lt = at('late', t);
+  if (show(over, lateX ? lt : 0)) { place(over, lateX[0] + 1, lateX[2]); over.style.width = Math.max(0, lateX[1] - lateX[0] - 1).toFixed(2) + 'px'; }
+  /* the two words that say what went wrong by hand */
+  keyA.style.opacity = keyB.style.opacity = at('key', t);
+  const f1 = at('fl1', t), f2 = at('fl2', t);
+  if (show(fl1, f1)) place(fl1, G.dayX(at('d1', t)) - 11 - fl1.offsetWidth, G.laneY(1) - 8);
+  if (show(fl2, f2)) place(fl2, G.dayX(at('d2', t)) - 11 - fl2.offsetWidth, G.laneY(2) - 8);
 
-  /* heads and badges */
-  ho.style.opacity = at('ho', t);
-  const h5 = at('h5', t)*dm; h5a.style.opacity = h5; h5b.style.opacity = h5;
-  wkh.style.opacity = at('hw', t);
-  wkLetters[5].style.color = wkLetters[6].style.color = mix(MUTE, INK, wk);
-  wkend.style.opacity = at('wb', t);
-  badges.forEach(bd => {
-    const n = count(bd.k, t);
-    if (n !== bd.n) { bd.n = n; bd.e.textContent = n; }
-    bd.e.style.transform = `scale(${(1 + wob('n:'+bd.k, t)*.5).toFixed(3)})`;
-  });
-
-  /* orders, each with its week strip, peg and day */
-  O.forEach((o,i) => {
-    const g = GROUPS[o.g], c = at(`o${i}.c`, t);
-    const pos = drawCard('o'+i, oEls[i], oP[i], G.oA[i], {0:0, 1:14}, CLAY, g.tone, -3, dm, t);
-    oP[i].slab.style.setProperty('--p', mix(INK, g.ink, c));
-    const sv = pos ? at('st'+i, t)*so*at(`o${i}.o`, t) : 0, e = strips[i];
-    e.style.opacity = sv.toFixed(3);
-    if (sv <= 0) return;
-    place(e, G.stripX, pos.y);
-    const hop = at('hop'+i, t), l = at(`pg${i}.l`, t), w = wob('pg'+i, t), k = at('peg'+i, t);
-    const j = o.to != null ? lerp(o.day, o.to, hop) : o.day;
-    pegs[i].style.transform = `translate3d(${(j*G.sp + G.sp/2).toFixed(2)}px,${(-Math.sin(Math.PI*hop)*12).toFixed(2)}px,0) scale(${(k*(1 + w*.4)).toFixed(3)},${(k*(1 - w)).toFixed(3)})`;
-    pegs[i].style.setProperty('--lift', l.toFixed(3));
-    pegs[i].style.setProperty('--p', mix(PLAIN, g.deep, c));
-    const rd = at('rd'+i, t), sw = at('sw'+i, t);
-    rdB[i][0].style.opacity = (rd*(1 - sw)).toFixed(3); rdB[i][1].style.opacity = (rd*sw).toFixed(3);
-  });
-  QT.forEach((q,i) => drawCard('q'+i, qEls[i], qP[i], G.qA[i], {0:0}, STONE, STONE, 3, dm, t));
-
-  /* the rules sheet, and the empty socket that holds its place before it exists */
-  const rO = at('rs.o', t), rY = at('rs.y', t), ph = at('ph', t), sy = G.sheetY;
-  phEl.style.opacity = ph;
-  sheet.style.opacity = rO; sheetLbl.style.opacity = Math.max(rO, ph);
-  sheet.style.transform = `translate3d(0,${(sy + rY*26).toFixed(2)}px,0) scale(${(1 - rY*.04).toFixed(4)})`;
-  place(sheetLbl, 0, sy + G.shH + 1);
-  const rv = at('rv', t);
+  /* the rules card, and the empty outline that holds its place before it exists */
+  const rO = at('rs.o', t), rY = at('rs.y', t), pho = at('ph', t);
+  ph.style.opacity = pho; rlbl.style.opacity = rO;
+  if (show(rules, rO)) rules.style.transform = `translate3d(0,${(G.bandTop + rY*22).toFixed(2)}px,0) scale(${(1 - rY*.04).toFixed(4)})`;
   rrows.forEach((e,g) => {
     rVals[g].style.color = mix(MUTE, INK, at('rule'+g, t));
     rDots[g].style.transform = `scale(${(1 + wob('rule'+g, t)*.55).toFixed(3)})`;
   });
-  rOld.style.opacity = (1 - clamp(rv*2)).toFixed(3); rOld.style.transform = `translate3d(0,${(-rv*7).toFixed(2)}px,0)`;
-  rNew.style.opacity = clamp(rv*2 - 1).toFixed(3); rNew.style.transform = `translate3d(0,${((1 - rv)*7).toFixed(2)}px,0)`;
-
-  /* the hand: first along the strips, later at the sheet */
-  const first = t < S[2], hk = first ? 'h1' : 'h2', hO = at(hk+'.o', t);
-  hand.style.opacity = hO.toFixed(3);
-  if (hO > 0) {
-    const pos = along(first ? G.hA : G.h2A, at(hk+'.p', t), {0:0, 1:5, 2:4}), dn = at(hk+'.d', t);
-    hand.style.transform = `translate3d(${(pos.x - 10.9).toFixed(2)}px,${(pos.y - 3.1 + dn*2.5).toFixed(2)}px,0) scale(${(1 - dn*.09).toFixed(3)})`;
-  }
-
-  /* the comparison: heads, bars, the missing order, the total */
-  ghd.forEach((e,g) => { e.style.opacity = (at('gh'+g, t)*dm).toFixed(3); });
-  gapEl.style.opacity = (at('gap.o', t)*dm).toFixed(3);
-  gapEl.style.borderColor = `rgba(${mixA(SHADE, GROUPS[1].ink, at('gap.k', t)).map(Math.round).join(',')},${(.3 + at('gap.k', t)*.55).toFixed(3)})`;
-  GROUPS.forEach((g,gi) => {
-    const v = at('gb'+gi, t);
-    ghBar[gi].style.width = (v*100).toFixed(1) + '%'; ghPct[gi].textContent = Math.round(v*100) + '%';
-    ghd[gi].style.setProperty('--v', clamp(v/RATIO[gi]*4).toFixed(3));
+  /* the plan */
+  const pO = at('pl.o', t), pY = at('pl.y', t), gap = at('gap', t), gw = wob('gap', t);
+  plbl.style.opacity = pO;
+  if (show(plan, pO)) plan.style.transform = `translate3d(${(G.W - G.planW).toFixed(2)}px,${(G.bandTop + pY*22).toFixed(2)}px,0) scale(${(1 - pY*.04).toFixed(4)})`;
+  TYPES.forEach((g,gi) => {
+    pBar[gi].style.width = (at('pb'+gi, t)*100).toFixed(1) + '%'; pOf[gi].style.opacity = at('pn'+gi, t);
+    const short = ORD.filter(o => o.g === gi).length < g.plan;
+    pOf[gi].style.color = short ? mix(MUTE, AMBER.text, gap) : '';
+    pOf[gi].style.fontWeight = short && gap > .5 ? 500 : 400;
+    pOf[gi].style.transform = short ? `scale(${(1 + gw*.3).toFixed(3)})` : '';
+    prows[gi].style.opacity = short ? 1 : 1 - gap*.45;
   });
-  const sO = at('sum.o', t)*dm, sY = at('sum.y', t), tb = at('tb', t);
-  sum.style.opacity = sO.toFixed(3);
-  sum.style.transform = `translate3d(0,${(G.sumY + sY*22).toFixed(2)}px,0) scale(${(1 - sY*.04).toFixed(4)})`;
-  sumBar.style.width = (tb*100).toFixed(1) + '%'; sumPct.textContent = Math.round(tb*100) + '%';
-  sum.style.setProperty('--v', clamp(tb*5).toFixed(3));
 
-  /* the timeline: past sections full, the current one filling, the rest light */
-  let step = 0;
-  segFill.forEach((e,i) => {
-    const fr = clamp((t - SEG[i])/(SEG_END[i] - SEG[i]));
-    if (i === 0) e.style.clipPath = `inset(0 ${((1 - fr)*100).toFixed(2)}% 0 0)`;   // the hatch must not stretch, so it is clipped, not scaled
-    else e.style.transform = `scaleX(${fr.toFixed(4)})`;
-    if (t >= SEG[i]) step = i;
-  });
-  knob.style.transform = `translate3d(${(segX[step] + clamp((t - SEG[step])/(SEG_END[step] - SEG[step]))*segW[step]).toFixed(2)}px,0,0)`;
-  if (step !== shown) {
-    shown = step;
-    segBtns.forEach((b,i) => { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  /* the hand */
+  const ho = at('h.o', t);
+  if (show(hand, ho)) {
+    const pos = along(G.hA, at('h.p', t), {0:0, 1:4, 2:6, 3:6}), dn = at('h.d', t);
+    hand.style.transform = `translate3d(${(pos.x - 8).toFixed(2)}px,${(pos.y - 2 + dn*2.5).toFixed(2)}px,0) scale(${(1 - dn*.1).toFixed(3)})`;
   }
 }
 
-/* ---------- run ---------- */
-build();
+/* ---------- player ---------- */
+const N = S.length - 1, T = S[N];
+mountTop(); build(); seal();
+const dots = [...document.querySelectorAll('#rail .seg')], fills = dots.map(e => e.querySelector('b'));
+dots.forEach((e,i) => { e.style.flexGrow = S[i+1] - S[i]; e.setAttribute('aria-label', `section ${i+1}, ${e.textContent.trim()}`); });   // each piece is as wide as its share of the loop
+const playBtn = document.getElementById('play'), segBox = document.getElementById('rail'), knob = document.getElementById('knob');
+/* the labels take the largest size that fits the row, and each piece of the bar is measured for the knob */
+let TLG = [];
+function fitTimeline() {
+  for (const [ls, lp] of [[14,9],[13,8],[12.5,7],[12,6],[11.5,5],[11,5],[10.5,4]]) {
+    segBox.style.setProperty('--ls', ls + 'px'); segBox.style.setProperty('--lp', lp + 'px');
+    if (segBox.scrollWidth <= segBox.clientWidth + .5) break;
+  }
+  const x0 = segBox.getBoundingClientRect().left;
+  TLG = dots.map(e => { const r = e.querySelector('i').getBoundingClientRect(); return {x: r.left - x0, w: r.width}; });
+}
+/* the scene is laid out for the real width, so type never shrinks. only a stage too short for it scales the bench down */
+let ready = false;
+function layout() {
+  const W0 = stage.clientWidth, H0 = stage.clientHeight;
+  const wide = sc.clientWidth >= 480;
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+  fitTimeline();
+  if (!W0 || !H0) return;
+  let k = 1;
+  for (let n = 0; n < 3; n++) k = Math.min(1, H0/need(W0/k, wide));
+  const W = W0/k, H = H0/k;
+  size(bench, W, H); bench.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : '';
+  layoutTop(W); layoutScene(W, H, wide);
+  ready = true;
+}
+let shownStep = -1, still = false;
+function render(t) {
+  if (!ready) return;
+  renderTop(t); renderScene(t);
+  /* the timeline: past sections are full, the current one fills as it plays */
+  let step = 0; while (step < N-1 && t >= S[step+1]) step++;
+  const g = TLG[step], fc = still ? 1 : (t - S[step])/(S[step+1] - S[step]);
+  const kx = g ? g.x + fc*(g.w - 12) : 0;                                   // the knob stays inside its piece
+  fills.forEach((e,i) => {
+    const f = i < step ? 1 : i > step ? 0 : (g && fc < 1) ? (kx - g.x + 6)/g.w : 1;   // the fill ends under the knob's centre
+    if (e._f !== f) { e._f = f; if (i) e.style.transform = `scaleX(${f.toFixed(4)})`; else e.style.width = (f*100).toFixed(2) + '%'; }   // the hatched piece grows by width, so its hatch keeps its angle
+  });
+  if (knob._x !== kx) { knob._x = kx; knob.style.transform = `translate3d(${kx.toFixed(2)}px,0,0)`; }
+  if (step !== shownStep) {
+    shownStep = step;
+    dots.forEach((e,i) => { if (i === step) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
+  }
+}
 const mq = matchMedia('(prefers-reduced-motion: reduce)');
 const frozen = new URLSearchParams(location.search).get('t');
-let now = 0, last = 0, raf = 0, seen = true, playing = frozen === null;
+let now = 0, last = 0, raf = 0, seen = true, playing = true, rested = false;
+
+function halt() { cancelAnimationFrame(raf); raf = 0; }
 function frame(ts) {
   const dt = Math.max(0, Math.min(64, ts - last)); last = ts;
   now = (now + dt) % T; render(now);
   raf = requestAnimationFrame(frame);
 }
-/* one place decides whether the clock runs: the reader's pause, reduced motion and being off screen all stop it */
-function sync() {
-  const run = playing && seen && !mq.matches;
-  if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
-  if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
-  sc.classList.toggle('still', mq.matches);
-  playBtn.dataset.state = playing ? 'playing' : 'paused'; playBtn.setAttribute('aria-label', playing ? 'pause' : 'play');
+function hold(t, settled) {                   // show one frame and stay on it
+  halt(); now = ((t % T) + T) % T; rested = !!settled; layout(); render(now);
 }
-function seek(t) { now = ((t % T) + T) % T; last = performance.now(); render(now); }
-playBtn.addEventListener('click', () => { playing = !playing; sync(); });
-segBtns.forEach(b => b.addEventListener('click', () => {
-  const n = +b.dataset.step;
-  seek(playing && !mq.matches ? SEG[n] : SETTLED[n]);   // running: play the section from its start. stopped: show it finished
-}));
-mq.addEventListener('change', () => { if (mq.matches) seek(REST); else { playing = true; seek(0); } sync(); });
-new ResizeObserver(() => { layout(); render(now); }).observe(stage);
-new IntersectionObserver(es => { seen = es[0].isIntersecting; sync(); }).observe(sc);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); render(now); });
+function run() {
+  halt();
+  still = mq.matches;
+  sc.classList.toggle('still', still);
+  sc.classList.toggle('paused', !playing);
+  playBtn.setAttribute('aria-label', playing ? 'pause' : 'play');
+  playBtn.setAttribute('aria-pressed', String(!playing));
+  if (frozen !== null) { hold(+frozen, false); return; }
+  if (still) { hold(REST[N-1], true); return; }
+  if (!playing) { hold(now, rested); return; }
+  rested = false; layout();
+  if (!seen) { render(now); return; }
+  last = performance.now(); raf = requestAnimationFrame(frame);
+}
+/* a section plays from its start. while paused, it shows the section finished */
+function jump(i) {
+  if (still || !playing) { hold(REST[i], true); return; }
+  now = S[i]; render(now);
+  if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(frame); }
+}
+dots.forEach((e,i) => e.addEventListener('click', () => jump(i)));
+playBtn.addEventListener('click', () => { playing = !playing; if (playing && rested) { let i = 0; while (i < N-1 && now >= S[i+1]) i++; now = S[i]; } run(); });   // from a finished frame, play that section from its start
 
-layout();
-seek(frozen !== null ? +frozen : mq.matches ? REST : 0);
-sync();
-window.__showcase = {
-  T, S, SETTLED,
-  get now() { return now; }, get playing() { return playing; },
-  seek(t) { playing = false; sync(); seek(t); },
-  play() { playing = true; sync(); },
-};
+new ResizeObserver(() => { layout(); if (!raf) render(now); }).observe(stage);
+new IntersectionObserver(es => {
+  seen = es[0].isIntersecting;
+  if (!seen) halt(); else if (!raf && playing && !still && frozen === null) { last = performance.now(); raf = requestAnimationFrame(frame); }
+}).observe(sc);
+mq.addEventListener('change', run);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); if (!raf) render(now); });
+layout(); run();
+window.__showcase = { T, S, REST, at, seek(t) { playing = false; run(); hold(t, false); }, play() { playing = true; run(); }, get now() { return now; }, get playing() { return playing && !!raf; } };
 })();
 </script>
 </body>
