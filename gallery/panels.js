@@ -1115,7 +1115,7 @@ function renderResume(root) {
           'built a library of excel tools on live order data that turned manual reconciliation, upload building and customer reporting into one-click steps.',
           'wrote user guides, an interactive training course and nine account handoff guides so teammates could run the tools.',
         ], 'lego');
-        const tools = [['match', 'quote-to-order reconciliation'], ['launch', 'new-item order scheduling and plan tracking'], ['upload', 'customer order forms to system upload'], ['emails', 'weekly delivery and backorder emails']];
+        const tools = [['match', 'reservations vs. real orders'], ['launch', 'new-item order scheduler'], ['upload', 'order forms to one upload file'], ['emails', 'weekly customer update emails']];
         // preview cards (Scott picked option B): a still of each tool, a play badge, its name
         li.append(toolCards('try the tools', tools));
         return li;

@@ -28,10 +28,10 @@ function fitFrame(box, id) {
 // the header over the playing tool: the four names as a 2x2 picker, then the picked one's line (before, now and why in one).
 // same names as the resume's play buttons (panels.js); the animations themselves carry no words outside the scene
 export const TOOLS = {
-  match: ['quote-to-order reconciliation', 'stock is held for orders customers promise ahead of time. when the real orders came in different, or never came, that stock sat on hold and threw off demand plans. now one click checks every promise against the real orders, replacing manual audits.'],
-  launch: ['new-item order scheduling and plan tracking', 'send dates for new items were picked by hand, from rules kept in people’s heads. now a rules table anyone can edit dates every order by customer type and priority, so everything is set to arrive on release day, then tracks orders against the plan.'],
-  upload: ['customer order forms to system upload', 'customers’ order forms were typed into the system by hand, which was slow and left room for error. now every form becomes one upload file at once, and blank or text amounts are skipped automatically.'],
-  emails: ['weekly delivery and backorder emails', 'each customer’s weekly update on what’s arriving and what’s short was written by hand, so some were slow or missed. now one click drafts every customer’s emails, ready to send.'],
+  match: ['reservations vs. real orders', 'stock is held for orders customers promise ahead of time. when the real orders came in different, or never came, that stock sat on hold and threw off demand plans. now one click checks every promise against the real orders, replacing manual audits.'],
+  launch: ['new-item order scheduler', 'send dates for new items were picked by hand, from rules kept in people’s heads. now a rules table anyone can edit dates every order by customer type and priority, so everything is set to arrive on release day, then tracks orders against the plan.'],
+  upload: ['order forms to one upload file', 'customers’ order forms were typed into the system by hand, which was slow and left room for error. now every form becomes one upload file at once, and blank or text amounts are skipped automatically.'],
+  emails: ['weekly customer update emails', 'each customer’s weekly update on what’s arriving and what’s short was written by hand, so some were slow or missed. now one click drafts every customer’s emails, ready to send.'],
   foobos: ['foobos', 'one list of shows, from every venue.'],
   trip: ['boston to denver trip planner', 'a road trip tool so friends and family could follow along.'],
 };
