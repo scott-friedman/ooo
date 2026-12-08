@@ -261,7 +261,7 @@ function playOnce(el, it) {
   playing.set(el, entry);
   framesReady(el.children).then(() => {
     if (playing.get(el) !== entry) return;
-    entry.t0 = performance.now() - passStart(q, rest); entry.end = entry.t0 - passStart(q, rest) + seqLen(q);
+    entry.t0 = performance.now() - passStart(q, rest); entry.end = entry.t0 + seqLen(q);
     if (!playRaf) playRaf = requestAnimationFrame(playTick);
   });
 }
@@ -509,7 +509,7 @@ function detailPlay(it) {
   const q = seqOf(it.anim), v = stage.querySelector('.d-anim'); if (!v || reduce) return;
   detailT0 = null;
   const rest = it.anim.rest || 0, st = passStart(q, rest);
-  framesReady(v.children).then(() => { if (detailItem === it) { detailT0 = performance.now() - st; detailEnd = detailT0 - st + seqLen(q); } });
+  framesReady(v.children).then(() => { if (detailItem === it) { detailT0 = performance.now() - st; detailEnd = detailT0 + seqLen(q); } });
 }
 let downX = 0;
 stage.addEventListener('pointerdown', e => { dragX = downX = e.clientX; stage.setPointerCapture(e.pointerId); });
