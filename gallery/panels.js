@@ -659,7 +659,14 @@ function cleanWorkoutTitle(t) {
     .toLowerCase() || null;
 }
 
-// Scott's goals, in lb, for the max-lifts bars. TODO(scott): real numbers.
+// the major lifts, in order, by their Hevy names (room-api /lifting maxes[].lift), with how the panel names them
+// and Scott's goal in lb for each bar. TODO(scott): goal numbers; a lift with no goal shows no bar.
+const MAJOR_LIFTS = [
+  ['bench press (barbell)', 'bench press'],
+  ['squat (barbell)', 'squat'],
+  ['deadlift (barbell)', 'deadlift'],
+  ['overhead press (barbell)', 'overhead press'],
+];
 const LIFT_GOALS = {};
 async function renderLifting(root, myGen) {
   setLoading(root);
@@ -690,13 +697,16 @@ async function renderLifting(root, myGen) {
 
   // best set ever on the major lifts (room-api /lifting -> maxes: [{ lift, lb, reps, date }]),
   // each with a bar toward Scott's goal for it (LIFT_GOALS; a lift with no goal shows no bar)
-  const maxes = Array.isArray(data.maxes) ? data.maxes.filter(m => m && nonEmpty(m.lift) && finiteNum(m.lb) != null) : [];
+  // only the four major lifts, in a fixed order
+  const byLift = new Map((Array.isArray(data.maxes) ? data.maxes : [])
+    .filter(m => m && nonEmpty(m.lift) && finiteNum(m.lb) != null).map(m => [m.lift.trim().toLowerCase(), m]));
+  const maxes = MAJOR_LIFTS.filter(([k]) => byLift.has(k)).map(([k, name]) => ({ ...byLift.get(k), key: k, name }));
   if (maxes.length) {
     nodes.push(section('max lifts', el('ul', { class: 'dp-max' }, ...maxes.map(m => {
-      const lb = finiteNum(m.lb), goal = LIFT_GOALS[m.lift.trim().toLowerCase()];
+      const lb = finiteNum(m.lb), goal = LIFT_GOALS[m.key];
       const reps = finiteNum(m.reps);
       return el('li', { class: 'dp-max-row' },
-        el('span', { class: 'dp-max-lift' }, m.lift.trim().toLowerCase()),
+        el('span', { class: 'dp-max-lift' }, m.name),
         el('span', { class: 'dp-max-val' }, `${formatLb(lb)} lb${reps && reps > 1 ? ` × ${reps}` : ''}`),
         goal ? el('span', { class: 'dp-max-bar', role: 'img', 'aria-label': `${Math.round(Math.min(1, lb / goal) * 100)}% of a ${goal} lb goal` },
           el('i', { style: `width:${Math.min(100, lb / goal * 100).toFixed(1)}%` })) : null,
