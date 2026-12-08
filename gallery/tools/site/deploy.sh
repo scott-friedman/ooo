@@ -11,7 +11,7 @@ fi
 rm -rf "$D"; mkdir -p "$D"
 cp "$G"/index.html "$G"/*.css "$G"/*.js "$D"/
 cp "$G"/*.webp "$D"/ 2>/dev/null || true
-cp "$G"/favicon.ico "$G"/favicon.png "$G"/apple-touch-icon.png "$G"/og.jpg "$G"/og-resume.jpg "$G"/scott-friedman-resume.pdf "$D"/
+cp "$G"/favicon.ico "$G"/favicon.png "$G"/apple-touch-icon.png "$G"/og.jpg "$G"/og-resume.jpg "$D"/
 rm -f "$D"/models.js
 cp -r "$G"/icons "$G"/sprites "$G"/showcases "$D"/
 # Icon names carry no content hash, so they can't be immutable: a browser keeps
