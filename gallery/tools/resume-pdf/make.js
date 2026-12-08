@@ -1,4 +1,4 @@
-// Builds gallery/scott-friedman-resume.pdf from the resume panel as the site renders it, so the PDF
+// Builds gallery/scott-friedman-resume.pdf (not committed: the repo is public and Scott wants no PDF published yet) from the resume panel as the site renders it, so the PDF
 // never drifts from the page. Run from gallery/ with a local server on :8765:
 //   python3 -m http.server 8765 & node tools/resume-pdf/make.js
 // Plain one-pager: name, contact, bio, experience, something i built, education. No icons or demos.

@@ -31,3 +31,4 @@ assets/bandnotes/
 
 # Workout-logger golden contract fixtures — personal training data; source of truth is the me repo
 tests/fixtures/app-sessions/
+gallery/*.pdf
