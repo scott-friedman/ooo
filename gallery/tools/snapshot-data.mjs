@@ -21,10 +21,12 @@ const URLS = [
   `${FB}/litterrobot/current.json`,
   `${FB}/litterrobot/history.json?orderBy="$key"&limitToLast=14`,
   `${FB}/content/sounds.json`,
+  `${FB}/content/totPhotos.json`,
 ];
 const DATA = join(out, 'data');
 mkdirSync(join(DATA, 'thumbs'), { recursive: true });
 mkdirSync(join(DATA, 'audio'), { recursive: true });
+mkdirSync(join(DATA, 'photos'), { recursive: true });
 
 async function bytes(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'ScottFriedmanOOO/1.0 +https://scottfriedman.ooo' } });
@@ -61,6 +63,19 @@ for (const url of URLS) {
         execFileSync('rm', [m4a]);
         body.push({ ...e, type: 'audio', url: `data/audio/${i}.mp3` });
       } catch (err) { console.error('skip clip', e.title, err.message); }
+    }
+  }
+  if (url.includes('/content/totPhotos')) {
+    const list = Array.isArray(body) ? body : Object.values(body || {});
+    body = [];
+    const raw = u => u.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace(/([?&])dl=[01]/, '$1raw=1');
+    for (const [i, e] of list.entries()) {
+      if (!e?.url?.startsWith('https://')) continue;
+      try {
+        writeFileSync(join(DATA, 'photos', `${i}.jpg`), await bytes(raw(e.url)));
+        if (e.thumb?.startsWith('https://')) writeFileSync(join(DATA, 'photos', `${i}-t.jpg`), await bytes(raw(e.thumb)));
+        body.push({ ...e, url: `data/photos/${i}.jpg`, thumb: e.thumb ? `data/photos/${i}-t.jpg` : undefined });
+      } catch (err) { console.error('skip photo', i, err.message); }
     }
   }
   writeFileSync(join(DATA, snapKey(url)), JSON.stringify(body));

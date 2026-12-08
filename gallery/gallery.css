@@ -229,3 +229,16 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .fig.off{opacity:0}
 html.has-fig,html.has-fig *{cursor:none}
 html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
+
+/* tot's photo strip (panels.js) and its lightbox */
+.dp-photos{list-style:none;display:flex;gap:6px;margin:0 0 16px;padding:0 0 6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dp-photos li{flex:0 0 auto;scroll-snap-align:start}
+.dp-photo{display:block;width:64px;height:64px;padding:0;overflow:hidden;background:var(--line);transition:opacity .15s}
+.dp-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .25s}
+.dp-photo:hover img,.dp-photo:focus-visible img{scale:1.06}
+.lb{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);animation:fade .2s ease}
+.lb-img{max-width:100%;max-height:82vh;object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.lb-bar{display:flex;align-items:center;gap:24px;color:var(--mute);font-size:13px}
+.lb-bar button{padding:10px 0;min-height:44px;color:var(--mute)}
+.lb-bar button:hover{color:var(--ink)}
+.lb-count{font-variant-numeric:tabular-nums}

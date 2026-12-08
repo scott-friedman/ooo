@@ -262,7 +262,7 @@ function open(i) {
   stage.hidden = false;
   dKind.hidden = true; // every item is Scott's; a 'me' tag on each one says nothing
   dMeta.hidden = it.kind !== 'place';
-  dLine.hidden = false;
+  dLine.hidden = !it.line;
   dNav.hidden = false;
   dPrev.hidden = false;
   dNext.hidden = false;

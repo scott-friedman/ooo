@@ -73,19 +73,91 @@ function row(label, value) {
   );
 }
 
-const totOffline = root => root.replaceChildren(el('p', { class: 'dp-note' }, 'tot’s toilet is offline. check back later.'));
+// Tot's photos: Firebase content/totPhotos, added the same way as the guitar clips
+// (content/sounds). Each entry: { url, thumb?, title?, type?, addedAt? }. url / thumb are
+// https links (Dropbox share links work) or, in a preview snapshot, data/ paths.
+// Shown as a strip of small squares; clicking one opens it big, with prev / next.
+function photoUrl(u) {
+  if (typeof u !== 'string') return null;
+  const url = u.trim();
+  if (SNAPSHOT && url.startsWith(SNAPSHOT)) return url;
+  if (!url.startsWith('https://')) return null;
+  if (!url.includes('dropbox.com')) return url;
+  // Dropbox share link -> the image itself
+  const raw = url.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace(/([?&])dl=[01]/, '$1raw=1');
+  return /[?&]raw=1(?:&|$)/.test(raw) ? raw : raw + (raw.includes('?') ? '&' : '?') + 'raw=1';
+}
+async function totPhotos() {
+  const raw = await rtdb('content/totPhotos');
+  const list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+  return list
+    .filter(p => p && typeof p === 'object' && photoUrl(p.url))
+    .sort((a, b) => (finiteNum(b.addedAt) ?? 0) - (finiteNum(a.addedAt) ?? 0))
+    .map(p => ({ full: photoUrl(p.url), thumb: photoUrl(p.thumb) || photoUrl(p.url), title: nonEmpty(p.title) || 'tot' }));
+}
+let lightbox = null;
+function openLightbox(photos, start) {
+  closeLightbox();
+  let i = start;
+  const img = el('img', { class: 'lb-img', alt: '' });
+  const count = el('span', { class: 'lb-count' });
+  const show = k => {
+    i = (k + photos.length) % photos.length;
+    img.src = photos[i].full; img.alt = photos[i].title;
+    count.textContent = photos.length > 1 ? `${i + 1} / ${photos.length}` : '';
+  };
+  const box = el('div', { class: 'lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tot photos',
+    onClick: e => { if (e.target === box) closeLightbox(); } },
+    img,
+    el('div', { class: 'lb-bar' },
+      photos.length > 1 ? el('button', { type: 'button', onClick: () => show(i - 1) }, '← prev') : null,
+      count,
+      photos.length > 1 ? el('button', { type: 'button', onClick: () => show(i + 1) }, 'next →') : null,
+      el('button', { type: 'button', class: 'lb-close', onClick: closeLightbox }, 'close'),
+    ),
+  );
+  const onKey = e => {
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); closeLightbox(); }
+    else if (e.key === 'ArrowLeft') { e.stopImmediatePropagation(); show(i - 1); }
+    else if (e.key === 'ArrowRight') { e.stopImmediatePropagation(); show(i + 1); }
+  };
+  addEventListener('keydown', onKey, true);
+  document.body.append(box);
+  lightbox = { box, onKey };
+  show(start);
+  box.querySelector('.lb-close').focus();
+}
+function closeLightbox() {
+  if (!lightbox) return;
+  removeEventListener('keydown', lightbox.onKey, true);
+  lightbox.box.remove();
+  lightbox = null;
+}
+function photoStrip(photos) {
+  if (!photos.length) return null;
+  return el('ul', { class: 'dp-photos', 'aria-label': 'Photos of Tot' },
+    photos.map((p, k) => el('li', null,
+      el('button', { type: 'button', class: 'dp-photo', 'aria-label': `Open photo ${k + 1}`, onClick: () => openLightbox(photos, k) },
+        el('img', { src: p.thumb, alt: '', loading: 'lazy', decoding: 'async' })),
+    )),
+  );
+}
+
+const totOffline = (root, strip) => root.replaceChildren(...[strip, el('p', { class: 'dp-note' }, 'tot’s toilet is offline. check back later.')].filter(Boolean));
 
 async function renderTot(root, myGen) {
   setLoading(root);
-  const [cur, hist] = await Promise.all([
+  const [cur, hist, photos] = await Promise.all([
     rtdb('litterrobot/current'),
     rtdb('litterrobot/history', '?orderBy="$key"&limitToLast=14'),
+    totPhotos(),
   ]);
   if (myGen !== gen) return;
+  const strip = photoStrip(photos);
   const updatedAt = finiteNum(cur?.updatedAt);
   const stale = updatedAt != null && (Date.now() - updatedAt > DAY_MS);
   // offline (no fresh reading in a day, or nothing at all): no stale stats, just say so
-  if ((!cur && !hist) || stale || formatStatus(cur?.status) === 'offline') return totOffline(root);
+  if ((!cur && !hist) || stale || formatStatus(cur?.status) === 'offline') return totOffline(root, strip);
 
   const todayVisits = finiteNum(cur?.todayVisits);
   const statusLabel = formatStatus(cur?.status);
@@ -150,7 +222,7 @@ async function renderTot(root, myGen) {
     }
   }
 
-  root.replaceChildren(el('ul', { class: 'dp-rows' },
+  root.replaceChildren(...(strip ? [strip] : []), el('ul', { class: 'dp-rows' },
     row('visits today', todayVisits),
     row('last 7 days', visits7d),
     row('weight', weightText),
@@ -951,6 +1023,7 @@ function renderContact(root, myGen) {
 
 export function stopPanels() {
   gen++;
+  closeLightbox();
   if (audio) {
     audio.pause();
     try { audio.currentTime = 0; } catch {}

@@ -22,7 +22,7 @@ export const ITEMS = [
   { id: 'foobos', panel: 'foobos', kind: 'me', name: 'foobos', line: 'scott’s guide to live music and comedy in boston, denver, san francisco, nashville and new york, updated every day.', anim: A('foobos', 4, '0:900 1:110 0:400 2:550 3:320 2:220 3:320 2:450'), png: 'icons/foobos-anim-0.webp' },
   { id: 'records', panel: 'records', kind: 'me', name: 'records', line: 'the collection, heavy on japanese city pop.', anim: A('records', 6, '0:600 1:220 2:280 3:150 4:150 5:150 3:150 4:150 5:150 3:150 4:150 5:500'), png: 'icons/records-anim-0.webp' },
   { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', line: 'every show, stub by stub.', anim: A('concerts', 7, '0:700 1:90 2:380 3:90 4:380 5:90 6:1100'), png: 'icons/concerts-anim-0.webp' },
-  { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', line: 'the cat. she will hiss at you.', anim: A('tot', 4, '0:900 1:220 2:160 3:800 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
+  { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', anim: A('tot', 4, '0:900 1:220 2:160 3:800 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
   { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', line: 'push, pull, legs since 2015.', anim: A('lifting', 4, '0:700 1:320 2:320 3:800'), png: 'icons/lifting-anim-0.webp' },
   { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager at the lego group, 2023 to 2026.', anim: A('lego', 4, '0:700 1:320 2:380 3:1100'), png: 'icons/lego-anim-0.webp' },
   { id: 'boston', kind: 'me', name: 'boston', line: 'lived here from 1994 to 2026.', anim: A('boston', 4, '0:800 1:420 2:420 3:1300'), png: 'icons/boston-anim-0.webp' },
