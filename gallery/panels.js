@@ -1095,7 +1095,7 @@ function renderResume(root) {
   root.classList.add('rs');
   // each company gets its spinning 3D mark (icons/<mark>-mark.webp, tools/marks/); href links the company
   // a mark given as a file name is a still picture (foobos: the clay pizza mascot), not a spinning sheet
-  const markEl = m => el('span', { class: m.includes('.') ? 'mark3d still' : 'mark3d', 'aria-hidden': 'true', style: `background-image:url(icons/${m.includes('.') ? m : m + '-mark.webp'})` });
+  const markEl = m => el('span', { class: m.includes('.') ? 'mark3d still' : 'mark3d', 'aria-hidden': 'true', style: m.includes('.') ? `background-image:url(icons/${m});background-size:contain;background-position:center;animation:none` : `background-image:url(icons/${m}-mark.webp)` });   // a still sets its own size inline, so a cached older stylesheet can't stretch it
   const job = (role, org, when, bullets = [], mark = null, href = null) => el('li', { class: 'pg-job' },
     el('span', { class: 'pg-role' }, role, el('span', { class: 'pg-org' },
       href ? el('a', { href, target: '_blank', rel: 'noopener', class: 'rs-co' }, org, mark ? markEl(mark) : null) : org,
