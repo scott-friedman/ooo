@@ -4,6 +4,7 @@
 set -e
 G=$(cd "$(dirname "$0")/.." && pwd); O=${1:-/tmp/gallery-preview}
 rm -rf "$O"; mkdir -p "$O"
-cp "$G"/index.html "$G"/gallery.css "$G"/gallery.js "$G"/items.js "$O"/
+cp "$G"/index.html "$G"/*.css "$G"/*.js "$O"/
+rm -f "$O"/models.js
 cp -r "$G"/icons "$G"/sprites "$O"/
 echo "$O"
