@@ -11,7 +11,7 @@ fi
 rm -rf "$D"; mkdir -p "$D"
 cp "$G"/index.html "$G"/*.css "$G"/*.js "$D"/
 cp "$G"/*.webp "$D"/ 2>/dev/null || true
-cp "$G"/favicon.ico "$G"/favicon.png "$G"/apple-touch-icon.png "$G"/og.jpg "$D"/
+cp "$G"/favicon.ico "$G"/favicon.png "$G"/apple-touch-icon.png "$G"/og.jpg "$G"/og-resume.jpg "$G"/scott-friedman-resume.pdf "$D"/
 rm -f "$D"/models.js
 cp -r "$G"/icons "$G"/sprites "$G"/showcases "$D"/
 # Icon names carry no content hash, so they can't be immutable: a browser keeps
@@ -22,6 +22,8 @@ if [ -n "$PROD" ]; then
 fi
 # Test copy only: design trials for Scott to compare (gallery.scottfriedman.ooo/showcase-trial/).
 [ -d "$G"/tools/showcase-trial ] && cp -r "$G"/tools/showcase-trial "$D"/showcase-trial
+# the open-to-work button trials (gallery.scottfriedman.ooo/simmer/)
+[ -d "$G"/tools/simmer ] && cp -r "$G"/tools/simmer "$D"/simmer
 # Unlisted: keep search engines out.
 sed -i.bak 's|<head>|<head>\n<meta name="robots" content="noindex, nofollow">|' "$D"/index.html && rm "$D"/index.html.bak
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> "$D"/_headers
