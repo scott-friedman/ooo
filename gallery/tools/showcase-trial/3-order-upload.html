@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>order forms to one upload</title>
+<style>
+/*
+VOICE   quiet, gallery-plain. the clay slabs are the only colour.
+IDEA    a bench: three order forms sit over an empty upload template. a hand retypes one value
+        at a time. then the tool reads every tab, fills every column, and sets the problem rows aside.
+MOTION  one clock drives everything. slabs fall, squash, lift and settle. nothing snaps.
+*/
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --shade:70,52,34;               /* warm shadow */
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radius:3px}
+
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:480px;margin:0 auto;padding:18px 20px 14px}
+.sc.narrow{padding:14px 16px 12px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 14px;user-select:none}
+.narrow .stage{margin:0 0 12px}
+/* the bench holds the whole scene. if the stage is too short, the bench scales down as one piece */
+.bench{position:absolute;left:0;top:0;transform-origin:0 0}
+.bench>*{position:absolute;left:0;top:0}
+
+/* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
+.card{transform-origin:0 0;opacity:0;will-change:transform,opacity}
+.slab{position:absolute;inset:0;border-radius:14px;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
+  background:var(--c);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.9),
+    inset 0 -3px 0 var(--edge),
+    0 0 0 .5px var(--edge),
+    0 calc(4px + var(--lift)*11px) calc(8px + var(--lift)*14px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc(.34 - var(--lift)*.12))}
+@supports (color:color-mix(in srgb,red,blue)){
+  .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
+  .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
+}
+
+/* an order form: a workbook with a tab for each store hanging under it */
+.form{z-index:6}
+.glyph{position:absolute;left:11px;top:calc(50% - 7.5px);width:10px;height:12px;border-radius:3px;
+  background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
+.txt{position:absolute;left:30px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
+.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
+.txt i{display:block;font-style:normal;font-size:10.5px;color:#6f6a64}
+.wide .txt b{font-size:12px}.wide .txt i{font-size:11px}
+.narrow .glyph{left:9px}.narrow .txt{left:26px}
+.chk{position:absolute;right:10px;top:calc(50% - 9px);width:15px;height:15px;border-radius:50%;background:var(--ink);
+  box-shadow:0 1px 2px rgba(var(--shade),.4);transform:scale(0)}
+.chk svg{display:block;width:15px;height:15px}
+.narrow .chk{right:8px}
+.nub{position:absolute;z-index:-1;height:9px;border-radius:0 0 5px 5px;background:var(--n);
+  box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.12),0 2px 3px -1px rgba(var(--shade),.25)}
+
+/* the upload template: a header slot for each column, a well for each cell */
+.hslot{border-radius:11px;background:linear-gradient(180deg,#f1efea,#f7f6f3);opacity:0;z-index:1;
+  box-shadow:inset 0 2px 4px rgba(var(--shade),.12),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+.well{border-radius:99px;background:#f2f0eb;opacity:0;z-index:1;box-shadow:inset 0 1px 2px rgba(var(--shade),.20),0 1px 0 #fff}
+.rlab{font-size:11px;white-space:nowrap;color:var(--mute);opacity:0;z-index:1}
+.narrow .rlab{font-size:10.5px}
+.corner{font-size:10px;line-height:12px;color:var(--mute);opacity:0;z-index:1;display:flex;align-items:center}
+
+/* the top strip: what goes in, a chip that names each step's key idea, and the summary at the end */
+.clab{display:flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap;color:var(--ink);opacity:0;z-index:12}
+.kchip{left:auto!important;right:0;display:flex;align-items:center;gap:6px;padding:0 5px 0 10px;border-radius:99px;font-size:10.5px;white-space:nowrap;opacity:0;z-index:12;
+  background:linear-gradient(180deg,#fbfaf8,#f4f2ed 70%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 #e4e0d8,0 0 0 .5px #e4e0d8,0 4px 7px -4px rgba(var(--shade),.4)}
+.kchip.was{color:#6f6a64}
+.bdg{display:inline-block;min-width:17px;height:15px;padding:0 4.5px;border-radius:99px;font-weight:400;font-size:10px;line-height:15px;text-align:center;
+  font-variant-numeric:tabular-nums;color:var(--ink);background:#eceae4;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff}
+.bdg.amb{background:#f6dca6}
+.sum{display:flex;align-items:center;gap:6px;opacity:0;z-index:12;white-space:nowrap}
+.pill{display:flex;align-items:center;gap:5px;padding:0 9px 0 8px;border-radius:99px;font-size:10.5px;
+  background:linear-gradient(180deg,#fbfaf8,#f4f2ed 70%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 #e4e0d8,0 0 0 .5px #e4e0d8,0 4px 7px -4px rgba(var(--shade),.4)}
+.sum svg{flex:none;width:11px;height:9px;color:var(--mute)}
+.narrow .sum{gap:4px}
+.narrow .pill{padding:0 7px;font-size:10px}
+.narrow .pill .dot{display:none}
+.narrow .kchip{font-size:10px;padding-left:9px}
+
+/* a store tab, pulled out of its form. it turns into a column header */
+.tab{z-index:3}
+.tab .slab{border-radius:11px}
+.tab .t{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:11px;line-height:13px;white-space:nowrap}
+.tab .t2{opacity:0}
+.tab .dte{position:absolute;left:0;right:0;bottom:6.5px;text-align:center;font-size:10px;line-height:11px;color:#6f6a64;white-space:nowrap;opacity:0}
+.narrow .tab .t{top:4px;font-size:10.5px;line-height:12px}
+.narrow .tab .dte{bottom:5.5px;font-size:9.5px}
+
+/* an order row: a small clay pellet. short as a dash on its tab, full size in its cell */
+.pel{border-radius:99px;opacity:0;z-index:4;--c:#777;--lift:0;background:var(--c);will-change:transform,opacity;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1.5px 0 rgba(var(--shade),.20),
+    0 calc(1px + var(--lift)*4px) calc(1.5px + var(--lift)*5px) rgba(var(--shade),calc(.30 - var(--lift)*.06))}
+
+/* the one-off chip */
+.chip{z-index:7;opacity:0;transform-origin:0 0;will-change:transform,opacity}
+.chip .slab{border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:10.5px;white-space:nowrap;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 var(--edge),0 0 0 .5px var(--edge),0 3px 6px -3px rgba(var(--shade),.4)}
+.narrow .chip .slab{font-size:10px}
+
+/* sheets: the saved upload file, and the list of exceptions */
+.sheet{background:#fff;border-radius:16px;opacity:0;will-change:transform,opacity;
+  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 22px 30px -22px rgba(var(--shade),.42)}
+.up{z-index:0}
+.up-ft{z-index:2;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;font-size:11.5px}
+.up-ft span{display:flex;align-items:center;gap:7px}
+.up-ft .fr{font-size:10.5px;color:#6f6a64;gap:6px}
+.exc{z-index:8;padding:5px 14px 8px;transform-origin:50% 100%}
+.extray{z-index:1;opacity:0;padding:5px 14px 8px;border-radius:16px;background:linear-gradient(180deg,#f1efea,#f7f6f3);color:var(--mute);
+  box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+.extray .dot{opacity:.45}
+.sec-hd,.row{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.sec-hd{height:27px;font-size:11.5px}
+.row{height:21px;font-size:11px;color:#3d3d3d;border-top:1px solid var(--line)}
+.row span{opacity:0}
+.m{margin-left:auto;color:var(--mute)}
+.sec-hd .bdg{margin-left:auto}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
+
+/* the hand: the manual step that went away */
+.hand{z-index:20;opacity:0;width:22px;height:22px;transform-origin:7.3px 1.8px;filter:drop-shadow(0 2px 2px rgba(var(--shade),.32));will-change:transform,opacity;pointer-events:none}
+.hand svg{display:block;width:22px;height:22px}
+.rip{z-index:19;opacity:0;width:18px;height:18px;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
+
+/* ---------- the copy card: every word, in one block under the stage ---------- */
+.copy{flex:none}
+.copy p,.copy dl,.copy dd,.copy dt{margin:0}
+.sc-title{font-size:15px;line-height:20px;letter-spacing:0;margin-bottom:5px!important}
+.defs{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:3px;font-size:11px;line-height:16px}
+.defs dt{font-size:10.5px;color:var(--mute)}
+.defs dd{text-wrap:pretty}
+.defs .was{color:var(--mute)}
+.defs .now{color:var(--ink)}
+.rule{height:1px;margin:10px 0 9px;background:var(--line)}
+.narrow .rule{margin:9px 0 8px}
+/* the live step row: caption, progress hairline, step dots, pause */
+.caps{position:relative;height:18px}
+.caps p{position:absolute;left:0;right:0;top:0;padding-left:1.5em;text-indent:-1.5em;font-size:13px;line-height:18px;opacity:0}
+.caps .n{display:inline-block;width:1.5em;text-indent:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.narrow .caps p{font-size:12.5px}
+.track{height:2px;margin-top:8px;background:var(--line);border-radius:2px;overflow:hidden}
+.track b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:1px}
+.rail{display:flex;align-items:center;gap:15px}
+.narrow .rail{gap:11px}
+.stp,.pp{padding:7px 0;font-size:11px;color:var(--mute);white-space:nowrap;transition:color .2s ease}
+.narrow .stp,.narrow .pp{font-size:10.5px}
+.stp{display:inline-flex;align-items:center;gap:5px}
+.stp::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(138,138,138,.38);transition:background .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.stp:hover,.pp:hover{color:var(--ink)}
+.stp[aria-current="step"]{color:var(--ink)}
+.stp[aria-current="step"]::before{background:var(--ink);transform:scale(1.3)}
+.pp{min-width:2.9em;text-align:right}
+.sc.still .pp{display:none}
+.why{margin-top:3px!important;padding-top:8px;border-top:1px solid var(--line);font-size:11px;line-height:16px;text-wrap:pretty}
+.why span{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<figure class="sc" id="sc">
+  <div class="stage" id="stage" aria-hidden="true"><div class="bench" id="bench"></div></div>
+  <figcaption class="copy">
+    <p class="sc-title">order forms to one upload</p>
+    <dl class="defs">
+      <dt>before:</dt><dd class="was">customer order forms were retyped into the system's upload template, file by file.</dd>
+      <dt>now:</dt><dd class="now">pick the files, and one clean upload comes out, with problem rows set aside.</dd>
+    </dl>
+    <div class="rule" aria-hidden="true"></div>
+    <div class="caps" id="caps">
+      <p><span class="n">1</span>pick the week's order forms.</p>
+      <p><span class="n">2</span>read each store's tab.</p>
+      <p><span class="n">3</span>add any one-off items.</p>
+      <p><span class="n">4</span>build one column per purchase order, with its dates.</p>
+      <p><span class="n">5</span>save one upload file, plus a list of exceptions.</p>
+    </div>
+    <div class="track" aria-hidden="true"><b id="fill"></b></div>
+    <nav class="ctl" aria-label="steps">
+      <div class="rail" id="rail">
+        <button type="button" class="stp" aria-label="pick, step 1">pick</button>
+        <button type="button" class="stp" aria-label="read, step 2">read</button>
+        <button type="button" class="stp" aria-label="add, step 3">add</button>
+        <button type="button" class="stp" aria-label="build, step 4">build</button>
+        <button type="button" class="stp" aria-label="save, step 5">save</button>
+      </div>
+      <button type="button" class="pp" id="pp">pause</button>
+    </nav>
+    <p class="why"><span>why it matters:</span> no retyping and no typos, and three weekly files become one.</p>
+  </figcaption>
+</figure>
+<noscript><style>.caps p:last-child{opacity:1}</style></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- data: generic on purpose ---------- */
+const FORMS = [
+  {n:'form a', tone:[203,215,229], deep:[108,140,180]},
+  {n:'form b', tone:[205,222,199], deep:[112,156,104]},
+  {n:'form c', tone:[232,211,222], deep:[176,120,154]},
+];
+/* each store tab becomes one purchase-order column */
+const COLS = [
+  {f:0, store:'store 1', po:'po 1', wk:'wk 33'},
+  {f:0, store:'store 2', po:'po 2', wk:'wk 33'},
+  {f:1, store:'store 3', po:'po 3', wk:'wk 34'},
+  {f:2, store:'store 4', po:'po 4', wk:'wk 33'},
+  {f:2, store:'store 5', po:'po 5', wk:'wk 34'},
+];
+const ROWS = ['item 41', 'item 07', 'item 18', 'item 23', 'one-off'];
+/* [column, row, kind]  kind 1 = a one-off item, kind 2 = a problem row */
+const CELLS = [
+  [0,0],[0,1],[0,2],
+  [1,0],[1,2],[1,3,2],
+  [2,1],[2,2],[2,3],[2,4,1],
+  [3,0],[3,1],[3,3],
+  [4,0],[4,1,2],[4,2],[4,4,1],
+];
+const NOTES = ['no date', 'no qty'];
+const byCol = COLS.map((c,i) => CELLS.map((x,k) => x[0] === i ? k : -1).filter(k => k >= 0));
+const PROB = CELLS.map((x,k) => x[2] === 2 ? k : -1).filter(k => k >= 0);
+const ONE = CELLS.map((x,k) => x[2] === 1 ? k : -1).filter(k => k >= 0);
+const tabOf = i => COLS.slice(0,i).filter(x => x.f === COLS[i].f).length;
+const tabsIn = f => COLS.filter(x => x.f === f).length;
+
+const INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], CLAY = [244,242,237];
+const AMBER = [228,160,42], DARK = [98,93,86];
+
+/* ---------- clock ---------- */
+const S = [0, 3300, 5600, 7500, 9900, 14700]; // step starts; the last is the loop length
+const T = S[5];
+const X = T - 900;                            // everything clears for the next run
+const REST = X - 150;                         // the still frame for reduced motion
+const TAPS = [[430,1],[870,2],[1330,3],[1770,4]];
+const settled = i => i === 4 ? REST : S[i+1] - 280;
+
+/* ---------- tiny timeline: every value is a pure function of time ---------- */
+const E = {
+  inQ: p => p*p,
+  outQ: p => 1-(1-p)*(1-p),
+  out3: p => 1-Math.pow(1-p,3),
+  out5: p => 1-Math.pow(1-p,5),
+  io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
+  back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
+};
+const tracks = Object.create(null), hits = Object.create(null);
+const init = (k,v) => { tracks[k] = {v, segs:[]}; };
+const to = (k,t0,dur,v,e=E.out3) => {
+  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
+  const a = tr.segs.length ? tr.segs[tr.segs.length-1].b : tr.v;
+  tr.segs.push({t0, t1:t0+dur, a, b:v, e});
+};
+const at = (k,t) => {
+  const tr = tracks[k]; if (!tr) return 0;
+  let v = tr.v;
+  for (const s of tr.segs) { if (t < s.t0) break; v = t >= s.t1 ? s.b : s.a + (s.b-s.a)*s.e((t-s.t0)/(s.t1-s.t0)); }
+  return v;
+};
+/* a hit is a damped wobble: clay that gives, then recovers */
+const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
+const wob = (k,t) => {
+  const h = hits[k]; if (!h) return 0;
+  let v = 0;
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
+  return v;
+};
+/* step chips: a label for the key idea, and a badge that counts up as the bench does it */
+const CH = [
+  {label:'cells typed by hand', a:150, b:1900, ticks:[], was:1},
+  {label:'files picked', a:1950, b:S[1], ticks:[]},
+  {label:'store tabs read', a:S[1], b:S[2], ticks:[]},
+  {label:'one-off rows added', a:S[2], b:S[3], ticks:[]},
+  {label:'columns built', a:S[3], b:S[4], ticks:[]},
+  {label:'rows set aside', a:S[4], b:S[4]+1980, ticks:[]},
+];
+const exLand = [], formLand = [], rowUp = [], rowDown = [];
+
+function build() {
+  /* the bench: three forms drop in over the empty upload template */
+  to('gr', 0, 320, 1);
+  FORMS.forEach((f,i) => { const t0 = 40 + i*70; to(`f${i}.o`, t0, 140, 1); to(`f${i}.p`, t0, 280, 1, E.inQ); hit(`f${i}`, t0+280, .11); formLand.push(t0+280); });
+
+  /* before · a hand retypes one value at a time, form to template */
+  init('h.s', 1);
+  to('h.o', 200, 180, 1); to('h.p', 200, 210, 1, E.out3);
+  [[520,2],[980,3],[1420,4]].forEach(([t0,n]) => to('h.p', t0, 340, n, E.io3));
+  to('h.p', 1880, 260, 5, E.inQ); to('h.o', 1880, 220, 0);
+  TAPS.forEach(([t0]) => { to('h.s', t0-70, 70, .82, E.outQ); to('h.s', t0, 170, 1, E.out3); });
+  [[430,520,870],[1330,1420,1770]].forEach(([a,b,c],m) => {
+    to(`m${m}.o`, a, 110, 1); to(`m${m}.s`, a, 150, .55, E.back);
+    to(`m${m}.p`, b, 340, 1, E.io3);
+    to(`m${m}.s`, c, 180, 1, E.back); hit(`m${m}`, c, .14); CH[0].ticks.push(c);
+    to(`m${m}.o`, 1990, 240, 0);
+  });
+  hit('f0', 430, .05); hit('f0', 1330, .05);
+
+  /* 1 · pick: the tool takes all three forms at once */
+  to('c1', 1950, 320, 1);
+  FORMS.forEach((f,i) => {
+    const t0 = 2150 + i*55;
+    to(`f${i}.l`, t0, 230, 1, E.outQ); to(`f${i}.l`, t0+270, 260, 0, E.inQ); hit(`f${i}`, t0+530, .1);
+    to(`ck${i}`, t0+90, 360, 1, E.back); CH[1].ticks.push(t0+260);
+  });
+
+  /* 2 · read: every store tab slides out from under its form, with its rows */
+  COLS.forEach((c,i) => {
+    const t0 = S[1] + (tabOf(i) ? 640 : 100) + c.f*120;
+    to('nb'+i, t0-60, 220, 1);
+    to(`tc${i}.o`, t0, 120, 1); to(`tc${i}.p`, t0, 600, 1, E.io3);
+    hit(`tc${i}`, t0+600, .12); hit(`f${c.f}`, t0+30, .045); CH[2].ticks.push(t0+600);
+    byCol[i].filter(k => CELLS[k][2] !== 1).forEach((k,j) => to(`p${k}.o`, t0+620 + j*70, 240, 1, E.back));
+  });
+
+  /* 3 · add: a one-off chip takes a new line in the template and hands a row to two tabs */
+  to('oo.o', S[2]+60, 160, 1); to('oo.p', S[2]+60, 320, 1, E.out3); hit('oo', S[2]+330, .12); to('r5', S[2]+220, 320, 1);
+  ONE.forEach((k,n) => {
+    const t0 = S[2] + 560 + n*240;
+    init(`p${k}.p`, -1);
+    to(`p${k}.o`, t0, 200, 1, E.back); to(`p${k}.p`, t0+60, 560, 0, E.io3);
+    hit('oo', t0, .05); hit(`tc${CELLS[k][0]}`, t0+620, .08); CH[3].ticks.push(t0+620);
+  });
+
+  /* 4 · build: each tab becomes a purchase order with its dates, and its column fills in one go */
+  const rowFirst = ROWS.map(() => Infinity);
+  COLS.forEach((c,i) => {
+    const tf = S[3] + 60 + i*60, tc = S[3] + 600 + i*190;
+    to('hd'+i, tf, 340, 1, E.io3); hit(`tc${i}`, tf+60, .05);
+    byCol[i].forEach((k,j) => {
+      const t0 = tc + j*35, r = CELLS[k][1];
+      to(`p${k}.p`, t0, 380, 1, E.io3); hit(`p${k}`, t0+380, .12); rowUp.push(t0+340);
+      if (j === byCol[i].length - 1) CH[4].ticks.push(t0+380);
+      rowFirst[r] = Math.min(rowFirst[r], t0+280);
+      if (CELLS[k][2] === 2) { to(`p${k}.k`, t0+330, 280, 1); to(`p${k}.l`, t0+330, 260, 1, E.outQ); hit(`p${k}`, t0+470, .16); }
+    });
+    to('dt'+i, tc+180, 280, 1);
+  });
+  to('rb', S[3]+320, 300, 1);
+  rowFirst.forEach((t0,r) => to('rl'+r, t0, 260, 1));
+
+  /* 5 · save: the template becomes one file. the problem rows go to their own list */
+  to('sh.o', S[4]+60, 380, 1); to('fd', S[4]+160, 520, 1);
+  init('ex.y', 1); to('ex.o', S[4]+420, 300, 1); to('ex.y', S[4]+420, 640, 0, E.out5);
+  PROB.forEach((k,n) => {
+    const t0 = S[4] + 900 + n*230;
+    to(`p${k}.p`, t0, 640, 2, E.io3); to(`p${k}.l`, t0+300, 340, 0, E.inQ); hit(`p${k}`, t0+640, .12);
+    to('xr'+n, t0+560, 280, 1); exLand.push(t0+640); rowDown.push(t0+160); CH[5].ticks.push(t0+640);
+  });
+  to('sum', S[4]+2050, 380, 1);
+
+  /* then everything clears for the next run */
+  to('sum', X, 300, 0); to('rb', X+200, 260, 0);
+  to('ex.o', X+100, 260, 0); to('sh.o', X+200, 260, 0);
+  CELLS.forEach((x,k) => to(`p${k}.o`, (x[2] === 2 ? X+100 : X+200 + x[0]*20), 260, 0));
+  COLS.forEach((c,i) => { to(`tc${i}.o`, X+260 + i*20, 260, 0); to('nb'+i, X+300, 240, 0); });
+  to('oo.o', X+260, 260, 0); to('r5', X+260, 260, 0);
+  FORMS.forEach((f,i) => { to(`ck${i}`, X+300, 200, 0); to(`f${i}.o`, X+420, 260, 0); });
+  to('gr', X+420, 300, 0);
+}
+
+/* ---------- dom ---------- */
+const sc = document.getElementById('sc'), stage = document.getElementById('stage'), bench = document.getElementById('bench');
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; bench.appendChild(d); return d; };
+const lerp = (a,b,k) => a + (b-a)*k;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+const mix = (a,b,k) => rgb(mixA(a,b,k));
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+
+const upSheet = el('sheet up');
+const upFt = el('up-ft', '<span class="fl"><i class="dot" style="--d:#1a1a1a"></i>upload file</span><span class="fr">rows built<b class="bdg">0</b></span>');
+const hslots = COLS.map(() => el('hslot'));
+const wells = ROWS.map(() => COLS.map(() => el('well')));
+const rlabs = ROWS.slice(0,4).map(n => el('rlab', n));
+const corner = el('corner', 'upload<br>template');
+const clab = el('clab', '<i class="dot" style="--d:#b5b0a8"></i>order forms<b class="bdg">0</b>');
+const kchips = CH.map(c => el('kchip' + (c.was ? ' was' : ''), `${c.label}<b class="bdg">0</b>`));
+const arrow = '<svg viewBox="0 0 11 9" aria-hidden="true"><path d="M1 4.5h8.4M6.6 1.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const pill = (d,txt) => `<span class="pill"><i class="dot" style="--d:${d}"></i>${txt}</span>`;
+const sum = el('sum', pill('#b5b0a8', `${FORMS.length} forms`) + arrow + pill('#1a1a1a', '1 upload file') +
+  pill('#7f9cc0', `${CELLS.filter(x => x[2] !== 2).length} rows`) + pill('#dfa635', `${CELLS.filter(x => x[2] === 2).length} exceptions`));
+const tabs = COLS.map(c => {
+  const tone = mixA(FORMS[c.f].tone, FORMS[c.f].deep, .1);
+  return el('card tab', `<div class="slab" style="--c:${rgb(tone)};--edge:${mix(tone,SHADE,.17)}"><span class="t t1">${c.store}</span><span class="t t2">${c.po}</span><span class="dte">${c.wk}</span></div>`);
+});
+const pelTone = CELLS.map(x => x[2] === 1 ? DARK : mixA(FORMS[COLS[x[0]].f].tone, FORMS[COLS[x[0]].f].deep, .66));
+const pels = CELLS.map((x,k) => { const e = el('pel'); e.style.setProperty('--c', rgb(pelTone[k])); return e; });
+const mps = [0,1].map(() => { const e = el('pel'); e.style.setProperty('--c', rgb(pelTone[0])); e.style.zIndex = 10; return e; });
+const tick = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M4.4 7.8 6.6 10l4.1-4.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const forms = FORMS.map((f,i) => {
+  const nubs = COLS.map((c,j) => c.f === i ? `<i class="nub" data-c="${j}"></i>` : '').join('');
+  return el('card form', `${nubs}<div class="slab" style="--c:${rgb(f.tone)};--edge:${mix(f.tone,SHADE,.15)}"><i class="glyph"></i><div class="txt"><b>${f.n}</b><i>wk 32</i></div><i class="chk">${tick}</i></div>`);
+});
+const chip = el('chip', `<div class="slab" style="--c:${rgb(CLAY)};--edge:${mix(CLAY,SHADE,.14)}">one-off</div>`);
+const exSheet = el('sheet exc', `<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>exceptions</span><b class="bdg amb">0</b></div>` +
+  PROB.map((k,n) => `<div class="row"><span>${COLS[CELLS[k][0]].store} · ${ROWS[CELLS[k][1]]}</span><span class="m">${NOTES[n]}</span></div>`).join(''));
+const exTray = el('extray', '<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>exceptions</span><b class="bdg">0</b></div>');
+const rip = el('rip');
+const hand = el('hand', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5V4a2 2 0 1 1 4 0v5a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v3.2M14 10v2.2M18 11v1.6" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>');
+
+const part = (list, sel) => list.map(e => e.querySelector(sel));
+const part2 = list => list.map(e => e.querySelector('.bdg'));
+const fSlab = part(forms,'.slab'), fChk = part(forms,'.chk'), tSlab = part(tabs,'.slab');
+const t1 = part(tabs,'.t1'), t2 = part(tabs,'.t2'), dte = part(tabs,'.dte');
+const nubs = COLS.map((c,j) => stage.querySelector(`.nub[data-c="${j}"]`));
+const chipSlab = chip.querySelector('.slab'), upFl = upFt.querySelector('.fl'), upFr = upFt.querySelector('.fr');
+const exRows = [...exSheet.querySelectorAll('.row')];
+const bdgs = { forms: clab.querySelector('.bdg'), rows: upFr.querySelector('.bdg'), exc: exSheet.querySelector('.bdg') };
+const kBdg = part2(kchips);
+const caps = [...document.querySelectorAll('#caps p')], capBox = document.getElementById('caps');
+const fill = document.getElementById('fill');
+const stps = [...document.querySelectorAll('.stp')], pp = document.getElementById('pp');
+
+/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
+let G = null;
+const place = (e,x,y) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; e.style.height = h + 'px'; };
+function layout() {
+  const wide = stage.clientWidth >= 440;   // read before the caption box settles the stage height
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+  capBox.style.height = Math.max(18, ...caps.map(e => e.offsetHeight)) + 'px';
+  const W0 = stage.clientWidth, H0 = stage.clientHeight;
+  if (!W0 || !H0) return;
+
+  let formH = wide ? 56 : 48, headH = wide ? 38 : 32, rowP = wide ? 26 : 22, gapA = wide ? 26 : 21, gapB = wide ? 14 : 10;
+  const stripH = wide ? 24 : 22; let gapS = wide ? 11 : 9;
+  const cellH = wide ? 11 : 9, footH = wide ? 29 : 26, excH = 5 + 27 + PROB.length*21 + 8, pad = 8;
+  /* if the stage is short, give up air first */
+  const natural = () => stripH + gapS + formH + gapA + headH + 6 + 5*rowP + footH + gapB + excH;
+  let over = natural() - H0;
+  const take = (cur,min) => { const d = Math.max(0, Math.min(over, cur - min)); over -= d; return cur - d; };
+  if (over > 0) {
+    gapA = take(gapA, 14); gapB = take(gapB, 5); gapS = take(gapS, 4); formH = take(formH, 38);
+    const d = Math.max(0, Math.min(over/5, rowP - cellH - 5)); rowP -= d; over -= d*5;
+    headH = take(headH, 30);
+  }
+  /* still too tall? scale the whole bench down, so nothing ever overlaps */
+  const nat = natural(), k = Math.max(.6, Math.min(1, H0/nat));
+  const W = W0/k, H = H0/k;
+  size(bench, W, H); bench.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : '';
+
+  const M = wide ? 10 : 6, L = wide ? 60 : 48, g = wide ? 8 : 5;
+  const colW = (W - 2*M - L - 4*g)/5, colX = c => M + L + c*(colW + g);
+  const fg = wide ? 12 : 8, formW = (W - 2*fg)/3, formX = i => i*(formW + fg);
+  const cellW = Math.round(Math.min(wide ? 46 : 30, colW - 12));
+  const stripY = Math.max(0, (H - nat)*.15), formY = stripY + stripH + gapS;
+  const headY = formY + formH + gapA, rowsY = headY + headH + 6, rowY = r => rowsY + r*rowP;
+  const sheetTop = headY - pad, sheetBot = rowsY + 5*rowP + footH;
+  const excY = sheetBot + gapB;
+  const cc = (c,r) => ({x: colX(c) + colW/2, y: rowY(r) + rowP/2});
+
+  forms.forEach(e => size(e, formW, formH));
+  const nubW = wide ? 22 : 18, nubOff = wide ? 21 : 15;
+  const nubCx = COLS.map((c,i) => formX(c.f) + formW/2 + (tabsIn(c.f) > 1 ? (tabOf(i) ? nubOff : -nubOff) : 0));
+  nubs.forEach((e,i) => { e.style.width = nubW + 'px'; e.style.left = (nubCx[i] - formX(COLS[i].f) - nubW/2) + 'px'; e.style.top = (formH - 3) + 'px'; });
+
+  hslots.forEach((e,c) => { size(e, colW, headH); place(e, colX(c), headY); });
+  wells.forEach((row,r) => row.forEach((e,c) => { size(e, cellW + 4, cellH + 4); place(e, cc(c,r).x - cellW/2 - 2, cc(c,r).y - cellH/2 - 2); }));
+  rlabs.forEach((e,r) => { e.style.lineHeight = rowP + 'px'; place(e, M + 2, rowY(r)); });
+  corner.style.height = headH + 'px'; place(corner, M + 2, headY);
+  clab.style.height = stripH + 'px'; place(clab, 2, stripY);
+  kchips.forEach(e => { e.style.height = stripH + 'px'; });
+  sum.style.height = stripH + 'px'; sum.querySelectorAll('.pill').forEach(e => { e.style.height = stripH + 'px'; });
+  tabs.forEach(e => size(e, colW, headH));
+  pels.concat(mps).forEach(e => size(e, cellW, cellH));
+  const chipW = L - 4, chipH = wide ? 20 : 18;
+  size(chip, chipW, chipH);
+  size(upSheet, W, sheetBot - sheetTop); place(upSheet, 0, sheetTop);
+  size(upFt, W - 2*M - 4, footH - 4); place(upFt, M + 2, sheetBot - footH);
+  exSheet.style.width = W + 'px';
+  size(exTray, W, excH); place(exTray, 0, excY);
+  const xs = .6, exPelX = 14 + cellW*xs/2;
+  exRows.forEach(e => { e.style.paddingLeft = Math.round(cellW*xs + 8) + 'px'; });
+
+  const s0 = .55, dw = wide ? 11 : 8, sd = dw/cellW;
+  const tA = COLS.map((c,i) => [{x: nubCx[i] - colW*s0/2, y: formY + formH - headH*s0 - 3, s: s0}, {x: colX(i), y: headY, s: 1}]);
+  const chipC = {x: M + chipW - 6, y: rowY(4) + rowP/2, s: .5};
+  const pA = CELLS.map((x,k) => {
+    const list = byCol[x[0]], j = list.indexOf(k), n = list.length, total = n*dw + (n-1)*3;
+    const dash = {x: colX(x[0]) + colW/2 - total/2 + dw/2 + j*(dw + 3), y: headY + headH - (wide ? 12 : 11), s: sd};
+    const cell = {...cc(x[0], x[1]), s: 1}, n2 = PROB.indexOf(k);
+    const exc = n2 < 0 ? cell : {x: exPelX, y: excY + 5 + 27 + n2*21 + 11, s: xs};
+    return [chipC, dash, cell, exc];
+  });
+  const cA = [{x: M - 16, y: rowY(4) + (rowP - chipH)/2, s: 1}, {x: M, y: rowY(4) + (rowP - chipH)/2, s: 1}];
+  const Pf = {x: formX(0) + formW*.7, y: formY + formH*.62, s: 1};
+  const c0 = {...cc(0,0), s: 1}, c1 = {...cc(0,1), s: 1};
+  const HP = [{x: Pf.x + 14, y: Pf.y + 20, s: 1}, Pf, c0, Pf, c1, {x: c1.x + 16, y: c1.y + 22, s: 1}];
+  G = {W, H, stripY, formX, formY, tA, pA, cA, HP, mA: [[Pf, c0], [Pf, c1]], excY, cellW, cellH};
+}
+
+/* ---------- render ---------- */
+function along(A, p, arcs) {
+  const n = Math.max(0, Math.min(Math.floor(p), A.length-2)), f = clamp(p - n), a = A[n], b = A[n+1];
+  return {x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) - Math.sin(Math.PI*f)*(arcs[n] || 0), s: lerp(a.s,b.s,f)};
+}
+const squash = (e,w) => { e.style.transform = `scale(${(1 + w*.42).toFixed(4)},${(1 - w).toFixed(4)})`; };
+const PARC = {0:10, 1:0, 2:26}, NONE = {};
+/* a badge shows how many of its ticks have passed, and pops a little on each one */
+function badge(e, ups, t, downs) {
+  let n = 0, d = 1e9;
+  for (const x of ups) if (t >= x) { n++; d = Math.min(d, t - x); }
+  if (downs) for (const x of downs) if (t >= x) { n--; d = Math.min(d, t - x); }
+  if (e.textContent !== String(n)) e.textContent = n;
+  const k = d < 260 ? Math.sin(Math.PI*d/260) : 0;
+  e.style.transform = k ? `scale(${(1 + .2*k).toFixed(3)})` : '';
+}
+let curStep = -1;
+function render(t) {
+  if (!G) return;
+  /* the template */
+  const gr = at('gr', t), r5 = at('r5', t);
+  hslots.forEach(e => { e.style.opacity = gr; });
+  wells.forEach((row,r) => row.forEach(e => { e.style.opacity = r === 4 ? gr*r5 : gr; }));
+  rlabs.forEach((e,r) => { e.style.opacity = gr; e.style.color = mix(MUTE, INK, at('rl'+r, t)); });
+  const sho = at('sh.o', t), sm = at('sum', t);
+  corner.style.opacity = gr*(1 - sho);
+  clab.style.opacity = gr*(1 - sm);
+  badge(bdgs.forms, formLand, t);
+  CH.forEach((c,i) => {
+    const a = clamp((t - c.a)/280), b = clamp((c.b - t)/200), o = Math.min(E.out3(a), b);
+    kchips[i].style.opacity = o;
+    if (o <= 0) return;
+    kchips[i].style.transform = `translate3d(0,${(G.stripY + (1 - E.out3(a))*5).toFixed(2)}px,0)`;
+    badge(kBdg[i], c.ticks, t);
+  });
+  sum.style.opacity = sm; sum.style.transform = `translate3d(0,${(G.stripY + (1 - sm)*5).toFixed(2)}px,0)`;
+
+  /* the forms */
+  const fd = at('fd', t);
+  FORMS.forEach((f,i) => {
+    const o = at(`f${i}.o`, t);
+    forms[i].style.opacity = o*(1 - .6*fd);
+    if (o <= 0) return;
+    const p = at(`f${i}.p`, t), l = at(`f${i}.l`, t);
+    place(forms[i], G.formX(i), G.formY - (1 - p)*12 - l*5);
+    squash(fSlab[i], wob(`f${i}`, t));
+    fSlab[i].style.setProperty('--lift', l.toFixed(3));
+    fChk[i].style.transform = `scale(${at('ck'+i, t).toFixed(3)})`;
+  });
+  COLS.forEach((c,i) => {
+    const f = FORMS[c.f];
+    nubs[i].style.setProperty('--n', mix(mixA(f.tone, SHADE, .14), f.deep, at('nb'+i, t)));
+  });
+
+  /* store tabs → column headers */
+  COLS.forEach((c,i) => {
+    const o = at(`tc${i}.o`, t);
+    tabs[i].style.opacity = o;
+    if (o <= 0) return;
+    const pos = along(G.tA[i], at(`tc${i}.p`, t), NONE);
+    tabs[i].style.transform = `translate3d(${pos.x.toFixed(2)}px,${pos.y.toFixed(2)}px,0) scale(${pos.s.toFixed(4)})`;
+    squash(tSlab[i], wob(`tc${i}`, t));
+    const hd = at('hd'+i, t);
+    t1[i].style.opacity = 1 - clamp(hd*2); t2[i].style.opacity = clamp(hd*2 - 1); dte[i].style.opacity = at('dt'+i, t);
+  });
+
+  /* rows: dashes on a tab, then pellets in cells, and two set aside */
+  CELLS.forEach((x,k) => {
+    const o = at(`p${k}.o`, t), e = pels[k];
+    e.style.opacity = clamp(o*1.6);
+    if (o <= 0) return;
+    const p = at(`p${k}.p`, t), pos = along(G.pA[k], p + 1, PARC), w = wob(`p${k}`, t), l = at(`p${k}.l`, t);
+    const s = pos.s*(.4 + .6*Math.min(o, 1.25));
+    e.style.transform = `translate3d(${(pos.x - G.cellW/2).toFixed(2)}px,${(pos.y - G.cellH/2 - l*2.5).toFixed(2)}px,0) scale(${(s*(1 + w*.5)).toFixed(4)},${(s*(1 - w)).toFixed(4)})`;
+    e.style.setProperty('--lift', l.toFixed(3));
+    if (x[2] === 2) { e.style.setProperty('--c', mix(pelTone[k], AMBER, at(`p${k}.k`, t))); e.style.zIndex = p > 1.001 ? 9 : 4; }
+  });
+  mps.forEach((e,m) => {
+    const o = at(`m${m}.o`, t);
+    e.style.opacity = o;
+    if (o <= 0) return;
+    const pos = along(G.mA[m], at(`m${m}.p`, t), NONE), s = at(`m${m}.s`, t), w = wob(`m${m}`, t);
+    e.style.transform = `translate3d(${(pos.x - G.cellW/2).toFixed(2)}px,${(pos.y - G.cellH/2).toFixed(2)}px,0) scale(${(s*(1 + w*.5)).toFixed(4)},${(s*(1 - w)).toFixed(4)})`;
+  });
+
+  /* the one-off chip */
+  const oo = at('oo.o', t);
+  chip.style.opacity = oo;
+  if (oo > 0) { const pos = along(G.cA, at('oo.p', t), NONE); place(chip, pos.x, pos.y); squash(chipSlab, wob('oo', t)); }
+
+  /* the saved file and the exceptions list */
+  upSheet.style.opacity = sho; upFl.style.opacity = sho;
+  upFr.style.opacity = at('rb', t); badge(bdgs.rows, rowUp, t, rowDown);
+  const eo = at('ex.o', t), ey = at('ex.y', t);
+  exSheet.style.opacity = eo; exTray.style.opacity = gr*(1 - eo);
+  exSheet.style.transform = `translate3d(0,${(G.excY + ey*12).toFixed(2)}px,0) scale(${(1 - ey*.02).toFixed(4)})`;
+  exRows.forEach((e,n) => { const v = at('xr'+n, t); e.firstChild.style.opacity = v; e.lastChild.style.opacity = v; });
+  badge(bdgs.exc, exLand, t);
+
+  /* the hand */
+  const ho = at('h.o', t);
+  hand.style.opacity = ho;
+  if (ho > 0) {
+    const hp = along(G.HP, at('h.p', t), NONE);
+    hand.style.transform = `translate3d(${(hp.x - 7.3).toFixed(2)}px,${(hp.y - 1.8).toFixed(2)}px,0) scale(${at('h.s', t).toFixed(3)})`;
+  }
+  let rp = null;
+  for (const [t0,n] of TAPS) if (t >= t0 && t < t0 + 420) rp = [(t - t0)/420, n];
+  if (rp) {
+    const q = G.HP[rp[1]];
+    rip.style.opacity = ((1 - rp[0])*.4).toFixed(3);
+    rip.style.transform = `translate3d(${(q.x - 9).toFixed(2)}px,${(q.y - 9).toFixed(2)}px,0) scale(${(.3 + .9*E.out3(rp[0])).toFixed(3)})`;
+  } else rip.style.opacity = 0;
+
+  /* caption, why line, hairline, step dots */
+  caps.forEach((e,i) => {
+    const a = clamp((t - S[i])/320), b = clamp((S[i+1] - t)/240), o = Math.min(E.out3(a), b);
+    e.style.opacity = o; e.style.transform = `translate3d(0,${((1 - E.out3(a))*5).toFixed(2)}px,0)`;
+  });
+  caps[0].style.color = mix(MUTE, INK, at('c1', t));
+  fill.style.transform = `scaleX(${(t/T).toFixed(4)})`;
+  let st = 0; while (st < 4 && t >= S[st+1]) st++;
+  if (st !== curStep) { curStep = st; stps.forEach((b,i) => { if (i === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
+}
+
+/* ---------- run ---------- */
+build();
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = new URLSearchParams(location.search).get('t');
+let now = frozen !== null ? ((+frozen % T) + T) % T : mq.matches ? REST : 0;
+let last = 0, raf = 0, seen = true, playing = frozen === null;
+function frame(ts) {
+  const dt = Math.min(64, ts - last); last = ts;
+  now = (now + dt) % T; render(now);
+  raf = requestAnimationFrame(frame);
+}
+function sync() {
+  cancelAnimationFrame(raf); raf = 0;
+  sc.classList.toggle('still', mq.matches);
+  pp.textContent = playing ? 'pause' : 'play';
+  layout(); render(now);
+  if (playing && seen && !mq.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
+}
+/* a step dot jumps to its step. while paused, it shows the step finished */
+stps.forEach((b,i) => b.addEventListener('click', () => { now = (playing && !mq.matches) ? S[i] : settled(i); sync(); }));
+pp.addEventListener('click', () => { playing = !playing; sync(); });
+new ResizeObserver(() => { layout(); render(now); }).observe(stage);
+new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v !== seen) { seen = v; sync(); } }).observe(sc);
+mq.addEventListener('change', () => { if (mq.matches) now = REST; else { now = 0; playing = true; } sync(); });
+sync();
+window.__showcase = { T, S, seek(t) { playing = false; now = ((t % T) + T) % T; sync(); }, play() { playing = true; sync(); } };
+})();
+</script>
+</body>
+</html>
