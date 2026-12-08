@@ -80,15 +80,23 @@ const FILES = { match: 'match', launch: 'launch', upload: 'upload', emails: 'ema
 
 export const stopShowcase = root => { root.querySelector('iframe')?.remove(); };
 
-const TAB = { match: 'quote vs. order', launch: 'launch orders', upload: 'one upload file', emails: 'customer emails' };
+// the header over the playing tool: the four names as a 2x2 picker, then the picked one's line (before, now and why in one).
+// same names as the resume's play buttons (panels.js); the animations themselves carry no words outside the scene
+export const TOOLS = {
+  match: ['quote-to-order reconciliation', 'once checked by hand, quote by quote. now one click finds the stale quotes that showed up as false supply misses and inaccurate demand.'],
+  launch: ['launch order scheduling and plan tracking', 'once dated by hand, with rules kept in people’s heads. now a rules table anyone can change dates every order, so launches ship on time.'],
+  upload: ['customer order forms to system upload', 'once retyped by hand, file by file. now three weekly files become one upload, with no typos.'],
+  emails: ['weekly delivery and backorder emails', 'once built by hand for each account. now every customer hears about shortages the same day.'],
+};
 // a row of the four tools over the playing one; on phones a back link returns to the resume
 export function renderShowcase(root, id, { onPick, onClose }) {
   const s = SHOWCASES.find(x => x.id === id) || SHOWCASES[0];
   root.innerHTML = `
     <div class="sc sc-frame-wrap">
       <div class="sc-top"><p class="sc-kicker">tools i built at lego</p><button type="button" class="sc-x" data-a="close">${matchMedia('(max-width:700px)').matches ? 'back to resume' : 'close ×'}</button></div>
-      <div class="sc-tabs" role="tablist">${SHOWCASES.map(x => `<button type="button" role="tab" data-id="${x.id}" aria-selected="${x.id === s.id}">${TAB[x.id]}</button>`).join('')}</div>
-      <iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${s.title}: how it works" loading="eager"></iframe>
+      <div class="sc-tabs" role="tablist">${SHOWCASES.map(x => `<button type="button" role="tab" data-id="${x.id}" aria-selected="${x.id === s.id}">${TOOLS[x.id][0]}</button>`).join('')}</div>
+      <p class="sc-line">${TOOLS[s.id][1]}</p>
+      <iframe class="sc-frame" src="showcases/${FILES[s.id]}.html" title="${TOOLS[s.id][0]}: how it works" loading="eager"></iframe>
     </div>`;
   root.querySelector('.sc-tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.id !== s.id) onPick(b.dataset.id); };
   root.querySelector('.sc-x').onclick = onClose;
