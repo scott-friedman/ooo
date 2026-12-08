@@ -176,7 +176,8 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .pg-role{color:var(--ink)}
 .pg-org{display:block;color:var(--mute);font-size:12px}
 .pg-when{flex:0 0 auto;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
-.pg-out{list-style:none;margin:14px 0 0;padding:0}
+.pg-out{list-style:none;margin:0;padding:0}
+.pg-out li:first-child{border-top:0;padding-top:4px}
 .pg-out li{padding:12px 0;border-top:1px solid var(--line)}
 .pg-out li:last-child{border-bottom:1px solid var(--line)}
 .pg-mail{margin:0 0 40px}

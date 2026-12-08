@@ -255,8 +255,8 @@ function open(i) {
   panelsMod?.stopPanels();
   panelEl.textContent = '';
   stage.hidden = false;
-  dKind.hidden = false;
-  dMeta.hidden = false;
+  dKind.hidden = true; // every item is Scott's; a 'me' tag on each one says nothing
+  dMeta.hidden = it.kind !== 'place';
   dLine.hidden = false;
   dNav.hidden = false;
   dPrev.hidden = false;

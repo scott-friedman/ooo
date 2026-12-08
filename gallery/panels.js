@@ -760,35 +760,25 @@ function renderAbout(root) {
   const bio = el('p', { class: 'pg-lede' },
     'Scott Friedman lives in Denver. Born and raised around Boston, he spends his nights at concerts and his mornings on long runs. He plays guitar and bass, once finished a half Ironman, and shares the place with a black cat named Tot.',
   );
-  const proj = (name, href, host, text) => el('li', { class: 'pg-proj' },
-    el('a', { class: 'pg-proj-name', href, target: '_blank', rel: 'noopener' }, name, el('span', { class: 'pg-host' }, host + ' ↗')),
-    el('p', null, text),
-  );
-  const projects = el('ul', { class: 'pg-list' },
-    proj('foobos', 'https://foobos.net', 'foobos.net', 'A daily-updated guide to live music and comedy in Boston, Denver, San Francisco, Nashville and New York, on the web and iOS.'),
-    proj('Barry’s Birds', 'https://indianridgeroad.com/birds/', 'indianridgeroad.com', 'A Raspberry Pi with a microphone at Barry’s house names the birds it hears and shows them on an e-ink display.'),
-  );
   const job = (role, org, when) => el('li', { class: 'pg-job' },
     el('span', { class: 'pg-role' }, role, el('span', { class: 'pg-org' }, org)),
     el('span', { class: 'pg-when' }, when),
   );
   const resume = el('ul', { class: 'pg-list' },
     job('Founder', 'foobos', '2026 – now'),
-    job('Supply Execution Manager', 'The LEGO Group', '2023 – now'),
+    job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026'),
     job('Sales and Operations', 'Tesla', '2016 – 2023'),
     job('BA, Philosophy and Economics', 'UMass Amherst', '2016'),
   );
   root.replaceChildren(
     bio,
-    el('section', { class: 'pg-sec' }, el('h3', { class: 'pg-hd' }, 'projects'), projects),
     el('section', { class: 'pg-sec' }, el('h3', { class: 'pg-hd' }, 'work'), resume),
   );
 }
 
-// foobos and Barry's Birds live elsewhere: say what they are, then a clear way there.
-function renderOut(root, { lede, links }) {
+// foobos and Barry's Birds live elsewhere. The item's line says what they are; the panel is the way there.
+function renderOut(root, { links }) {
   root.replaceChildren(
-    el('p', { class: 'dp-prose' }, lede),
     el('ul', { class: 'pg-out' }, links.map(([label, href, note]) => el('li', null,
       el('a', { class: 'pg-out-link', href, target: '_blank', rel: 'noopener' }, label, el('span', { class: 'pg-host' }, '↗')),
       note ? el('p', null, note) : null,
@@ -796,15 +786,13 @@ function renderOut(root, { lede, links }) {
   );
 }
 const renderFoobos = root => renderOut(root, {
-  lede: 'foobos is Scott’s guide to live music and comedy: every show at every room, small clubs to arenas, updated every day for Boston, Denver, San Francisco, Nashville and New York.',
   links: [
     ['foobos.net', 'https://foobos.net', 'what’s on tonight, staff picks, and the full calendar'],
     ['foobos on the App Store', 'https://apps.apple.com/us/search?term=foobos', 'the iOS app, with your saved shows and history'],
   ],
 });
 const renderBirds = root => renderOut(root, {
-  lede: 'Barry’s Birds is a Raspberry Pi and a microphone in a backyard, listening all day. It names every bird it hears and puts today’s visitors on an e-ink display. The Tufted Titmouse is the regular.',
-  links: [['see today’s birds', 'https://indianridgeroad.com/birds/', 'the live page, updated as birds are heard']],
+  links: [['today’s birds', 'https://indianridgeroad.com/birds/', 'the live list, updated as birds are heard']],
 });
 
 function renderContact(root, myGen) {
