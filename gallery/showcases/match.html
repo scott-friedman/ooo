@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>quote vs. order matching</title>
+<title>quote-to-order reconciliation</title>
 <style>
 /*
 VOICE   quiet, gallery-plain. the clay slabs are the only colour.
 IDEA    a sorting bench. before: a hand checks one quote against the orders, one at a time.
         now: one click. every slab is pulled, paired, scored and dropped into one of three dishes.
-WORDS   live in the scene. one short line at a time, next to the thing it describes.
+WORDS   in the scene, one word or short line at a time, next to the thing it describes.
 MOTION  one clock drives everything. slow enough to read; the hand is slow, the tool is quick.
-PLAYER  under the stage: the title, a progress hairline, six step dots, pause / play.
+PLAYER  right under the stage: one timeline bar, cut into six sections sized by their time,
+        each with its label under it. click a section to go there. pause / play at the right.
+        nothing else is in this file. the page that embeds it shows the name and the why.
 */
 :root{
   color-scheme:light;
@@ -22,19 +24,17 @@ PLAYER  under the stage: the title, a progress hairline, six step dots, pause / 
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
 body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
 
-.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:560px;margin:0 auto;padding:16px 20px 12px}
-.sc.narrow{padding:12px 16px 10px}
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:560px;margin:0 auto;padding:16px 20px 13px}
+.sc.narrow{padding:12px 16px 11px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 12px;user-select:none;-webkit-user-select:none}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 3px;user-select:none;-webkit-user-select:none}
 .stage>*{position:absolute;left:0;top:0}
 .colhd{color:var(--mute);font-size:12px;line-height:16px;white-space:nowrap;opacity:0}
 .colhd.r{width:var(--cw);text-align:right}
 /* a scene line: one short sentence, set next to what it describes */
 .say{margin:0;font-size:13.5px;line-height:18px;color:var(--ink);opacity:0;z-index:9;pointer-events:none;text-wrap:balance}
-.say .k{color:var(--mute)}
-.say .nb{white-space:nowrap}
 .narrow .say{font-size:13px;line-height:17px}
 /* the one click: a round clay button, and the ring it sends out */
 .btn{width:38px;height:38px;opacity:0;z-index:4}
@@ -130,55 +130,52 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .row{height:var(--rh,21px);padding-left:16px;font-size:11px;color:#3d3d3d}
 .row .m{margin-left:auto;height:16px;padding:0 7px;border-radius:99px;font-size:10px;line-height:16px;color:var(--fg);background:var(--bg)}
 
-/* ---------- under the stage: the title and the player ---------- */
+/* ---------- under the stage: the timeline ---------- */
 .copy{flex:none;margin:0}
 .copy p{margin:0}
-.sc-title{font-size:15px;line-height:20px;letter-spacing:0}
-.track{height:2px;margin:9px 0 0;background:var(--line);border-radius:2px;overflow:hidden}
-.track b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
-.rail{display:flex;align-items:center;gap:14px}
-.ctl button{display:inline-flex;align-items:center;gap:5px;margin:0;padding:7px 0;border:0;background:none;
-  font:inherit;font-size:11px;letter-spacing:inherit;color:var(--mute);white-space:nowrap;cursor:pointer;
+.tl{display:flex;align-items:center;gap:6px}
+.segs{flex:1 1 0;display:flex;gap:3px}
+/* one section: a piece of the bar, and its label under the piece's left edge */
+.seg{flex:1 1 0;min-width:min-content;display:block;margin:0;padding:4px 0 3px;border:0;background:none;text-align:left;
+  font:inherit;font-size:11px;line-height:14px;letter-spacing:inherit;color:var(--mute);white-space:nowrap;cursor:pointer;
   transition:color .2s ease;-webkit-tap-highlight-color:transparent}
-.ctl button:hover{color:var(--ink)}
-.ctl button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radius:2px}
-.rail button::before{content:"";width:5px;height:5px;border-radius:50%;background:#d8d8d8;transition:background .25s ease,transform .3s cubic-bezier(.3,1.5,.5,1)}
-.rail button[aria-current="step"]{color:var(--ink)}
-.rail button[aria-current="step"]::before{background:var(--ink);transform:scale(1.3)}
-.play svg{width:7px;height:8px;fill:currentColor}
+.seg i{display:block;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.seg span{display:inline-block;margin-top:5px;padding-right:7px}
+.seg:hover,.seg[aria-current="step"]{color:var(--ink)}
+.seg:focus-visible,.play:focus-visible{outline:1px solid var(--ink);outline-offset:2px;border-radius:2px}
+.play{flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0 -5px 0 0;padding:0;border:0;background:none;color:var(--mute);cursor:pointer;
+  transition:color .2s ease;-webkit-tap-highlight-color:transparent}
+.play:hover{color:var(--ink)}
+.play svg{width:8px;height:9px;fill:currentColor}
 .play .i-play{display:none}
 .paused .play .i-play{display:block}
 .paused .play .i-pause{display:none}
 .still .play{display:none}
 
-.narrow .sc-title{font-size:14px;line-height:19px}
-.narrow .track{margin-top:8px}
-.narrow .rail{gap:9px}
-.narrow .ctl button{font-size:10.5px;gap:4px}
+.narrow .seg{font-size:10.5px}
+.narrow .seg span{padding-right:6px}
 </style>
 </head>
 <body>
 <figure class="sc" id="sc">
   <div class="stage" id="stage" aria-hidden="true">
-    <noscript><p class="say" style="position:static;opacity:1">stale quotes closed. late lines caught early.</p></noscript>
+    <noscript><p class="say" style="position:static;opacity:1">only what needs action</p></noscript>
   </div>
 
   <figcaption class="copy">
-    <p class="sc-title">quote vs. order matching</p>
-    <p class="sr">before: checked by hand, one at a time. now: one click. open quotes and open orders are matched on customer, item and week. scored: does it match? do the quantities agree? sorted: close, investigate, past due. only what needs action. stale quotes closed. late lines caught early.</p>
-    <div class="track" aria-hidden="true"><b id="fill"></b></div>
-    <nav class="ctl" aria-label="steps">
-      <div class="rail" id="rail">
-        <button type="button" aria-label="step 1, before" aria-current="step">before</button>
-        <button type="button" aria-label="step 2, now">now</button>
-        <button type="button" aria-label="step 3, match">match</button>
-        <button type="button" aria-label="step 4, score">score</button>
-        <button type="button" aria-label="step 5, sort">sort</button>
-        <button type="button" aria-label="step 6, report">report</button>
+    <div class="tl">
+      <div class="segs" id="rail" role="group" aria-label="sections">
+        <button type="button" class="seg" aria-current="step"><i><b></b></i><span>by hand</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>one click</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>match</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>score</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>sort</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>report</span></button>
       </div>
-      <button type="button" class="play" id="play" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg><span id="playlbl">pause</span></button>
-    </nav>
+      <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
+    </div>
+    <p class="sr">the animation: a hand checks one quote against the orders. then one click pulls every quote and order. they are matched, scored and sorted. the report shows only what needs action.</p>
   </figcaption>
 </figure>
 
@@ -211,19 +208,16 @@ const CLAY = [244,242,237], STONE = [224,222,217], INK = [26,26,26], MUTE = [138
 const TUCK = 6;                               // how far an order peeks out from under its quote
 
 /* ---------- clock ---------- */
-const S = [0, 5300, 10200, 14350, 18900, 24700, 32050]; // step starts: before, now, match, score, sort, report; the last is the loop length
+const S = [0, 5300, 9900, 14050, 18600, 24400, 30400]; // section starts: by hand, one click, match, score, sort, report; the last is the loop length
 const N = S.length - 1, T = S[N];
 const X = T - 650;                            // where the last step starts to clear
-const REST = [4850, 9450, 13950, 18600, 24300, 30500]; // a settled frame for each step, with its line showing
+const REST = [4850, 9150, 13650, 18300, 24000, 29200]; // a settled frame for each section
 /* the scene lines. each stays at least 1.2 s + 0.3 s per word. */
 const SAY = [
-  '<span class="k">before:</span> checked by hand, one at a time',
-  '<span class="k">now:</span> one click',
-  'matched on customer, item and week',
-  '<span class="nb">scored: does it match?</span> <span class="nb">do the quantities agree?</span>',
-  'sorted: close, investigate, past due',
+  'matched: customer, item, week',
+  'scored',
+  'sorted',
   'only what needs action',
-  '<span class="nb">stale quotes closed.</span> <span class="nb">late lines caught early.</span>',
 ];
 
 /* ---------- tiny timeline: every value is a pure function of time ---------- */
@@ -263,13 +257,12 @@ function build() {
   const say = (k, t0, t1) => { to('say'+k, t0, 380, 1); to('say'+k, t1, 300, 0); };
   const drop = (k, t0) => { to(k+'.o', t0, 160, 1); to(k+'.p', t0, 320, 1, E.inQ); hit(k, t0+320, .13); };
 
-  /* 1 · before. one quote and the orders are on the bench. the line is read first. then a hand checks
-         the orders one at a time, slowly: no, no, yes, and drags the match over. about 3.3 s for one pair. */
+  /* 1 · by hand. one quote and the orders are on the bench. a hand checks the orders one at a time,
+         slowly: no, no, yes, and drags the match over. about 3.3 s for one pair. */
   init('q0.p', 1); O.forEach((o,r) => init(`o${r}.p`, 1));
   init('pre.y', 1); to('pre.y', 100, 650, 0);
   init('pre.row', 1); to('pre.row', 5700, 0, 0);     // in this scene the orders sit one row lower, so the pair made by hand covers nothing
   to('q0.o', 100, 400, 1); O.forEach((o,r) => to(`o${r}.o`, 180 + r*70, 400, 1));
-  say(0, 400, 4950);
   const a = 1050;
   to('hand.o', a, 300, 1); to('hand.in', a, 380, 1);
   to('q0.l', a, 300, .55);
@@ -294,23 +287,22 @@ function build() {
   to('q0.o', 5150, 380, 0); O.forEach((o,r) => to(`o${r}.o`, 5150 + r*30, 380, 0));
   to('q0.p', 5700, 0, 0); O.forEach((o,r) => to(`o${r}.p`, 5700, 0, 0));
 
-  /* 2 · now. one click on a clay button. a ring goes out, the dishes arrive, and both columns fill. */
+  /* 2 · one click on a clay button. a ring goes out, the dishes arrive, and both columns fill. */
   to('hand.b', 5200, 750, 1, E.io3);
   init('btn.y', 1); to('btn.o', 5350, 300, 1); to('btn.y', 5350, 450, 0, E.back);
-  say(1, 5500, 7400);
-  const tp = 6800;
+  const tp = 6500;
   to('hand.s', tp-60, 110, .86); to('hand.s', tp+140, 220, 1);
   to('btn.s', tp, 110, 1, E.outQ); to('btn.s', tp+150, 340, 0, E.back);
   to('rip', tp+40, 950, 1, E.out3);
   init('tray.y', 1); to('tray.o', tp+300, 450, 1); to('tray.y', tp+300, 650, 0);
-  to('hand.o', 7300, 300, 0); to('btn.o', 7450, 320, 0);
+  to('hand.o', 7000, 300, 0); to('btn.o', 7150, 320, 0);
   init('hq.k', 1); init('ho.k', 1);
-  to('hq', 7600, 350, 1); Q.forEach((q,i) => drop(`q${i}`, 7700 + i*110));
-  to('ho', 8600, 350, 1); O.forEach((o,r) => drop(`o${r}`, 8700 + r*110));
-  to('hq.k', 9600, 400, 0); to('ho.k', 10400, 400, 0);
+  to('hq', 7300, 350, 1); Q.forEach((q,i) => drop(`q${i}`, 7400 + i*110));
+  to('ho', 8300, 350, 1); O.forEach((o,r) => drop(`o${r}`, 8400 + r*110));
+  to('hq.k', 9300, 400, 0); to('ho.k', 10100, 400, 0);
 
-  /* 3 · match. every order lands beside its quote at the same moment. the line is read, then three
-         stitches per pair light in turn: customer, item, week. */
+  /* 3 · match. every order lands beside its quote at the same moment. the line names the three keys,
+         and three stitches per pair light in turn: customer, item, week. */
   const d0 = S[2] + 50;
   to('ox', d0, 800, 1, E.io3);
   O.forEach((o,r) => {
@@ -320,49 +312,50 @@ function build() {
     hit(`q${o.q}`, t0+760, .07); hit(`o${r}`, t0+780, .05);
   });
   to('slot', d0+700, 350, 1);
-  say(2, d0+850, d0+3900);
-  const tc = [d0+1600, d0+2150, d0+2700];
+  say(0, d0+900, d0+3900);
+  const tc = [d0+1450, d0+1900, d0+2350];
   Q.forEach((q,i) => {
     to(`st${i}`, d0+780 + i*25, 300, 1);
     q.keys.forEach((on,j) => { if (on) to(`pip${i}.${j}`, tc[j] + i*30, 380, 1, E.back); });
   });
   to('miss', tc[2]+80, 350, 1);
 
-  /* 4 · score. each order tucks under its quote. the line is read, then a match bar fills, then a quantity bar. */
+  /* 4 · score. each order tucks under its quote. a match bar fills, then a quantity bar. then the word. */
   const e0 = S[3] + 50;
   to('ho', e0, 280, 0); to('slot', e0, 260, 0);
   O.forEach((o,r) => { const t0 = e0 + 80 + o.q*35; to(`o${r}.p`, t0, 520, 3, E.io3); hit(`q${o.q}`, t0+480, .05); });
-  say(3, e0+600, e0+4350);
+  say(1, e0+3050, e0+4400);
   Q.forEach((q,i) => {
     to(`st${i}`, e0+20, 260, 0);
-    to(`s${i}.o`, e0+1200 + i*40, 300, 1);
-    to(`s${i}.mv`, e0+1600 + i*50, 800, Math.round(q.keys.reduce((x,y)=>x+y,0)/3*100), E.out3);
-    to(`s${i}.qo`, e0+2850 + i*50, 260, 1);
-    to(`s${i}.qv`, e0+2950 + i*50, 760, q.qty, E.out5);
+    to(`s${i}.o`, e0+650 + i*40, 300, 1);
+    to(`s${i}.mv`, e0+900 + i*50, 800, Math.round(q.keys.reduce((x,y)=>x+y,0)/3*100), E.out3);
+    to(`s${i}.qo`, e0+2050 + i*50, 260, 1);
+    to(`s${i}.qv`, e0+2150 + i*50, 760, q.qty, E.out5);
   });
 
-  /* 5 · sort. each slab takes its colour, then drops into its dish. the badges count up. then the line. */
+  /* 5 · sort. each slab takes its colour, then the pairs settle into their dishes one by one, unhurried,
+         so the bench is never empty for long. the badges count up. then the word. */
   const f0 = S[4] + 50;
   to('tl', f0, 400, 1);
   to('hq', f0+700, 300, 0);
   Q.forEach((q,i) => {
-    const tk = f0 + 100 + i*90, tf = f0 + 1000 + i*230, r = O.findIndex(o => o.q === i);
+    const tk = f0 + 100 + i*90, tf = f0 + 1000 + i*420, r = O.findIndex(o => o.q === i);
     const who = [`q${i}`].concat(r >= 0 ? [`o${r}`] : []);
     who.forEach((k,n) => {
       to(`${k}.k`, tk, 450, 1, E.io3);
-      to(`${k}.p`, tf, 800, n ? 4 : 2, E.io3);
-      to(`${k}.l`, tf, 360, 1, E.outQ); to(`${k}.l`, tf+380, 420, 0, E.inQ);
-      hit(k, tf+800, .13);
+      to(`${k}.p`, tf, 1000, n ? 4 : 2, E.io3);
+      to(`${k}.l`, tf, 420, 1, E.outQ); to(`${k}.l`, tf+460, 540, 0, E.inQ);
+      hit(k, tf+1000, .13);
     });
     hit(`q${i}`, tk+40, .045);
     to(`s${i}.o`, tf-120, 240, 0);
     to(`q${i}.x`, tf+80, 380, 1);
-    hit(`tray${q.bin}`, tf+800, 1);
-    lands[q.bin].push(tf+800);
+    hit(`tray${q.bin}`, tf+1000, 1);
+    lands[q.bin].push(tf+1000);
   });
-  say(4, f0+2700, f0+5550);
+  say(2, f0+3600, f0+5550);
 
-  /* 6 · report. a sheet rises over the filled dishes and opens fold by fold. then the last line holds.
+  /* 6 · report. a sheet rises over the filled dishes and opens fold by fold. then the last line holds for about 3 s.
          if the stage is too short for both, the dishes clear first (clrA); otherwise the slabs clear at the end (clrB). */
   const g0 = S[5] + 50;
   to('clrA', g0-30, 300, 1);
@@ -371,8 +364,7 @@ function build() {
   init('sh.y', 1);
   to('sh.o', g0, 350, 1); to('sh.y', g0, 800, 0, E.out5);
   [0,1,2].forEach(j => { to(`sum${j}`, g0+500 + j*110, 360, 1, E.back); to(`sec${j}`, g0+1150 + j*330, 520, 1, E.io3); });
-  say(5, g0+750, g0+3150);
-  say(6, g0+3300, X);
+  say(3, g0+2300, X);
   [2,1,0].forEach((j,n) => to(`sec${j}`, X + n*70, 280, 0, E.io3));
   to('sh.o', X+320, 260, 0); to('sh.y', X+320, 300, .5, E.inQ);
   seal();
@@ -385,7 +377,7 @@ const face = x => `<div class="slab"><i class="glyph"></i><div class="txt"><b>${
 
 const trays = BINS.map(() => el('tray'));
 const tlbls = BINS.map(b => el('tlbl', `<i class="dot" style="--d:${b.deep}"></i><span>${b.name}</span><span class="cnt" style="--d:${b.deep}">0</span>`));
-const hq = el('colhd', 'open quotes'), ho = el('colhd r', 'open orders');
+const hq = el('colhd', 'quotes'), ho = el('colhd r', 'orders');
 const rip = el('ripbox', '<div class="rip"></div>').firstChild, btn = el('btn', '<div class="cap"></div><svg viewBox="0 0 12 13"><path d="M1.2.9v11.2a.7.7 0 0 0 1.05.6l9.2-5.6a.7.7 0 0 0 0-1.2L2.25.3A.7.7 0 0 0 1.2.9z"/></svg>');
 const btnCap = btn.querySelector('.cap');
 const NOORD = Q.findIndex((q,i) => !O.some(o => o.q === i));
@@ -422,8 +414,9 @@ const tok = e => { const t = e.querySelector('.txt'); return [t.querySelector('b
 const missEls = [];
 O.forEach((o,r) => Q[o.q].keys.forEach((on,j) => { if (!on) missEls.push(tok(qEls[o.q])[j], tok(oEls[r])[j]); }));
 const secRows = [...sheet.querySelectorAll('.sec-rows')], secChev = [...sheet.querySelectorAll('.sec-hd svg')];
-const fill = document.getElementById('fill'), dots = [...document.querySelectorAll('#rail button')];
-const playBtn = document.getElementById('play'), playLbl = document.getElementById('playlbl');
+const dots = [...document.querySelectorAll('#rail .seg')], fills = dots.map(e => e.querySelector('b'));
+dots.forEach((e,i) => { e.style.flexGrow = S[i+1] - S[i]; e.setAttribute('aria-label', `section ${i+1}, ${e.textContent.trim()}`); });   // each piece is as wide as its share of the loop
+const playBtn = document.getElementById('play');
 
 /* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
 let G = null;
@@ -434,7 +427,8 @@ function layout() {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return;
   const cw = Math.round(Math.max(128, Math.min(188, W*.36)));
-  let ch = H < 440 ? 40 : wide ? 48 : 46;
+  const roomy = H >= 560;
+  let ch = H < 440 ? 40 : roomy ? (wide ? 52 : 50) : wide ? 48 : 46;
   const tg = wide ? 12 : 8, trayW = (W - 2*tg)/3;
   const s = Math.min(.66, (trayW - 20)/(cw + TUCK));
   const sgap = TUCK*s + 4, pad = 10;
@@ -442,10 +436,10 @@ function layout() {
   const trayTop = H - 22 - trayH;
   const bandH = 38, headH = 26;                    // the band: a clear strip between the rows and the dishes, for a line
   const avail = trayTop - 8 - bandH - 8 - headH;
-  const pitch = Math.min(ch + (wide ? 12 : 10), avail/5);
+  const pitch = Math.min(ch + (wide ? 12 : 10) + (roomy ? 2 : 0), avail/5);
   if (pitch < ch + 5) ch = Math.floor(pitch - 5);
   const block = 5*pitch - (pitch - ch);
-  const rowsTop = headH + Math.max(0, (avail - block)*.35);
+  const rowsTop = headH + Math.max(0, (avail - block)*.4);
   const rowY = i => rowsTop + i*pitch;
   const bandTop = rowsTop + block + 8;
   const seam = wide ? 18 : 12, px = cw + seam;      // a matched order sits beside its quote, across a seam
@@ -488,16 +482,12 @@ function layout() {
   sheet.style.width = W + 'px'; sheet.style.setProperty('--rh', rh + 'px');
   const sheetTop = Math.max(0, keep ? Math.max(rowsTop - headH, Math.min(room - sheetH, (trayTop - 46 - sheetH)*.5)) : (H - 44 - sheetH)*.4);
 
-  /* where each line sits. before: under the one quote. now: beside the button. the rest: in the band. */
+  /* where each word sits. matched, scored: under the rows. sorted: over the dishes. the last line: under the report. */
   says.forEach((e,k) => {
-    e.style.width = k === 0 ? (cw - 4) + 'px' : k === 1 ? 'auto' : (W - 4) + 'px';
-    e.style.whiteSpace = k === 1 ? 'nowrap' : '';
+    e.style.width = (W - 4) + 'px';
     const h = e.offsetHeight;
-    if (k === 0) { e._x = 3; e._y = rowY(1) + 5; }
-    else if (k === 1) { e._x = bx + 38 + 11; e._y = by + 19 - h/2; }
-    else if (k <= 3) { e._x = 2; e._y = rowsTop + block + 14; }                 // under the rows
-    else if (k === 4) { e._x = 2; e._y = trayTop - 14 - h; }                    // over the dishes
-    else { e._x = 2; e._y = keep ? Math.min(sheetTop + sheetH + 16, trayTop - 10 - h) : sheetTop + sheetH + 14; }   // under the report
+    e._x = 2;
+    e._y = k <= 1 ? rowsTop + block + 14 : k === 2 ? trayTop - 14 - h : keep ? Math.min(sheetTop + sheetH + 16, trayTop - 10 - h) : sheetTop + sheetH + 14;
   });
   G = {W, H, pitch, trayW, tg, trayTop, trayH, qA, oA, hA, hox, hoy, cy, rh, keep, sheetTop, ox, px, hdY, bx, by, hRel, hBtn};
 }
@@ -589,7 +579,7 @@ function render(t) {
   if (hOp > 0) {
     const hp = at('hand.p', t), k = 1 - at('hand.in', t), gb = at('hand.b', t);
     let x, y;
-    if (gb > 0) { x = lerp(G.hRel.x, G.hBtn.x, gb); y = lerp(G.hRel.y, G.hBtn.y, gb) + Math.sin(Math.PI*gb)*36; }   // on its way to the button, dipping under the line
+    if (gb > 0) { x = lerp(G.hRel.x, G.hBtn.x, gb); y = lerp(G.hRel.y, G.hBtn.y, gb) - Math.sin(Math.PI*gb)*10; }   // on its way to the button
     else if (held && at(`o${HR}.p`, t) > 1.0005) { x = held.x + G.hox; y = held.y + G.hoy; }
     else { const n = Math.min(Math.floor(hp), 2), f = hp - n, A = G.hA[n], B = G.hA[n+1]; x = lerp(A.x,B.x,f); y = lerp(A.y,B.y,f) - Math.sin(Math.PI*f)*5; }
     hand.style.transform = `translate3d(${(x - 8 + k*8).toFixed(2)}px,${(y - 2 + k*12).toFixed(2)}px,0) scale(${at('hand.s', t).toFixed(3)})`;
@@ -629,9 +619,12 @@ function render(t) {
     e.style.height = (e.childElementCount*G.rh*v).toFixed(2) + 'px'; e.style.opacity = clamp(v*1.4 - .2);
     secChev[j].style.transform = `rotate(${(-90 + 90*v).toFixed(1)}deg)`;
   });
-  /* hairline, step dots */
+  /* the timeline: past sections are full, the current one fills as it plays */
   let step = 0; while (step < N-1 && t >= S[step+1]) step++;
-  fill.style.transform = `scaleX(${(still ? S[step+1]/T : t/T).toFixed(4)})`;
+  fills.forEach((e,i) => {
+    const f = i < step ? 1 : i > step ? 0 : still ? 1 : (t - S[i])/(S[i+1] - S[i]);
+    if (e._f !== f) { e._f = f; e.style.transform = `scaleX(${f.toFixed(4)})`; }
+  });
   if (step !== shownStep) {
     shownStep = step;
     dots.forEach((e,i) => { if (i === step) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
@@ -658,7 +651,7 @@ function run() {
   still = mq.matches;
   sc.classList.toggle('still', still);
   sc.classList.toggle('paused', !playing);
-  playLbl.textContent = playing ? 'pause' : 'play';
+  playBtn.setAttribute('aria-label', playing ? 'pause' : 'play');
   playBtn.setAttribute('aria-pressed', String(!playing));
   if (frozen !== null) { hold(+frozen, false); return; }
   if (still) { hold(REST[N-1], true); return; }

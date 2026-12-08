@@ -23,12 +23,11 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radius:3px}
 
-.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:440px;margin:0 auto;padding:18px 20px 8px}
-.sc.narrow{padding:14px 16px 6px}
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:440px;margin:0 auto;padding:18px 20px 12px}
+.sc.narrow{padding:14px 16px 10px}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 18px;user-select:none}
-.narrow .stage{margin:0 0 16px}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 6px;user-select:none}
 /* the bench holds the whole scene. if the stage is too short, the bench scales down as one piece */
 .bench{position:absolute;left:0;top:0;transform-origin:0 0}
 .bench>*{position:absolute;left:0;top:0}
@@ -73,7 +72,6 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
 
 /* a scene line: one short sentence, set beside the thing it describes */
 .ln{z-index:12;opacity:0;font-size:14px;line-height:20px;letter-spacing:0;color:var(--ink);text-wrap:balance;will-change:transform,opacity}
-.ln i{font-style:normal;color:var(--mute)}
 .narrow .ln{font-size:13.5px}
 .bdg{display:inline-block;min-width:17px;height:15px;padding:0 4.5px;border-radius:99px;font-weight:400;font-size:10px;line-height:15px;text-align:center;
   font-variant-numeric:tabular-nums;color:var(--ink);background:#eceae4;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff}
@@ -93,13 +91,13 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1.5px 0 rgba(var(--shade),.20),
     0 calc(1px + var(--lift)*4px) calc(1.5px + var(--lift)*5px) rgba(var(--shade),calc(.30 - var(--lift)*.06))}
 
-/* the one-off chip */
+/* the extras chip */
 .chip{z-index:7;opacity:0;transform-origin:0 0;will-change:transform,opacity}
 .chip .slab{border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:10.5px;white-space:nowrap;
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 var(--edge),0 0 0 .5px var(--edge),0 3px 6px -3px rgba(var(--shade),.4)}
 .narrow .chip .slab{font-size:10px}
 
-/* sheets: the saved upload file, and the list of exceptions */
+/* sheets: the saved upload file, and the list of problem rows */
 .sheet{background:#fff;border-radius:16px;opacity:0;will-change:transform,opacity;
   box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 22px 30px -22px rgba(var(--shade),.42)}
 .up{z-index:0}
@@ -123,47 +121,37 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
 .hand svg{display:block;width:22px;height:22px}
 .rip{z-index:19;opacity:0;width:18px;height:18px;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
 
-/* ---------- under the stage: the title and the player, nothing else ---------- */
-.copy{flex:none}
-.sc-title{margin:0 0 8px;font-size:15px;line-height:20px;letter-spacing:0}
-.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.track{height:2px;background:var(--line);border-radius:2px;overflow:hidden}
-.track b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:1px}
-.rail{display:flex;align-items:center;gap:15px}
-.narrow .rail{gap:11px}
-.stp,.pp{padding:7px 0;font-size:11px;color:var(--mute);white-space:nowrap;transition:color .2s ease}
-.narrow .stp,.narrow .pp{font-size:10.5px}
-.stp{display:inline-flex;align-items:center;gap:5px}
-.stp::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(138,138,138,.38);transition:background .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
-.stp:hover,.pp:hover{color:var(--ink)}
-.stp[aria-current="step"]{color:var(--ink)}
-.stp[aria-current="step"]::before{background:var(--ink);transform:scale(1.3)}
-.pp{min-width:2.9em;text-align:right}
+/* ---------- under the stage: the timeline, cut into sections. nothing below it ---------- */
+.tl{flex:none;display:flex;align-items:flex-start;gap:10px}
+.segs{flex:1 1 0;display:flex;gap:3px}
+/* a section: its piece of the bar, with its label right under it, left edge to left edge */
+.seg{flex:none;display:block;padding:0 0 3px;text-align:left}
+.seg i{display:block;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.seg span{display:block;margin-top:5px;font-size:10.5px;line-height:14px;color:var(--mute);white-space:nowrap;transition:color .2s ease}
+.seg:hover span,.seg[aria-current="step"] span,.pp:hover{color:var(--ink)}
+.pp{flex:none;min-width:2.9em;margin-top:8px;padding:0 0 3px;font-size:10.5px;line-height:14px;color:var(--mute);text-align:right;white-space:nowrap;transition:color .2s ease}
 .sc.still .pp{display:none}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important}}
 </style>
 </head>
 <body>
 <figure class="sc" id="sc">
+  <figcaption class="sr">every tab read. extras added. one column per order. problem rows set aside.</figcaption>
   <div class="stage" id="stage" aria-hidden="true"><div class="bench" id="bench"></div></div>
-  <figcaption class="copy">
-    <p class="sc-title">order forms to one upload</p>
-    <p class="sr">before: retyped, file by file. now: pick the files. each store's tab is read. one-off items added. one column per purchase order. one upload. problem rows set aside. no retyping. three files become one.</p>
-    <div class="track" aria-hidden="true"><b id="fill"></b></div>
-    <nav class="ctl" aria-label="steps">
-      <div class="rail" id="rail">
-        <button type="button" class="stp" aria-label="pick, step 1">pick</button>
-        <button type="button" class="stp" aria-label="read, step 2">read</button>
-        <button type="button" class="stp" aria-label="add, step 3">add</button>
-        <button type="button" class="stp" aria-label="build, step 4">build</button>
-        <button type="button" class="stp" aria-label="save, step 5">save</button>
-      </div>
-      <button type="button" class="pp" id="pp">pause</button>
-    </nav>
-  </figcaption>
+  <nav class="tl" aria-label="sections">
+    <div class="segs" id="segs">
+      <button type="button" class="seg"><i><b></b></i><span>by hand</span></button>
+      <button type="button" class="seg"><i><b></b></i><span>pick</span></button>
+      <button type="button" class="seg"><i><b></b></i><span>read</span></button>
+      <button type="button" class="seg"><i><b></b></i><span>add</span></button>
+      <button type="button" class="seg"><i><b></b></i><span>build</span></button>
+      <button type="button" class="seg"><i><b></b></i><span>done</span></button>
+    </div>
+    <button type="button" class="pp" id="pp">pause</button>
+  </nav>
 </figure>
-<noscript><style>.sr{position:static;width:auto;height:auto;margin:0 0 8px;clip-path:none;white-space:normal;font-size:12px}</style></noscript>
 
 <script>
 (() => {
@@ -183,8 +171,8 @@ const COLS = [
   {f:2, store:'store 4', po:'po 4', wk:'wk 33'},
   {f:2, store:'store 5', po:'po 5', wk:'wk 34'},
 ];
-const ROWS = ['item 41', 'item 07', 'item 18', 'item 23', 'one-off'];
-/* [column, row, kind]  kind 1 = a one-off item, kind 2 = a problem row */
+const ROWS = ['item 41', 'item 07', 'item 18', 'item 23', 'extras'];
+/* [column, row, kind]  kind 1 = an extra item, kind 2 = a problem row */
 const CELLS = [
   [0,0],[0,1],[0,2],
   [1,0],[1,2],[1,3,2],
@@ -204,19 +192,16 @@ const AMBER = [228,160,42], DARK = [98,93,86];
 
 /* ---------- the words: each line has a slot in the scene ---------- */
 const LINES = [
-  {slot:0, html:'<i>before:</i> retyped, file by file'},
-  {slot:0, html:'<i>now:</i> pick the files'},
-  {slot:0, html:"each store's tab is read"},
-  {slot:1, html:'one-off items added'},
-  {slot:1, html:'one column per purchase order'},
-  {slot:2, html:'one upload. problem rows set aside.'},
-  {slot:2, html:'no retyping. three files become one.'},
+  {slot:0, html:'every tab read'},
+  {slot:1, html:'extras added'},
+  {slot:1, html:'one column per order'},
+  {slot:2, html:'problem rows set aside'},
 ];
 const LW = [];                                // when each line fades in, and when it starts to fade out
 
 /* ---------- clock: build() fills these in as it walks the loop ---------- */
-const S = [0];                                // step starts
-const HOLD = [];                              // where each step rests, for a paused jump
+const S = [0];                                // section starts: by hand, pick, read, add, build, done
+const HOLD = [];                              // where each section rests, for a paused jump
 const TAPS = [];
 let T = 0, X = 0, REST = 0;
 const settled = i => HOLD[i];
@@ -253,7 +238,8 @@ const wob = (k,t) => {
 };
 const exLand = [], rowUp = [], rowDown = [];
 
-/* every beat has the same shape: its line comes in, the eye gets a moment, the motion plays, the result holds */
+/* a beat with a line has one shape: the line comes in, the eye gets a moment, the motion plays, the result holds.
+   the hand beat and the pick beat carry no line: the words above the stage already say it */
 function build() {
   const LEAD = 700, GAP = 400;
   const line = (i,a,b) => { LW[i] = [a,b]; };
@@ -262,8 +248,7 @@ function build() {
   to('gr', 0, 400, 1);
   FORMS.forEach((f,i) => { const t0 = 40 + i*80; to(`f${i}.o`, t0, 160, 1); to(`f${i}.p`, t0, 320, 1, E.inQ); hit(`f${i}`, t0+320, .1); });
 
-  /* before · a hand retypes one value at a time, form to template. slow on purpose */
-  line(0, 250, 4600);
+  /* by hand · a hand retypes one value at a time, form to template. slow on purpose */
   init('h.s', 1);
   to('h.o', 700, 250, 1); to('h.p', 700, 400, 1, E.out3);
   const taps = [1250, 2100, 2900, 3750];
@@ -278,30 +263,31 @@ function build() {
   });
   hit('f0', 1250, .05); hit('f0', 2900, .05);
 
-  /* now · pick: the tool takes all three forms at once. quick, so the contrast reads */
-  let c = 5000;
-  line(1, c, c+2450);
+  /* pick: the tool takes all three forms at once. quick, so the contrast reads */
+  HOLD[0] = 4450;
+  let c = S[1] = 4800;
   FORMS.forEach((f,i) => {
-    const t0 = c + LEAD + i*70;
+    const t0 = c + 350 + i*70;
     to(`f${i}.l`, t0, 260, 1, E.outQ); to(`f${i}.l`, t0+320, 280, 0, E.inQ); hit(`f${i}`, t0+600, .1);
     to(`ck${i}`, t0+120, 380, 1, E.back);
   });
-  HOLD[0] = c + 2300;
+  HOLD[1] = c + 1900;
 
-  /* read: every store tab slides out from under its form, with its rows */
-  c = S[1] = c + 2450 + GAP;
+  /* read: every store tab slides out from under its form, with its rows.
+     here the motion comes first. the line lands in the gap under the forms once the tabs have left it */
+  c = S[2] = c + 2400;
   let end = 0;
   COLS.forEach((col,i) => {
-    const t0 = c + LEAD + (tabOf(i) ? 850 : 0) + col.f*220;
+    const t0 = c + 350 + (tabOf(i) ? 850 : 0) + col.f*220;
     to('nb'+i, t0-80, 260, 1);
     to(`tc${i}.o`, t0, 160, 1); to(`tc${i}.p`, t0, 720, 1, E.io3);
     hit(`tc${i}`, t0+720, .11); hit(`f${col.f}`, t0+40, .04);
     byCol[i].filter(k => CELLS[k][2] !== 1).forEach((k,j) => { to(`p${k}.o`, t0+740 + j*80, 260, 1, E.back); end = Math.max(end, t0+1000 + j*80); });
   });
-  line(2, c, end+1250); HOLD[1] = end+1100;
+  line(0, end-150, end+2300); HOLD[2] = end+2000; end += 1050;
 
-  /* add: a one-off chip takes a new line in the template and hands a row to two tabs */
-  c = S[2] = end + 1250 + GAP;
+  /* add: an extras chip takes a new line in the template and hands a row to two tabs */
+  c = S[3] = end + 1250 + GAP;
   to('oo.o', c+LEAD, 200, 1); to('oo.p', c+LEAD, 450, 1, E.out3); hit('oo', c+LEAD+430, .1); to('r5', c+LEAD+100, 400, 1);
   ONE.forEach((k,n) => {
     const t0 = c + LEAD + 750 + n*480;
@@ -309,10 +295,10 @@ function build() {
     to(`p${k}.o`, t0, 220, 1, E.back); to(`p${k}.p`, t0+80, 700, 0, E.io3);
     hit('oo', t0, .05); hit(`tc${CELLS[k][0]}`, t0+780, .08); end = t0+780;
   });
-  line(3, c, end+1250); HOLD[2] = end+1100;
+  line(1, c, end+1250); HOLD[3] = end+1100;
 
   /* build: each tab becomes a purchase order with its dates, then its column fills in one go */
-  c = S[3] = end + 1250 + GAP;
+  c = S[4] = end + 1250 + GAP;
   const rowFirst = ROWS.map(() => Infinity);
   COLS.forEach((col,i) => {
     const tf = c + LEAD + i*100, tc = c + LEAD + 900 + i*300;
@@ -328,10 +314,10 @@ function build() {
   });
   to('rb', c+LEAD+800, 350, 1);
   rowFirst.forEach((t0,r) => to('rl'+r, t0, 300, 1));
-  line(4, c, end+1450); HOLD[3] = end+1300;
+  line(2, c, end+1450); HOLD[4] = end+1300;
 
   /* save: the template becomes one file. the problem rows go to their own list */
-  c = S[4] = end + 1450 + GAP;
+  c = S[5] = end + 1450 + GAP;
   to('sh.o', c+LEAD, 500, 1); to('fd', c+LEAD+100, 600, 1);
   init('ex.y', 1); to('ex.o', c+LEAD+450, 350, 1); to('ex.y', c+LEAD+450, 700, 0, E.out5);
   PROB.forEach((k,n) => {
@@ -339,12 +325,10 @@ function build() {
     to(`p${k}.p`, t0, 780, 2, E.io3); to(`p${k}.l`, t0+380, 400, 0, E.inQ); hit(`p${k}`, t0+780, .11);
     to('xr'+n, t0+700, 320, 1); exLand.push(t0+780); rowDown.push(t0+200); end = t0+780;
   });
-  line(5, c, end+1500);
 
   /* the last line holds on the finished bench. then everything clears for the next run */
-  c = end + 1500 + GAP;
-  X = c + 3400; T = X + 800; S[5] = T; REST = X - 200; HOLD[4] = REST;
-  line(6, c, X);
+  X = end + 3000; T = X + 800; S[6] = T; REST = X - 200; HOLD[5] = REST;
+  line(3, c, X);
   to('rb', X+200, 260, 0);
   to('ex.o', X+100, 260, 0); to('sh.o', X+200, 260, 0);
   CELLS.forEach((x,k) => to(`p${k}.o`, (x[2] === 2 ? X+100 : X+200 + x[0]*20), 260, 0));
@@ -383,10 +367,10 @@ const forms = FORMS.map((f,i) => {
   const nubs = COLS.map((c,j) => c.f === i ? `<i class="nub" data-c="${j}"></i>` : '').join('');
   return el('card form', `${nubs}<div class="slab" style="--c:${rgb(f.tone)};--edge:${mix(f.tone,SHADE,.15)}"><i class="glyph"></i><div class="txt"><b>${f.n}</b><i>wk 32</i></div><i class="chk">${tick}</i></div>`);
 });
-const chip = el('chip', `<div class="slab" style="--c:${rgb(CLAY)};--edge:${mix(CLAY,SHADE,.14)}">one-off</div>`);
-const exSheet = el('sheet exc', `<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>exceptions</span><b class="bdg amb">0</b></div>` +
+const chip = el('chip', `<div class="slab" style="--c:${rgb(CLAY)};--edge:${mix(CLAY,SHADE,.14)}">extras</div>`);
+const exSheet = el('sheet exc', `<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>problem rows</span><b class="bdg amb">0</b></div>` +
   PROB.map((k,n) => `<div class="row"><span>${COLS[CELLS[k][0]].store} · ${ROWS[CELLS[k][1]]}</span><span class="m">${NOTES[n]}</span></div>`).join(''));
-const exTray = el('extray', '<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>exceptions</span><b class="bdg">0</b></div>');
+const exTray = el('extray', '<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>problem rows</span><b class="bdg">0</b></div>');
 const rip = el('rip');
 const hand = el('hand', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5V4a2 2 0 1 1 4 0v5a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v1a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9v3.2M14 10v2.2M18 11v1.6" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>');
 
@@ -397,39 +381,55 @@ const nubs = COLS.map((c,j) => stage.querySelector(`.nub[data-c="${j}"]`));
 const chipSlab = chip.querySelector('.slab'), upFl = upFt.querySelector('.fl'), upFr = upFt.querySelector('.fr');
 const exRows = [...exSheet.querySelectorAll('.row')];
 const bdgs = { rows: upFr.querySelector('.bdg'), exc: exSheet.querySelector('.bdg') };
-const fill = document.getElementById('fill');
-const stps = [...document.querySelectorAll('.stp')], pp = document.getElementById('pp');
+const segBox = document.getElementById('segs'), segs = [...segBox.children], pp = document.getElementById('pp');
+const segFill = segs.map(e => e.querySelector('b')), segLab = segs.map(e => e.querySelector('span'));
 
 /* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
 let G = null;
 const place = (e,x,y) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`; };
 const size = (e,w,h) => { e.style.width = w + 'px'; e.style.height = h + 'px'; };
+/* each section's piece of the bar is as wide as its share of the loop, but never narrower than its own label */
+function layoutTimeline() {
+  const avail = segBox.clientWidth - 3*(segs.length - 1);
+  if (avail <= 0) return;
+  const textW = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
+  const min = segLab.map(e => Math.ceil(textW(e)) + 5), w = segs.map(() => 0), fixed = segs.map(() => false);
+  for (let pass = 0; pass < segs.length; pass++) {
+    const room = avail - min.reduce((a,m,i) => a + (fixed[i] ? m : 0), 0);
+    const span = segs.reduce((a,e,i) => a + (fixed[i] ? 0 : S[i+1] - S[i]), 0);
+    let again = false;
+    segs.forEach((e,i) => { if (fixed[i]) { w[i] = min[i]; return; } w[i] = room*(S[i+1] - S[i])/span; if (w[i] < min[i]) fixed[i] = again = true; });
+    if (!again) break;
+  }
+  segs.forEach((e,i) => { e.style.width = w[i].toFixed(2) + 'px'; });
+}
 function layout() {
+  layoutTimeline();
   const W0 = stage.clientWidth, H0 = stage.clientHeight;
   if (!W0 || !H0) return;
   const wide = W0 >= 440;
   sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
 
-  /* top to bottom: a line slot, the forms, the template with a line slot in its foot, the exceptions, a line slot */
+  /* top to bottom: the forms, a gap that holds one line, the template with a line slot in its foot, the problem rows, a line slot */
   let formH = wide ? 58 : 50, headH = wide ? 38 : 32, rowP = wide ? 27 : 23;
-  let gapS = wide ? 10 : 9, gapA = wide ? 28 : 24, gapB = wide ? 16 : 12, gapC = wide ? 14 : 12;
+  let gapA = wide ? 34 : 32, gapB = wide ? 16 : 12, gapC = wide ? 14 : 12;
   const lineH = 20, cellH = wide ? 11 : 9, footH = wide ? 30 : 28, excH = 5 + 27 + PROB.length*21 + 8, pad = 8;
   lines.forEach(e => { e.style.width = (W0 - 4) + 'px'; });
   const botH = Math.max(lineH, ...lines.filter((e,i) => LINES[i].slot === 2).map(e => e.offsetHeight));
-  const natural = () => lineH + gapS + formH + gapA + headH + 6 + 5*rowP + footH + gapB + excH + gapC + botH;
+  const natural = () => formH + gapA + headH + 6 + 5*rowP + footH + gapB + excH + gapC + botH;
   let over = natural() - H0;
   const take = (cur,min) => { const d = Math.max(0, Math.min(over, cur - min)); over -= d; return cur - d; };
   if (over > 0) {
     /* a short stage gives up air first */
-    gapA = take(gapA, 14); gapB = take(gapB, 5); gapS = take(gapS, 4); gapC = take(gapC, 6); formH = take(formH, 38);
+    gapB = take(gapB, 5); gapC = take(gapC, 6); formH = take(formH, 38); gapA = take(gapA, 30);
     const d = Math.max(0, Math.min(over/5, rowP - cellH - 5)); rowP -= d; over -= d*5;
     headH = take(headH, 30);
   } else {
     /* a tall stage gets more air, so the lines have room around them */
     let spare = -over;
     const give = (cur,max) => { const d = Math.max(0, Math.min(spare, max - cur)); spare -= d; return cur + d; };
-    const d = Math.max(0, Math.min(spare/5, 33 - rowP)); rowP += d; spare -= d*5;
-    formH = give(formH, 68); gapA = give(gapA, 46); gapB = give(gapB, 32); gapC = give(gapC, 28); gapS = give(gapS, 20); headH = give(headH, 42);
+    const d = Math.max(0, Math.min(spare/5, 36 - rowP)); rowP += d; spare -= d*5;
+    formH = give(formH, 74); gapA = give(gapA, 48); gapB = give(gapB, 34); gapC = give(gapC, 30); headH = give(headH, 44);
   }
   /* still too tall? scale the whole bench down, so nothing ever overlaps */
   const nat = natural(), k = Math.max(.6, Math.min(1, H0/nat));
@@ -440,7 +440,7 @@ function layout() {
   const colW = (W - 2*M - L - 4*g)/5, colX = c => M + L + c*(colW + g);
   const fg = wide ? 12 : 8, formW = (W - 2*fg)/3, formX = i => i*(formW + fg);
   const cellW = Math.round(Math.min(wide ? 46 : 30, colW - 12));
-  const stripY = Math.max(0, (H - nat)*.3), formY = stripY + lineH + gapS;
+  const formY = Math.max(0, (H - nat)*.4);
   const headY = formY + formH + gapA, rowsY = headY + headH + 6, rowY = r => rowsY + r*rowP;
   const sheetTop = headY - pad, sheetBot = rowsY + 5*rowP + footH;
   const excY = sheetBot + gapB;
@@ -481,9 +481,10 @@ function layout() {
   const c0 = {...cc(0,0), s: 1}, c1 = {...cc(0,1), s: 1};
   const HP = [{x: Pf.x + 14, y: Pf.y + 20, s: 1}, Pf, c0, Pf, c1, {x: c1.x + 16, y: c1.y + 22, s: 1}];
   const footY = sheetBot - footH;
-  const LP = [{x: 2, y: stripY, w: W - 4}, {x: M + 2, y: footY + (footH - 4 - lineH)/2, w: W - 2*M - 70}, {x: 2, y: excY + excH + gapC, w: W - 4}];
+  /* line slots: the gap under the forms (clear of the tab nubs), the foot of the template, under the problem rows */
+  const LP = [{x: M + 2, y: formY + formH + 6 + (gapA - 6 - lineH)/2, w: W - 2*M - 4}, {x: M + 2, y: footY + (footH - 4 - lineH)/2, w: W - 2*M - 70}, {x: M + 2, y: excY + excH + gapC, w: W - 2*M - 4}];
   lines.forEach((e,i) => { e.style.width = LP[LINES[i].slot].w + 'px'; });
-  G = {W, H, LP, stripY, formX, formY, tA, pA, cA, HP, mA: [[Pf, c0], [Pf, c1]], excY, cellW, cellH};
+  G = {W, H, LP, formX, formY, tA, pA, cA, HP, mA: [[Pf, c0], [Pf, c1]], excY, cellW, cellH};
 }
 
 /* ---------- render ---------- */
@@ -570,7 +571,7 @@ function render(t) {
     e.style.transform = `translate3d(${(pos.x - G.cellW/2).toFixed(2)}px,${(pos.y - G.cellH/2).toFixed(2)}px,0) scale(${(s*(1 + w*.5)).toFixed(4)},${(s*(1 - w)).toFixed(4)})`;
   });
 
-  /* the one-off chip */
+  /* the extras chip */
   const oo = at('oo.o', t);
   chip.style.opacity = oo;
   if (oo > 0) { const pos = along(G.cA, at('oo.p', t), NONE); place(chip, pos.x, pos.y); squash(chipSlab, wob('oo', t)); }
@@ -599,10 +600,10 @@ function render(t) {
     rip.style.transform = `translate3d(${(q.x - 9).toFixed(2)}px,${(q.y - 9).toFixed(2)}px,0) scale(${(.3 + .9*E.out3(rp[0])).toFixed(3)})`;
   } else rip.style.opacity = 0;
 
-  /* hairline and step dots */
-  fill.style.transform = `scaleX(${(t/T).toFixed(4)})`;
-  let st = 0; while (st < 4 && t >= S[st+1]) st++;
-  if (st !== curStep) { curStep = st; stps.forEach((b,i) => { if (i === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
+  /* the timeline: past sections full, the current one filling, the rest light */
+  let st = 0; while (st < segs.length - 1 && t >= S[st+1]) st++;
+  segFill.forEach((e,i) => { e.style.transform = `scaleX(${(i < st ? 1 : i > st ? 0 : clamp((t - S[i])/(S[i+1] - S[i]))).toFixed(4)})`; });
+  if (st !== curStep) { curStep = st; segs.forEach((b,i) => { if (i === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
 }
 
 /* ---------- run ---------- */
@@ -622,8 +623,8 @@ function sync() {
   layout(); render(now);
   if (playing && seen && !mq.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
 }
-/* a step dot jumps to its step. while paused, it shows the step finished */
-stps.forEach((b,i) => b.addEventListener('click', () => { now = (playing && !mq.matches) ? S[i] : settled(i); sync(); }));
+/* a section jumps to its start. while paused, it shows the section finished */
+segs.forEach((b,i) => b.addEventListener('click', () => { now = (playing && !mq.matches) ? S[i] : settled(i); sync(); }));
 pp.addEventListener('click', () => { playing = !playing; sync(); });
 new ResizeObserver(() => { layout(); render(now); }).observe(stage);
 new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v !== seen) { seen = v; sync(); } }).observe(sc);
