@@ -155,6 +155,9 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 
 .narrow .seg{font-size:10.5px}
 .narrow .seg span{padding-right:6px}
+
+/* the by-hand section is the before: set it a little apart */
+.seg:first-child{margin-right:6px}
 </style>
 </head>
 <body>
@@ -166,8 +169,8 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   <figcaption class="copy">
     <div class="tl">
       <div class="segs" id="rail" role="group" aria-label="sections">
-        <button type="button" class="seg" aria-current="step"><i><b></b></i><span>by hand</span></button>
-        <button type="button" class="seg"><i><b></b></i><span>one click</span></button>
+        <button type="button" class="seg" aria-current="step"><i><b></b></i><span>before</span></button>
+        <button type="button" class="seg"><i><b></b></i><span>now</span></button>
         <button type="button" class="seg"><i><b></b></i><span>match</span></button>
         <button type="button" class="seg"><i><b></b></i><span>score</span></button>
         <button type="button" class="seg"><i><b></b></i><span>sort</span></button>
@@ -200,9 +203,9 @@ const O = [
 ];
 const HR = 2;                                 // the order the hand ends up finding for quote 0, after checking rows 0 and 1
 const BINS = [
-  {name:'close',       tone:[188,220,180], deep:'#79b06c', ink:[92,150,80],  soft:'#e7f1e3', text:'#3f7335'},
-  {name:'investigate', tone:[244,213,144], deep:'#dfa635', ink:[206,146,28], soft:'#faedcb', text:'#8a6210'},
-  {name:'past due',    tone:[240,171,156], deep:'#d96f5a', ink:[205,96,76],  soft:'#f9e1da', text:'#a44a37'},
+  {name:'done',       tone:[188,220,180], deep:'#79b06c', ink:[92,150,80],  soft:'#e7f1e3', text:'#3f7335'},
+  {name:'check', tone:[244,213,144], deep:'#dfa635', ink:[206,146,28], soft:'#faedcb', text:'#8a6210'},
+  {name:'late',        tone:[240,171,156], deep:'#d96f5a', ink:[205,96,76],  soft:'#f9e1da', text:'#a44a37'},
 ];
 const CLAY = [244,242,237], STONE = [224,222,217], INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], MISS = [190,126,18];
 const TUCK = 6;                               // how far an order peeks out from under its quote
