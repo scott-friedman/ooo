@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>customer order forms to system upload</title>
+<meta name="sc-name" content="customer order forms to system upload">
+<style>
+/*
+VOICE   quiet, gallery-plain. the clay slabs are the only colour.
+IDEA    a bench: three order forms sit over an empty upload template. the tool takes all three,
+        reads every tab, fills every column, and sets the problem rows aside.
+WORDS   the words live in the scene. one short line at a time, next to the thing it names. the name sits on the parent page.
+MOTION  one clock drives everything. a line comes first, then its motion, then a hold. nothing snaps.
+PLAYER  touching the stage: one segment per step with its name under it, then pause / play.
+*/
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --shade:70,52,34;               /* warm shadow */
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:440px;margin:0 auto;padding:18px 20px 8px}
+.sc.narrow{padding:14px 16px 6px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 6px;user-select:none}   /* the last line sits at the very bottom of the stage: a little air before the player */
+/* the bench holds the whole scene. if the stage is too short, the bench scales down as one piece */
+.bench{position:absolute;left:0;top:0;transform-origin:0 0}
+.bench>*{position:absolute;left:0;top:0}
+
+/* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
+.card{transform-origin:0 0;opacity:0;will-change:transform,opacity}
+.slab{position:absolute;inset:0;border-radius:14px;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
+  background:var(--c);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.9),
+    inset 0 -3px 0 var(--edge),
+    0 0 0 .5px var(--edge),
+    0 calc(4px + var(--lift)*11px) calc(8px + var(--lift)*14px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc(.34 - var(--lift)*.12))}
+@supports (color:color-mix(in srgb,red,blue)){
+  .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
+  .dot{background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--d),#fff 45%),var(--d) 64%)}
+}
+
+/* an order form: a workbook with a tab for each store hanging under it */
+.form{z-index:6}
+.glyph{position:absolute;left:11px;top:calc(50% - 7.5px);width:10px;height:12px;border-radius:3px;
+  background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
+.txt{position:absolute;left:30px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
+.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
+.txt i{display:block;font-style:normal;font-size:10.5px;color:#6f6a64}
+.wide .txt b{font-size:12px}.wide .txt i{font-size:11px}
+.narrow .glyph{left:9px}.narrow .txt{left:26px}
+.chk{position:absolute;right:10px;top:calc(50% - 9px);width:15px;height:15px;border-radius:50%;background:var(--ink);
+  box-shadow:0 1px 2px rgba(var(--shade),.4);transform:scale(0)}
+.chk svg{display:block;width:15px;height:15px}
+.narrow .chk{right:8px}
+.nub{position:absolute;z-index:-1;height:9px;border-radius:0 0 5px 5px;background:var(--n);
+  box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.12),0 2px 3px -1px rgba(var(--shade),.25)}
+
+/* the upload template: a header slot for each column, a well for each cell */
+.hslot{border-radius:11px;background:linear-gradient(180deg,#f1efea,#f7f6f3);opacity:0;z-index:1;
+  box-shadow:inset 0 2px 4px rgba(var(--shade),.12),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+.well{border-radius:99px;background:#f2f0eb;opacity:0;z-index:1;box-shadow:inset 0 1px 2px rgba(var(--shade),.20),0 1px 0 #fff}
+.rlab{font-size:11px;white-space:nowrap;color:var(--mute);opacity:0;z-index:1}
+.narrow .rlab{font-size:10.5px}
+.corner{font-size:10px;line-height:12px;color:var(--mute);opacity:0;z-index:1;display:flex;align-items:center}
+
+/* a scene line: one short sentence, set beside the thing it describes */
+.ln{z-index:12;opacity:0;font-size:14px;line-height:20px;letter-spacing:0;color:var(--ink);text-wrap:balance;will-change:transform,opacity}
+.narrow .ln{font-size:13.5px}
+.bdg{display:inline-block;min-width:17px;height:15px;padding:0 4.5px;border-radius:99px;font-weight:400;font-size:10px;line-height:15px;text-align:center;
+  font-variant-numeric:tabular-nums;color:var(--ink);background:#eceae4;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff}
+.bdg.amb{background:#f6dca6}
+
+/* a store tab, pulled out of its form. it turns into a column header */
+.tab{z-index:3}
+.tab .slab{border-radius:11px}
+.tab .t{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:11px;line-height:13px;white-space:nowrap}
+.tab .t2{opacity:0}
+.tab .dte{position:absolute;left:0;right:0;bottom:6.5px;text-align:center;font-size:10px;line-height:11px;color:#6f6a64;white-space:nowrap;opacity:0}
+.narrow .tab .t{top:4px;font-size:10.5px;line-height:12px}
+.narrow .tab .dte{bottom:5.5px;font-size:9.5px}
+
+/* an order row: a small clay pellet. short as a dash on its tab, full size in its cell */
+.pel{border-radius:99px;opacity:0;z-index:4;--c:#777;--lift:0;background:var(--c);will-change:transform,opacity;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1.5px 0 rgba(var(--shade),.20),
+    0 calc(1px + var(--lift)*4px) calc(1.5px + var(--lift)*5px) rgba(var(--shade),calc(.30 - var(--lift)*.06))}
+
+/* the one-off chip */
+.chip{z-index:7;opacity:0;transform-origin:0 0;will-change:transform,opacity}
+.chip .slab{border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:10.5px;white-space:nowrap;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 var(--edge),0 0 0 .5px var(--edge),0 3px 6px -3px rgba(var(--shade),.4)}
+.narrow .chip .slab{font-size:10px}
+
+/* sheets: the saved upload file, and the list of exceptions */
+.sheet{background:#fff;border-radius:16px;opacity:0;will-change:transform,opacity;
+  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 22px 30px -22px rgba(var(--shade),.42)}
+.up{z-index:0}
+.up-ft{z-index:2;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;font-size:11.5px}
+.up-ft span{display:flex;align-items:center;gap:7px}
+.up-ft .fr{font-size:10.5px;color:#6f6a64;gap:6px}
+.exc{z-index:8;padding:5px 14px 8px;transform-origin:50% 100%}
+.extray{z-index:1;opacity:0;padding:5px 14px 8px;border-radius:16px;background:linear-gradient(180deg,#f1efea,#f7f6f3);color:var(--mute);
+  box-shadow:inset 0 2px 5px rgba(var(--shade),.13),inset 0 0 0 .5px rgba(var(--shade),.06),0 1.5px 0 #fff}
+.extray .dot{opacity:.45}
+.sec-hd,.row{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.sec-hd{height:27px;font-size:11.5px}
+.row{height:21px;font-size:11px;color:#3d3d3d;border-top:1px solid var(--line)}
+.row span{opacity:0}
+.m{margin-left:auto;color:var(--mute)}
+.sec-hd .bdg{margin-left:auto}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 1px 1px rgba(var(--shade),.22)}
+
+/* ---------- the player: it touches the stage. one segment per step, as wide as the step is long, with its name under it ---------- */
+.player{flex:none;margin:0}
+.seek{display:flex;align-items:flex-start;gap:12px}
+.steps{flex:1;display:flex;gap:4px}
+.step,.pp{margin:0;border:0;background:none;font:inherit;font-size:11px;line-height:16px;letter-spacing:inherit;color:var(--mute);white-space:nowrap;cursor:pointer;
+  transition:color .2s ease;-webkit-tap-highlight-color:transparent}
+.step{flex:1 1 0;min-width:max-content;padding:10px 0 4px;text-align:left}   /* a short step is never narrower than its name */
+.step i{display:block;height:3px;margin:0 0 5px;border-radius:2px;background:var(--line);overflow:hidden}
+.step b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.step span{display:block;padding-right:6px}
+.pp{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;padding:18px 0 4px}
+.pp svg{flex:none;width:7px;height:8px;fill:currentColor}
+.pp .i-play,.paused .pp .i-pause{display:none}
+.paused .pp .i-play{display:block}
+.step:hover,.step[aria-current="step"],.pp:hover{color:var(--ink)}
+.step:focus-visible,.pp:focus-visible{outline:1px solid var(--ink);outline-offset:2px;border-radius:3px}
+.still .pp{display:none}
+.narrow .seek{gap:8px}
+.narrow .step,.narrow .pp{font-size:10.5px}
+.narrow .pp{padding-left:4px;padding-right:2px}
+.narrow .pp span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.step,.pp{transition:none}}
+</style>
+</head>
+<body>
+<figure class="sc" id="sc" aria-label="customer order forms to system upload: animated explainer">
+  <div class="stage" id="stage" aria-hidden="true"><div class="bench" id="bench"></div></div>
+  <figcaption class="player">
+    <p class="sr">customer order forms to system upload. three order forms are picked at once. each form has one tab per store, and every tab is read. one-off items are added. each tab becomes one column of the upload, one per order, with its delivery week. problem rows are set aside in a list of exceptions. three forms become one upload file.</p>
+    <nav class="seek" aria-label="steps">
+      <div class="steps" id="steps">
+        <button type="button" class="step" aria-label="step 1, read" aria-current="step"><i><b></b></i><span>read</span></button>
+        <button type="button" class="step" aria-label="step 2, add"><i><b></b></i><span>add</span></button>
+        <button type="button" class="step" aria-label="step 3, build"><i><b></b></i><span>build</span></button>
+        <button type="button" class="step" aria-label="step 4, save"><i><b></b></i><span>save</span></button>
+      </div>
+      <button type="button" class="pp" id="pp"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg><span id="pplbl">pause</span></button>
+    </nav>
+  </figcaption>
+</figure>
+<noscript><style>.sr{position:static;width:auto;height:auto;margin:0 0 8px;clip:auto;white-space:normal;font-size:12px}</style></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- data: generic on purpose ---------- */
+const FORMS = [
+  {n:'form a', tone:[203,215,229], deep:[108,140,180]},
+  {n:'form b', tone:[205,222,199], deep:[112,156,104]},
+  {n:'form c', tone:[232,211,222], deep:[176,120,154]},
+];
+/* each store tab becomes one order column */
+const COLS = [
+  {f:0, store:'store 1', po:'order 1', wk:'wk 33'},
+  {f:0, store:'store 2', po:'order 2', wk:'wk 33'},
+  {f:1, store:'store 3', po:'order 3', wk:'wk 34'},
+  {f:2, store:'store 4', po:'order 4', wk:'wk 33'},
+  {f:2, store:'store 5', po:'order 5', wk:'wk 34'},
+];
+const ROWS = ['item 41', 'item 07', 'item 18', 'item 23', 'one-off'];
+/* [column, row, kind]  kind 1 = a one-off item, kind 2 = a problem row */
+const CELLS = [
+  [0,0],[0,1],[0,2],
+  [1,0],[1,2],[1,3,2],
+  [2,1],[2,2],[2,3],[2,4,1],
+  [3,0],[3,1],[3,3],
+  [4,0],[4,1,2],[4,2],[4,4,1],
+];
+const NOTES = ['no date', 'no qty'];
+const byCol = COLS.map((c,i) => CELLS.map((x,k) => x[0] === i ? k : -1).filter(k => k >= 0));
+const PROB = CELLS.map((x,k) => x[2] === 2 ? k : -1).filter(k => k >= 0);
+const ONE = CELLS.map((x,k) => x[2] === 1 ? k : -1).filter(k => k >= 0);
+const tabOf = i => COLS.slice(0,i).filter(x => x.f === COLS[i].f).length;
+const tabsIn = f => COLS.filter(x => x.f === f).length;
+
+const INK = [26,26,26], MUTE = [138,138,138], SHADE = [70,52,34], CLAY = [244,242,237];
+const AMBER = [228,160,42], DARK = [98,93,86];
+
+/* ---------- the words: a few plain words each. each line has a slot in the scene, and stays at least 1.2 s + 0.3 s per word ---------- */
+const LINES = [
+  {slot:0, html:'one tab per store'},
+  {slot:1, html:'one-off items added'},
+  {slot:1, html:'one column per order'},
+  {slot:2, html:'problem rows set aside'},
+  {slot:2, html:'three forms, one upload'},
+];
+const LW = [];                                // when each line fades in, and when it starts to fade out
+
+/* ---------- clock: build() fills these in as it walks the loop ---------- */
+const S = [0];                                // step starts: read, add, build, save; the last is the loop length
+const HOLD = [];                              // where each step rests, for a paused jump
+let T = 0, X = 0, REST = 0;
+const settled = i => HOLD[i];
+
+/* ---------- tiny timeline: every value is a pure function of time ---------- */
+const E = {
+  inQ: p => p*p,
+  outQ: p => 1-(1-p)*(1-p),
+  out3: p => 1-Math.pow(1-p,3),
+  out5: p => 1-Math.pow(1-p,5),
+  io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
+  back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
+};
+const tracks = Object.create(null), hits = Object.create(null);
+const init = (k,v) => { tracks[k] = {v, segs:[]}; };
+const to = (k,t0,dur,v,e=E.out3) => {
+  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
+  const a = tr.segs.length ? tr.segs[tr.segs.length-1].b : tr.v;
+  tr.segs.push({t0, t1:t0+dur, a, b:v, e});
+};
+const at = (k,t) => {
+  const tr = tracks[k]; if (!tr) return 0;
+  let v = tr.v;
+  for (const s of tr.segs) { if (t < s.t0) break; v = t >= s.t1 ? s.b : s.a + (s.b-s.a)*s.e((t-s.t0)/(s.t1-s.t0)); }
+  return v;
+};
+/* a hit is a damped wobble: clay that gives, then recovers */
+const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
+const wob = (k,t) => {
+  const h = hits[k]; if (!h) return 0;
+  let v = 0;
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
+  return v;
+};
+const exLand = [], rowUp = [], rowDown = [];
+
+/* every beat has the same shape: its line comes in, the eye gets a moment, the motion plays, the result holds */
+function build() {
+  const LEAD = 700, GAP = 400;
+  const line = (i,a,b) => { LW[i] = [a,b]; };
+
+  /* the bench: three forms drop in over the empty upload template */
+  to('gr', 0, 400, 1);
+  FORMS.forEach((f,i) => { const t0 = 40 + i*80; to(`f${i}.o`, t0, 160, 1); to(`f${i}.p`, t0, 320, 1, E.inQ); hit(`f${i}`, t0+320, .1); });
+
+  /* lead-in · pick: the tool takes all three forms at once */
+  FORMS.forEach((f,i) => {
+    const t0 = 900 + i*70;
+    to(`f${i}.l`, t0, 260, 1, E.outQ); to(`f${i}.l`, t0+320, 280, 0, E.inQ); hit(`f${i}`, t0+600, .1);
+    to(`ck${i}`, t0+120, 380, 1, E.back);
+  });
+
+  /* read: every store tab slides out from under its form, with its rows */
+  let c = 1900, end = 0;
+  COLS.forEach((col,i) => {
+    const t0 = c + LEAD + (tabOf(i) ? 850 : 0) + col.f*220;
+    to('nb'+i, t0-80, 260, 1);
+    to(`tc${i}.o`, t0, 160, 1); to(`tc${i}.p`, t0, 720, 1, E.io3);
+    hit(`tc${i}`, t0+720, .11); hit(`f${col.f}`, t0+40, .04);
+    byCol[i].filter(k => CELLS[k][2] !== 1).forEach((k,j) => { to(`p${k}.o`, t0+740 + j*80, 260, 1, E.back); end = Math.max(end, t0+1000 + j*80); });
+  });
+  line(0, c, end+1250); HOLD[0] = end+1100;
+
+  /* add: a one-off chip takes a new line in the template and hands a row to two tabs */
+  c = S[1] = end + 1250 + GAP;
+  to('oo.o', c+LEAD, 200, 1); to('oo.p', c+LEAD, 450, 1, E.out3); hit('oo', c+LEAD+430, .1); to('r5', c+LEAD+100, 400, 1);
+  ONE.forEach((k,n) => {
+    const t0 = c + LEAD + 750 + n*480;
+    init(`p${k}.p`, -1);
+    to(`p${k}.o`, t0, 220, 1, E.back); to(`p${k}.p`, t0+80, 700, 0, E.io3);
+    hit('oo', t0, .05); hit(`tc${CELLS[k][0]}`, t0+780, .08); end = t0+780;
+  });
+  line(1, c, end+1250); HOLD[1] = end+1100;
+
+  /* build: each tab becomes an order with its delivery week, then its column fills in one go */
+  c = S[2] = end + 1250 + GAP;
+  const rowFirst = ROWS.map(() => Infinity);
+  COLS.forEach((col,i) => {
+    const tf = c + LEAD + i*100, tc = c + LEAD + 900 + i*300;
+    to('hd'+i, tf, 420, 1, E.io3); hit(`tc${i}`, tf+80, .05);
+    byCol[i].forEach((k,j) => {
+      const t0 = tc + j*55, r = CELLS[k][1];
+      to(`p${k}.p`, t0, 480, 1, E.io3); hit(`p${k}`, t0+480, .11); rowUp.push(t0+440);
+      rowFirst[r] = Math.min(rowFirst[r], t0+360);
+      if (CELLS[k][2] === 2) { to(`p${k}.k`, t0+420, 320, 1); to(`p${k}.l`, t0+420, 300, 1, E.outQ); hit(`p${k}`, t0+580, .15); }
+      end = t0+800;
+    });
+    to('dt'+i, tc+200, 320, 1);
+  });
+  to('rb', c+LEAD+800, 350, 1);
+  rowFirst.forEach((t0,r) => to('rl'+r, t0, 300, 1));
+  line(2, c, end+1450); HOLD[2] = end+1300;
+
+  /* save: the template becomes one file. the problem rows go to their own list */
+  c = S[3] = end + 1450 + GAP;
+  to('sh.o', c+LEAD, 500, 1); to('fd', c+LEAD+100, 600, 1);
+  init('ex.y', 1); to('ex.o', c+LEAD+450, 350, 1); to('ex.y', c+LEAD+450, 700, 0, E.out5);
+  PROB.forEach((k,n) => {
+    const t0 = c + LEAD + 1150 + n*560;
+    to(`p${k}.p`, t0, 780, 2, E.io3); to(`p${k}.l`, t0+380, 400, 0, E.inQ); hit(`p${k}`, t0+780, .11);
+    to('xr'+n, t0+700, 320, 1); exLand.push(t0+780); rowDown.push(t0+200); end = t0+780;
+  });
+  line(3, c, end+1500);
+
+  /* the last line holds on the finished bench. then everything clears for the next run */
+  c = end + 1500 + GAP;
+  X = c + 3400; T = X + 800; S[4] = T; REST = X - 200; HOLD[3] = REST;
+  line(4, c, X);
+  to('rb', X+200, 260, 0);
+  to('ex.o', X+100, 260, 0); to('sh.o', X+200, 260, 0);
+  CELLS.forEach((x,k) => to(`p${k}.o`, (x[2] === 2 ? X+100 : X+200 + x[0]*20), 260, 0));
+  COLS.forEach((col,i) => { to(`tc${i}.o`, X+260 + i*20, 260, 0); to('nb'+i, X+300, 240, 0); });
+  to('oo.o', X+260, 260, 0); to('r5', X+260, 260, 0);
+  FORMS.forEach((f,i) => { to(`ck${i}`, X+300, 200, 0); to(`f${i}.o`, X+420, 260, 0); });
+  to('gr', X+420, 300, 0);
+}
+build();
+const N = S.length - 1;
+
+/* ---------- dom ---------- */
+const sc = document.getElementById('sc'), stage = document.getElementById('stage'), bench = document.getElementById('bench');
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; bench.appendChild(d); return d; };
+const lerp = (a,b,k) => a + (b-a)*k;
+const mixA = (a,b,k) => [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)];
+const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+const mix = (a,b,k) => rgb(mixA(a,b,k));
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+
+const upSheet = el('sheet up');
+const upFt = el('up-ft', '<span class="fl"><i class="dot" style="--d:#1a1a1a"></i>upload file</span><span class="fr">rows<b class="bdg">0</b></span>');
+const hslots = COLS.map(() => el('hslot'));
+const wells = ROWS.map(() => COLS.map(() => el('well')));
+const rlabs = ROWS.slice(0,4).map(n => el('rlab', n));
+const corner = el('corner', 'upload<br>template');
+const lines = LINES.map(l => el('ln', l.html));
+const tabs = COLS.map(c => {
+  const tone = mixA(FORMS[c.f].tone, FORMS[c.f].deep, .1);
+  return el('card tab', `<div class="slab" style="--c:${rgb(tone)};--edge:${mix(tone,SHADE,.17)}"><span class="t t1">${c.store}</span><span class="t t2">${c.po}</span><span class="dte">${c.wk}</span></div>`);
+});
+const pelTone = CELLS.map(x => x[2] === 1 ? DARK : mixA(FORMS[COLS[x[0]].f].tone, FORMS[COLS[x[0]].f].deep, .66));
+const pels = CELLS.map((x,k) => { const e = el('pel'); e.style.setProperty('--c', rgb(pelTone[k])); return e; });
+const tick = '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M4.4 7.8 6.6 10l4.1-4.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const forms = FORMS.map((f,i) => {
+  const nubs = COLS.map((c,j) => c.f === i ? `<i class="nub" data-c="${j}"></i>` : '').join('');
+  return el('card form', `${nubs}<div class="slab" style="--c:${rgb(f.tone)};--edge:${mix(f.tone,SHADE,.15)}"><i class="glyph"></i><div class="txt"><b>${f.n}</b><i>wk 32</i></div><i class="chk">${tick}</i></div>`);
+});
+const chip = el('chip', `<div class="slab" style="--c:${rgb(CLAY)};--edge:${mix(CLAY,SHADE,.14)}">one-off</div>`);
+const exSheet = el('sheet exc', `<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>exceptions</span><b class="bdg amb">0</b></div>` +
+  PROB.map((k,n) => `<div class="row"><span>${COLS[CELLS[k][0]].store} · ${ROWS[CELLS[k][1]]}</span><span class="m">${NOTES[n]}</span></div>`).join(''));
+const exTray = el('extray', '<div class="sec-hd"><i class="dot" style="--d:#dfa635"></i><span>exceptions</span><b class="bdg">0</b></div>');
+
+const part = (list, sel) => list.map(e => e.querySelector(sel));
+const fSlab = part(forms,'.slab'), fChk = part(forms,'.chk'), tSlab = part(tabs,'.slab');
+const t1 = part(tabs,'.t1'), t2 = part(tabs,'.t2'), dte = part(tabs,'.dte');
+const nubs = COLS.map((c,j) => stage.querySelector(`.nub[data-c="${j}"]`));
+const chipSlab = chip.querySelector('.slab'), upFl = upFt.querySelector('.fl'), upFr = upFt.querySelector('.fr');
+const exRows = [...exSheet.querySelectorAll('.row')];
+const bdgs = { rows: upFr.querySelector('.bdg'), exc: exSheet.querySelector('.bdg') };
+/* the seek bar: past steps are full, the current one fills as it plays, the rest are empty */
+const stepBtns = [...document.querySelectorAll('#steps .step')], stepFill = stepBtns.map(b => b.querySelector('b'));
+const pp = document.getElementById('pp'), ppLbl = document.getElementById('pplbl');
+stepBtns.forEach((b,i) => { b.style.flexGrow = S[i+1] - S[i]; });
+let shownStep = -1;
+function drawSeek(t) {
+  let step = 0; while (step < N-1 && t >= S[step+1]) step++;
+  stepFill.forEach((f,i) => { f.style.transform = `scaleX(${(i < step || (i === step && mq.matches) ? 1 : i > step ? 0 : (t - S[i])/(S[i+1] - S[i])).toFixed(4)})`; });
+  if (step === shownStep) return;
+  shownStep = step;
+  stepBtns.forEach((b,i) => { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+}
+
+/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
+let G = null;
+const place = (e,x,y) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; e.style.height = h + 'px'; };
+function layout() {
+  const W0 = stage.clientWidth, H0 = stage.clientHeight;
+  if (!W0 || !H0) return;
+  const wide = W0 >= 440;
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+
+  /* top to bottom: a line slot, the forms, the template with a line slot in its foot, the exceptions, a line slot */
+  let formH = wide ? 58 : 50, headH = wide ? 38 : 32, rowP = wide ? 27 : 23;
+  let gapS = wide ? 10 : 9, gapA = wide ? 28 : 24, gapB = wide ? 16 : 12, gapC = wide ? 14 : 12;
+  const lineH = 20, cellH = wide ? 11 : 9, footH = wide ? 30 : 28, excH = 5 + 27 + PROB.length*21 + 8, pad = 8;
+  lines.forEach(e => { e.style.width = (W0 - 4) + 'px'; });
+  const botH = Math.max(lineH, ...lines.filter((e,i) => LINES[i].slot === 2).map(e => e.offsetHeight));
+  const natural = () => lineH + gapS + formH + gapA + headH + 6 + 5*rowP + footH + gapB + excH + gapC + botH;
+  let over = natural() - H0;
+  const take = (cur,min) => { const d = Math.max(0, Math.min(over, cur - min)); over -= d; return cur - d; };
+  if (over > 0) {
+    /* a short stage gives up air first */
+    gapA = take(gapA, 14); gapB = take(gapB, 5); gapS = take(gapS, 4); gapC = take(gapC, 6); formH = take(formH, 38);
+    const d = Math.max(0, Math.min(over/5, rowP - cellH - 5)); rowP -= d; over -= d*5;
+    headH = take(headH, 30);
+  } else {
+    /* a tall stage gets more air, so the lines have room around them */
+    let spare = -over;
+    const give = (cur,max) => { const d = Math.max(0, Math.min(spare, max - cur)); spare -= d; return cur + d; };
+    const d = Math.max(0, Math.min(spare/5, 33 - rowP)); rowP += d; spare -= d*5;
+    formH = give(formH, 68); gapA = give(gapA, 46); gapB = give(gapB, 32); gapC = give(gapC, 28); gapS = give(gapS, 20); headH = give(headH, 42);
+  }
+  /* still too tall? scale the whole bench down, so nothing ever overlaps */
+  const nat = natural(), k = Math.max(.6, Math.min(1, H0/nat));
+  const W = W0/k, H = H0/k;
+  size(bench, W, H); bench.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : '';
+
+  const M = wide ? 10 : 6, L = wide ? 60 : 48, g = wide ? 8 : 5;
+  const colW = (W - 2*M - L - 4*g)/5, colX = c => M + L + c*(colW + g);
+  const fg = wide ? 12 : 8, formW = (W - 2*fg)/3, formX = i => i*(formW + fg);
+  const cellW = Math.round(Math.min(wide ? 46 : 30, colW - 12));
+  const stripY = Math.max(0, (H - nat)*.3), formY = stripY + lineH + gapS;
+  const headY = formY + formH + gapA, rowsY = headY + headH + 6, rowY = r => rowsY + r*rowP;
+  const sheetTop = headY - pad, sheetBot = rowsY + 5*rowP + footH;
+  const excY = sheetBot + gapB;
+  const cc = (c,r) => ({x: colX(c) + colW/2, y: rowY(r) + rowP/2});
+
+  forms.forEach(e => size(e, formW, formH));
+  const nubW = wide ? 22 : 18, nubOff = wide ? 21 : 15;
+  const nubCx = COLS.map((c,i) => formX(c.f) + formW/2 + (tabsIn(c.f) > 1 ? (tabOf(i) ? nubOff : -nubOff) : 0));
+  nubs.forEach((e,i) => { e.style.width = nubW + 'px'; e.style.left = (nubCx[i] - formX(COLS[i].f) - nubW/2) + 'px'; e.style.top = (formH - 3) + 'px'; });
+
+  hslots.forEach((e,c) => { size(e, colW, headH); place(e, colX(c), headY); });
+  wells.forEach((row,r) => row.forEach((e,c) => { size(e, cellW + 4, cellH + 4); place(e, cc(c,r).x - cellW/2 - 2, cc(c,r).y - cellH/2 - 2); }));
+  rlabs.forEach((e,r) => { e.style.lineHeight = rowP + 'px'; place(e, M + 2, rowY(r)); });
+  corner.style.height = headH + 'px'; place(corner, M + 2, headY);
+  tabs.forEach(e => size(e, colW, headH));
+  pels.forEach(e => size(e, cellW, cellH));
+  const chipW = L - 4, chipH = wide ? 20 : 18;
+  size(chip, chipW, chipH);
+  size(upSheet, W, sheetBot - sheetTop); place(upSheet, 0, sheetTop);
+  size(upFt, W - 2*M - 4, footH - 4); place(upFt, M + 2, sheetBot - footH);
+  exSheet.style.width = W + 'px';
+  size(exTray, W, excH); place(exTray, 0, excY);
+  const xs = .6, exPelX = 14 + cellW*xs/2;
+  exRows.forEach(e => { e.style.paddingLeft = Math.round(cellW*xs + 8) + 'px'; });
+
+  const s0 = .55, dw = wide ? 11 : 8, sd = dw/cellW;
+  const tA = COLS.map((c,i) => [{x: nubCx[i] - colW*s0/2, y: formY + formH - headH*s0 - 3, s: s0}, {x: colX(i), y: headY, s: 1}]);
+  const chipC = {x: M + chipW - 6, y: rowY(4) + rowP/2, s: .5};
+  const pA = CELLS.map((x,k) => {
+    const list = byCol[x[0]], j = list.indexOf(k), n = list.length, total = n*dw + (n-1)*3;
+    const dash = {x: colX(x[0]) + colW/2 - total/2 + dw/2 + j*(dw + 3), y: headY + headH - (wide ? 12 : 11), s: sd};
+    const cell = {...cc(x[0], x[1]), s: 1}, n2 = PROB.indexOf(k);
+    const exc = n2 < 0 ? cell : {x: exPelX, y: excY + 5 + 27 + n2*21 + 11, s: xs};
+    return [chipC, dash, cell, exc];
+  });
+  const cA = [{x: M - 16, y: rowY(4) + (rowP - chipH)/2, s: 1}, {x: M, y: rowY(4) + (rowP - chipH)/2, s: 1}];
+  const footY = sheetBot - footH;
+  const LP = [{x: 2, y: stripY, w: W - 4}, {x: M + 2, y: footY + (footH - 4 - lineH)/2, w: W - 2*M - 70}, {x: 2, y: excY + excH + gapC, w: W - 4}];
+  lines.forEach((e,i) => { e.style.width = LP[LINES[i].slot].w + 'px'; });
+  G = {W, H, LP, stripY, formX, formY, tA, pA, cA, excY, cellW, cellH};
+}
+
+/* ---------- render ---------- */
+function along(A, p, arcs) {
+  const n = Math.max(0, Math.min(Math.floor(p), A.length-2)), f = clamp(p - n), a = A[n], b = A[n+1];
+  return {x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) - Math.sin(Math.PI*f)*(arcs[n] || 0), s: lerp(a.s,b.s,f)};
+}
+const squash = (e,w) => { e.style.transform = `scale(${(1 + w*.42).toFixed(4)},${(1 - w).toFixed(4)})`; };
+const PARC = {0:10, 1:0, 2:26}, NONE = {};
+/* a badge shows how many of its ticks have passed, and pops a little on each one */
+function badge(e, ups, t, downs) {
+  let n = 0, d = 1e9;
+  for (const x of ups) if (t >= x) { n++; d = Math.min(d, t - x); }
+  if (downs) for (const x of downs) if (t >= x) { n--; d = Math.min(d, t - x); }
+  if (e.textContent !== String(n)) e.textContent = n;
+  const k = d < 260 ? Math.sin(Math.PI*d/260) : 0;
+  e.style.transform = k ? `scale(${(1 + .2*k).toFixed(3)})` : '';
+}
+function render(t) {
+  if (!G) return;
+  /* the template */
+  const gr = at('gr', t), r5 = at('r5', t);
+  hslots.forEach(e => { e.style.opacity = gr; });
+  wells.forEach((row,r) => row.forEach(e => { e.style.opacity = r === 4 ? gr*r5 : gr; }));
+  rlabs.forEach((e,r) => { e.style.opacity = gr; e.style.color = mix(MUTE, INK, at('rl'+r, t)); });
+  const sho = at('sh.o', t);
+  corner.style.opacity = gr*(1 - sho);
+
+  /* the words: one line at a time, each in its own slot */
+  lines.forEach((e,i) => {
+    const [a,b] = LW[i], k = E.out3(clamp((t - a)/400)), o = Math.min(k, clamp((b + 300 - t)/300));
+    e.style.opacity = o;
+    if (o <= 0) return;
+    const q = G.LP[LINES[i].slot];
+    place(e, q.x, q.y + (1 - k)*5);
+  });
+
+  /* the forms */
+  const fd = at('fd', t);
+  FORMS.forEach((f,i) => {
+    const o = at(`f${i}.o`, t);
+    forms[i].style.opacity = o*(1 - .6*fd);
+    if (o <= 0) return;
+    const p = at(`f${i}.p`, t), l = at(`f${i}.l`, t);
+    place(forms[i], G.formX(i), G.formY - (1 - p)*12 - l*5);
+    squash(fSlab[i], wob(`f${i}`, t));
+    fSlab[i].style.setProperty('--lift', l.toFixed(3));
+    fChk[i].style.transform = `scale(${at('ck'+i, t).toFixed(3)})`;
+  });
+  COLS.forEach((c,i) => {
+    const f = FORMS[c.f];
+    nubs[i].style.setProperty('--n', mix(mixA(f.tone, SHADE, .14), f.deep, at('nb'+i, t)));
+  });
+
+  /* store tabs → column headers */
+  COLS.forEach((c,i) => {
+    const o = at(`tc${i}.o`, t);
+    tabs[i].style.opacity = o;
+    if (o <= 0) return;
+    const pos = along(G.tA[i], at(`tc${i}.p`, t), NONE);
+    tabs[i].style.transform = `translate3d(${pos.x.toFixed(2)}px,${pos.y.toFixed(2)}px,0) scale(${pos.s.toFixed(4)})`;
+    squash(tSlab[i], wob(`tc${i}`, t));
+    const hd = at('hd'+i, t);
+    t1[i].style.opacity = 1 - clamp(hd*2); t2[i].style.opacity = clamp(hd*2 - 1); dte[i].style.opacity = at('dt'+i, t);
+  });
+
+  /* rows: dashes on a tab, then pellets in cells, and two set aside */
+  CELLS.forEach((x,k) => {
+    const o = at(`p${k}.o`, t), e = pels[k];
+    e.style.opacity = clamp(o*1.6);
+    if (o <= 0) return;
+    const p = at(`p${k}.p`, t), pos = along(G.pA[k], p + 1, PARC), w = wob(`p${k}`, t), l = at(`p${k}.l`, t);
+    const s = pos.s*(.4 + .6*Math.min(o, 1.25));
+    e.style.transform = `translate3d(${(pos.x - G.cellW/2).toFixed(2)}px,${(pos.y - G.cellH/2 - l*2.5).toFixed(2)}px,0) scale(${(s*(1 + w*.5)).toFixed(4)},${(s*(1 - w)).toFixed(4)})`;
+    e.style.setProperty('--lift', l.toFixed(3));
+    if (x[2] === 2) { e.style.setProperty('--c', mix(pelTone[k], AMBER, at(`p${k}.k`, t))); e.style.zIndex = p > 1.001 ? 9 : 4; }
+  });
+  /* the one-off chip */
+  const oo = at('oo.o', t);
+  chip.style.opacity = oo;
+  if (oo > 0) { const pos = along(G.cA, at('oo.p', t), NONE); place(chip, pos.x, pos.y); squash(chipSlab, wob('oo', t)); }
+
+  /* the saved file and the exceptions list */
+  upSheet.style.opacity = sho; upFl.style.opacity = sho;
+  upFr.style.opacity = at('rb', t); badge(bdgs.rows, rowUp, t, rowDown);
+  const eo = at('ex.o', t), ey = at('ex.y', t);
+  exSheet.style.opacity = eo; exTray.style.opacity = gr*(1 - eo);
+  exSheet.style.transform = `translate3d(0,${(G.excY + ey*12).toFixed(2)}px,0) scale(${(1 - ey*.02).toFixed(4)})`;
+  exRows.forEach((e,n) => { const v = at('xr'+n, t); e.firstChild.style.opacity = v; e.lastChild.style.opacity = v; });
+  badge(bdgs.exc, exLand, t);
+
+  drawSeek(t);
+}
+
+/* ---------- run ---------- */
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = new URLSearchParams(location.search).get('t');
+let now = frozen !== null ? ((+frozen % T) + T) % T : mq.matches ? REST : 0;
+let last = 0, raf = 0, seen = true, playing = frozen === null;
+function frame(ts) {
+  const dt = Math.min(64, ts - last); last = ts;
+  now = (now + dt) % T; render(now);
+  raf = requestAnimationFrame(frame);
+}
+function sync() {
+  cancelAnimationFrame(raf); raf = 0;
+  sc.classList.toggle('still', mq.matches);
+  sc.classList.toggle('paused', !playing);
+  ppLbl.textContent = playing ? 'pause' : 'play';
+  layout(); render(now);
+  if (playing && seen && !mq.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
+}
+/* a step jumps to its start. while paused, it shows the step finished */
+stepBtns.forEach((b,i) => b.addEventListener('click', () => { now = (playing && !mq.matches) ? S[i] : settled(i); sync(); }));
+pp.addEventListener('click', () => { playing = !playing; sync(); });
+new ResizeObserver(() => { layout(); render(now); }).observe(stage);
+new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v !== seen) { seen = v; sync(); } }).observe(sc);
+mq.addEventListener('change', () => { if (mq.matches) now = REST; else { now = 0; playing = true; } sync(); });
+sync();
+window.__showcase = { T, S, LW, HOLD, seek(t) { playing = false; now = ((t % T) + T) % T; sync(); }, play() { playing = true; sync(); }, get now() { return now; } };
+})();
+</script>
+</body>
+</html>
