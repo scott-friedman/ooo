@@ -976,7 +976,7 @@ const renderDenver = root => renderOut(root, {
 });
 // the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address
 const renderBoston = root => renderOut(root, {
-  links: [['the old 3d site', 'https://room.scottfriedman.ooo']],
+  links: [['the old 3d site', 'https://93.scottfriedman.ooo']],
 });
 const renderBirds = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],

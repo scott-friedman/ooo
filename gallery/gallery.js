@@ -254,9 +254,11 @@ function syncStrip(first) {
   const r = on?.getBoundingClientRect(), sr = strip.getBoundingClientRect();
   if (on) strip.scrollTo({ left: strip.scrollLeft + r.left - sr.left + r.width / 2 - sr.width / 2, behavior: first || reduce ? 'auto' : 'smooth' });
 }
-// a mouse wheel scrolls up/down; over the row, turn that into left/right (down = right)
+// a clicky mouse wheel only scrolls up/down; over the row, turn that into left/right
+// (down = right). Trackpads are left alone: a sideways swipe already follows the fingers.
+const isMouseWheel = e => e.deltaMode === 1 || (e.deltaX === 0 && e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0);
 strip.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // trackpad side-swipes already go sideways
+  if (!isMouseWheel(e)) return;
   e.preventDefault();
   strip.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
 }, { passive: false });
