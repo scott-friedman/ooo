@@ -756,13 +756,13 @@ async function renderConcerts(root, myGen) {
 
 function renderAbout(root) {
   const bio = el('p', { class: 'dp-prose' },
-    'Scott Friedman is a man living in Boston. Born and raised around the city, he enjoys checking out concerts around town, sitting on the Esplanade docks, and running in circles around the Charles River. He plays guitar and bass, once completed a half Ironman, and has a lovely black cat named Tot.',
+    'Scott Friedman is a man living in Denver. Born and raised around Boston, he enjoys checking out concerts around town and going for long runs. He plays guitar and bass, once completed a half Ironman, and has a lovely black cat named Tot.',
   );
 
   const projects = el('ul', { class: 'dp-proj' },
     el('li', null,
       el('a', { href: 'https://foobos.net', target: '_blank', rel: 'noopener' }, 'foobos'),
-      el('p', null, 'Live music and comedy database and iOS app focused on Boston-area events. Updated every day, built and maintained by Scott.'),
+      el('p', null, 'Live music and comedy database and iOS app for Boston, Denver, San Francisco, Nashville and New York. Updated every day, built and maintained by Scott.'),
     ),
     el('li', null,
       el('a', { href: 'https://indianridgeroad.com/birds/', target: '_blank', rel: 'noopener' }, 'Barry’s Birds'),
