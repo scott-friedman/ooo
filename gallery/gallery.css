@@ -8,7 +8,8 @@ LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one
 */
 :root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;--cell:clamp(104px,12vw,168px)}
 /* icon size slider (prototype control): sets --cell in px */
-.size{display:flex;align-items:center;gap:8px;color:var(--mute);margin-left:auto;margin-right:24px}
+.shuffle{margin-left:auto;margin-right:20px;color:var(--mute);padding:10px 0}.shuffle:hover{color:var(--ink)}
+.size{display:flex;align-items:center;gap:8px;color:var(--mute);margin-right:24px}
 .size input{width:110px;accent-color:var(--ink)}
 /* light only on purpose: the icon renders are shot on white, like a product page */
 *{box-sizing:border-box;min-width:0}

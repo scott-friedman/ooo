@@ -109,7 +109,21 @@ function layoutAtlas() {
   watchTiles();
 }
 
-const shuffled = [...ITEMS].map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const shuffle = a => a.map(i => [Math.random(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+let shuffled = shuffle([...ITEMS]);
+// shuffle button: reorder the tiles in place and glide each one to its new spot (FLIP)
+$('#shuffle').addEventListener('click', () => {
+  const g = view.querySelector('.grid'); if (!g) return;
+  const tiles = [...g.children], before = new Map(tiles.map(t => [t, t.getBoundingClientRect()]));
+  shuffled = shuffle(shuffled);
+  shuffled.forEach(it => g.appendChild(g.querySelector(`.tile[data-id="${CSS.escape(it.id)}"]`)));
+  if (reduce) return;
+  for (const t of tiles) {
+    const a = before.get(t), b = t.getBoundingClientRect();
+    t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }],
+      { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', delay: Math.random() * 80 });
+  }
+});
 // icon size slider (for everyone): --cell in px, remembered between visits; capped to the screen on phones
 const sizeIn = $('#size');
 const setSize = v => { document.documentElement.style.setProperty('--cell', `min(${v}px, 44vw)`); sizeIn.value = v; };
