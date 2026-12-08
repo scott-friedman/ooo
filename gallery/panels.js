@@ -1020,7 +1020,7 @@ const renderDenver = root => {
 const renderBoston = root => renderOut(root, {
   links: [['the old 3d site', 'https://93.scottfriedman.ooo']],
 });
-// Built on Twarner491's AvianVisitors (CC BY-NC-SA 4.0): credit it plainly, then what this fork changed.
+// Built on Twarner491's AvianVisitors (CC BY-NC-SA 4.0): credited in one plain line.
 const AV = 'https://github.com/Twarner491/AvianVisitors';
 // The birds worker records the newest full day's song each night, overwriting one file:
 // GET /api/day-song.json -> { date: 'YYYY-MM-DD', seconds, url: '/api/day-song?d=…' } (WAV, CORS *).
@@ -1038,18 +1038,10 @@ async function birdSongRow(root, myGen) {
 const renderBirdsOut = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
   notes: [
-    ['built on', [
-      [['avianvisitors', AV], ' by ', ['twarner491', 'https://github.com/Twarner491'], ', a live bird collage that runs on a raspberry pi. i forked it and adapted it.'],
-    ]],
-    ['what i changed', [
-      'the pi only listens. each bird it hears goes to a small cloud server, which keeps the collage live and draws the e-ink frame.',
-      ['a play view: every key on the keyboard sings a bird, and a day of calls becomes a short tune.', el('br'),
-        // #play opens the birds site's play tab: the last seven days' songs, one tap each (they're composed live, so they can't play in here)
-        ['▸ play the latest day’s song', 'https://indianridgeroad.com/birds/#play']],
-      'night screens and an owl watch for the frame.',
-      'more ways to read the data: a 24-hour day dial, a ridgeline of when each bird sings, field notes that write themselves, and a song signature drawn from each species’ call.',
-    ]],
-    ['license', [[['cc by-nc-sa 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'], ', same as the original.']]],
+    // #play opens the birds site's play tab (songs are composed live, so they can't play in here); birdSongRow adds the latest one above it
+    ['listen', [[['▸ play the latest day’s song', 'https://indianridgeroad.com/birds/#play']]]],
+    // Scott 12/8: simplify. the credit stays, as one line (CC BY-NC-SA asks for attribution and a note that it was changed)
+    ['credit', [['adapted from ', ['avianvisitors', AV], ' by ', ['twarner491', 'https://github.com/Twarner491'], ' (', ['cc by-nc-sa 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'], ').']]],
   ],
 });
 

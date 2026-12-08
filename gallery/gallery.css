@@ -211,7 +211,7 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .d-strip{min-width:0;grid-column:1/-1;grid-row:1;align-self:stretch;margin:0 calc(max(3vw,16px) + 56px);display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .d-strip::-webkit-scrollbar{display:none}
-.ds-set{display:flex;align-items:center;gap:6px;flex:none}
+.ds-set{display:flex;align-items:center;gap:6px;flex:none;padding:0 12%;margin:0 auto}   /* icons appear once; the padding keeps the first and last clear of the edge fade */
 .d-strip[hidden]{display:none}
 .d-th{flex:none;width:56px;height:56px;padding:0;opacity:.4;transition:opacity .2s,transform .25s}
 .d-th img,.d-th-sprite{display:block;width:100%;height:100%;object-fit:contain;background-repeat:no-repeat;background-position:50% 0}

@@ -283,45 +283,22 @@ const thumb = it => {
     : `<span class="d-th-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></span>`;
   return `<button class="d-th" data-id="${esc(it.id)}" aria-label="${esc(it.name)}" title="${esc(it.name)}">${art}</button>`;
 };
-// The row never ends: the whole order is repeated (always an odd number of copies, at least
-// five and enough to fill several widths), and once scrolling settles it is moved back by
-// whole copies so there is always more on both sides. Only the middle copy is in the tab
-// order and read out; the others are visual repeats.
-let setW = 0, copies = 5;
+// Each icon appears once (Scott 12/8: no endless loop). The row scrolls normally, and the
+// open item is scrolled toward the middle as far as the row's ends allow.
 function buildStrip() {
-  const one = order.map(id => thumb(ITEMS.find(x => x.id === id))).join('');
   strip.hidden = false;
-  strip.innerHTML = `<div class="ds-set">${one}</div>`;
-  setW = strip.firstChild.offsetWidth + 6; // + the row's gap
-  copies = Math.max(5, 2 * Math.ceil((strip.clientWidth * 2) / Math.max(setW, 1)) + 1);
-  const mid = copies >> 1;
-  strip.innerHTML = Array.from({ length: copies }, (_, k) => k === mid ? `<div class="ds-set">${one}</div>`
-    : `<div class="ds-set" aria-hidden="true">${one.replaceAll('<button ', '<button tabindex="-1" ')}</div>`).join('');
-  strip.scrollLeft = mid * setW;
+  strip.innerHTML = `<div class="ds-set">${order.map(id => thumb(ITEMS.find(x => x.id === id))).join('')}</div>`;
 }
-function wrapStrip() { // keep the view inside the middle copies, by whole copies (looks identical)
-  if (!setW) return;
-  const lo = setW, hi = setW * (copies - 1) - strip.clientWidth;
-  if (strip.scrollLeft < lo || strip.scrollLeft > hi) {
-    const mid = (copies >> 1) * setW, off = ((strip.scrollLeft - mid) % setW + setW) % setW;
-    strip.scrollLeft = mid + off - (off > setW / 2 ? setW : 0);
-  }
-}
-let wrapT = 0;
-strip.addEventListener('scroll', () => { clearTimeout(wrapT); wrapT = setTimeout(wrapStrip, 140); }, { passive: true });
 addEventListener('resize', () => { if (!strip.hidden && order.length) { stripKey = ''; syncStrip(true); } });
 function syncStrip(first) {
   const key = order.join(',');
   if (key !== stripKey) { buildStrip(); stripKey = key; first = true; }
   strip.hidden = false;
-  const id = order[idx], sr = strip.getBoundingClientRect(), cx = sr.left + sr.width / 2;
-  let on = null, best = Infinity;
+  const id = order[idx], sr = strip.getBoundingClientRect();
+  let on = null;
   for (const b of strip.querySelectorAll('.d-th')) {
-    const a = b.dataset.id === id; b.classList.toggle('on', a); b.removeAttribute('aria-current');
-    if (!a) continue;
-    if (!b.hasAttribute('tabindex')) b.setAttribute('aria-current', 'true');
-    const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); // the nearest copy of it
-    if (first ? !b.hasAttribute('tabindex') : d < best) { best = d; on = b; }
+    const a = b.dataset.id === id; b.classList.toggle('on', a);
+    if (a) { b.setAttribute('aria-current', 'true'); on = b; } else b.removeAttribute('aria-current');
   }
   const r = on?.getBoundingClientRect();
   if (on) strip.scrollTo({ left: strip.scrollLeft + r.left - sr.left + r.width / 2 - sr.width / 2, behavior: first || reduce ? 'auto' : 'smooth' });
