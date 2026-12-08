@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>denver trip planner</title>
+<style>
+/*
+VOICE   quiet, gallery-plain. the clay is the only colour.
+IDEA    a road pressed in clay, boston to denver. first the car's own logs become numbers.
+        then six roads are tried and one is kept. then the car drives it while friends ride along.
+MOTION  one clock drives everything. slabs fall, squash, lift and settle. nothing snaps.
+PLAYER  a progress hairline, five step dots you can click, and pause / play.
+LAYOUT  a short headline, then the stage. the words sit on the stage, next to what they name.
+        under it only the title, the player and why it matters. built for 300 to 420 px.
+*/
+:root{
+  color-scheme:light;
+  --bg:#fff;--ink:#1a1a1a;--mute:#8a8a8a;--line:#ececec;
+  --shade:70,52,34;               /* warm shadow */
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:540px;margin:0 auto;padding:16px 20px 12px}
+.sc.narrow{padding:12px 16px 10px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- stage ---------- */
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 12px;user-select:none;-webkit-user-select:none}
+.stage>*{position:absolute;left:0;top:0}
+.colhd{color:var(--mute);font-size:11px;line-height:16px;white-space:nowrap;opacity:0}
+.keychip{padding:3px 9px 4px;border-radius:99px;font-size:10.5px;line-height:14px;white-space:nowrap;color:var(--mute);opacity:0;z-index:3;
+  background:linear-gradient(180deg,#fff,#f4f2ed);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1.5px 0 #e2ded6,0 0 0 .5px #e2ded6,0 3px 5px -2px rgba(var(--shade),.22)}
+.keychip b{font-weight:400;color:var(--ink)}
+.narrow .keychip{font-size:10px;padding:3px 7px 4px}
+
+/* a clay slab: lit from above, a thick lower edge, a soft contact shadow that grows as it lifts */
+.card{transform-origin:0 0;opacity:0;will-change:transform,opacity}
+.slab{position:absolute;inset:0;border-radius:14px;transform-origin:50% 100%;--c:#f4f2ed;--edge:#e2ded6;--lift:0;
+  background:var(--c);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.9),
+    inset 0 -3px 0 var(--edge),
+    0 0 0 .5px var(--edge),
+    0 calc(4px + var(--lift)*11px) calc(8px + var(--lift)*14px) calc(-4px - var(--lift)*1px) rgba(var(--shade),calc(.34 - var(--lift)*.12))}
+.glyph{position:absolute;left:11px;top:calc(50% - 6.5px);width:10px;height:10px;border-radius:50%;
+  background:rgba(var(--shade),.10);box-shadow:inset 0 1px 1.5px rgba(var(--shade),.30),0 1px 0 rgba(255,255,255,.75)}
+.txt{position:absolute;left:30px;top:calc(50% - 1.5px);transform:translateY(-50%);white-space:nowrap;line-height:1.28}
+.txt b{display:block;font-weight:400;font-size:11.5px;color:var(--ink)}
+.txt i{display:block;font-style:normal;font-size:10.5px;color:#6f6a62}
+.narrow .glyph{left:9px}.narrow .txt{left:25px}
+
+/* 1 · the car and what its logs say */
+.cg{position:absolute;left:12px;top:calc(50% - 9px);width:30px;height:15px}
+.cg svg{display:block;width:30px;height:15px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.8))}
+.s1car .txt{left:52px}
+.met{display:grid;grid-template-columns:62px 1fr 28px;align-items:center;gap:8px;font-size:10.5px;line-height:14px;white-space:nowrap;opacity:0}
+.met .ml{color:var(--mute)}
+.met .mv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bar{height:8px;border-radius:4px;background:#efede8;box-shadow:inset 0 1px 1.5px rgba(var(--shade),.24),0 1px 0 #fff;overflow:hidden}
+.bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--p,#1a1a1a)}
+.tile .slab{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:3px;text-align:center}
+.tile b{display:block;font-weight:400;font-size:15px;line-height:19px;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tile i{display:block;font-style:normal;font-size:10.5px;line-height:13px;white-space:nowrap;color:#6f6a62}
+
+/* the map: clay ribbons, pressed pins, a few town names */
+.map{display:block;overflow:visible;opacity:0;pointer-events:none;z-index:1}
+.map polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.roads{filter:drop-shadow(0 3px 2.5px rgba(70,52,34,.26))}
+.pin{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#f7f5f1;opacity:0;z-index:2;
+  box-shadow:inset 0 1px 1.5px rgba(var(--shade),.34),0 0 0 .5px rgba(var(--shade),.2),0 1px 0 rgba(255,255,255,.8)}
+.pin b{position:absolute;inset:1.5px;border-radius:50%;background:var(--ink);transform:scale(0)}
+.pin.night{width:13px;height:13px;margin:-6.5px 0 0 -6.5px}
+.pin.night b{inset:3px}
+.lbl{font-size:10.5px;line-height:13px;color:var(--mute);white-space:nowrap;opacity:0;z-index:2}
+.car{width:24px;height:14px;margin:-9px 0 0 -12px;opacity:0;z-index:6;will-change:transform,opacity}
+.car .slab{border-radius:6px;--c:#fff;--edge:#cfc9be}
+.car .slab i{position:absolute;left:4px;top:2.5px;width:6px;height:6px;border-radius:2px 1px 1px 2px;background:rgba(var(--shade),.5);box-shadow:inset 0 1px 1px rgba(var(--shade),.4)}
+.car .slab u{position:absolute;right:3.5px;top:3.5px;width:4px;height:4px;border-radius:1px;background:rgba(var(--shade),.2)}
+.ring{width:28px;height:28px;margin:-16px 0 0 -14px;border-radius:50%;border:1.5px solid rgba(var(--shade),.5);opacity:0;z-index:5;pointer-events:none}
+.pct{z-index:7;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 7px 3px}
+.narrow .pct{padding:2px 6px 3px}
+
+/* 2 · the plan: battery leg by leg */
+.chhd{padding-right:6px;background:#fff;z-index:2}
+.axl{font-size:10px;line-height:12px;color:var(--mute);white-space:nowrap;opacity:0}
+
+/* 3 · the follow page: a small sheet */
+.sheet{background:#fff;border-radius:16px;padding:3px 14px 10px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity;z-index:4;
+  box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 20px 26px -22px rgba(var(--shade),.4)}
+.fc-hd,.fc-town,.fc-st{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fc-hd{height:28px;justify-content:space-between;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}
+.fc-hd span:last-child{display:inline-flex;align-items:center;gap:5px}
+.live{width:6px;height:6px;border-radius:50%;background:#79b06c;box-shadow:0 1px 1px rgba(var(--shade),.22)}
+.fc-town{height:30px;padding-top:3px;justify-content:space-between}
+.fc-town b{font-weight:400;font-size:13px;color:var(--ink)}
+.fc-town span{font-size:10.5px;color:var(--mute)}
+.sheet .met{opacity:1;height:22px;grid-template-columns:42px 1fr 30px}
+.fc-st{height:22px;justify-content:space-between;font-size:10.5px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 8px 1px 7px;border-radius:99px;font-size:10.5px;white-space:nowrap;
+  color:var(--fg,#6f6a62);background:var(--pb,#f4f2ed);box-shadow:inset 0 -1.5px 0 rgba(var(--shade),.08)}
+
+/* 4 · chat on the left, the car's queue on the right */
+.bub{opacity:0;transform-origin:0 100%;z-index:3}
+.bub .who{display:block;padding-left:5px;font-size:10px;line-height:14px;color:var(--mute);white-space:nowrap}
+.bub p{display:inline-block;margin:0;padding:4px 9px 6px;border-radius:12px 12px 12px 4px;font-size:11px;line-height:14px;white-space:nowrap;color:var(--ink);
+  background:linear-gradient(180deg,#eef3f8,#dfe9f2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 #c9d6e2,0 0 0 .5px #c9d6e2,0 3px 5px -2px rgba(var(--shade),.24)}
+.bub.me{transform-origin:100% 100%}
+.bub.me p{border-radius:12px 12px 4px 12px;color:#fff;background:linear-gradient(180deg,#3a3835,#1a1a1a);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 #000,0 3px 5px -2px rgba(var(--shade),.4)}
+.tag{position:absolute;right:8px;top:-9px;height:15px;padding:0 6px;border-radius:99px;font-size:10px;line-height:15px;white-space:nowrap;
+  color:var(--tf,#8a6210);background:var(--tb,#fff);box-shadow:0 0 0 .5px rgba(var(--shade),.24),0 1px 2px rgba(var(--shade),.24)}
+
+@supports (color:color-mix(in srgb,red,blue)){
+  .slab{background:linear-gradient(180deg,color-mix(in srgb,var(--c),#fff 55%) 0%,var(--c) 64%)}
+  .bar b{background:linear-gradient(180deg,color-mix(in srgb,var(--p,#1a1a1a),#fff 22%),var(--p,#1a1a1a) 70%)}
+  .pin b{background:radial-gradient(circle at 36% 30%,#55524d,#1a1a1a 62%)}
+}
+
+/* ---------- the caption card: every word, in one block under the stage ---------- */
+.copy{flex:none;margin:0}
+.copy p,.copy dl,.copy dd,.copy dt{margin:0}
+.sc-title{font-size:15px;line-height:20px;letter-spacing:0}
+.bn{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;margin-top:5px;font-size:11.5px;line-height:15px}
+.bn dt{font-size:10.5px;color:var(--mute)}
+.bn dd{text-wrap:pretty}
+.bn .was{color:var(--mute)}
+.rule{height:1px;margin:10px 0 9px;border:0;background:var(--line)}
+
+/* the live step row: number + caption, the progress hairline, step dots, pause */
+.caps{position:relative;flex:none;height:18px;margin:0 0 10px}
+.caps p{margin:0}
+.caps p{position:absolute;left:0;right:0;top:0;display:flex;gap:.6em;font-size:13px;line-height:18px;opacity:0}
+.caps .n{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
+.caps .c{text-wrap:pretty}
+.track{height:2px;margin:9px 0 0;background:var(--line);border-radius:2px;overflow:hidden}
+.track b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:1px}
+.rail{display:flex;align-items:center;gap:14px}
+.ctl button{display:inline-flex;align-items:center;gap:5px;margin:0;padding:6px 0;border:0;background:none;
+  font:inherit;font-size:11px;letter-spacing:inherit;color:var(--mute);white-space:nowrap;cursor:pointer;
+  transition:color .2s ease;-webkit-tap-highlight-color:transparent}
+.ctl button:hover{color:var(--ink)}
+.ctl button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radius:2px}
+.rail button::before{content:"";width:5px;height:5px;border-radius:50%;background:#d8d8d8;transition:background .25s ease,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.rail button[aria-current="step"]{color:var(--ink)}
+.rail button[aria-current="step"]::before{background:var(--ink);transform:scale(1.3)}
+.play svg{width:7px;height:8px;fill:currentColor}
+.play .i-play{display:none}
+.paused .play .i-play{display:block}
+.paused .play .i-pause{display:none}
+.still .play{display:none}
+
+/* why it matters: always there, at the foot of the card */
+.matters{margin-top:3px;padding-top:8px;border-top:1px solid var(--line);font-size:11.5px;line-height:16.5px;text-wrap:pretty}
+.matters span{color:var(--mute)}
+
+.wide .stage{margin-bottom:15px}
+.narrow .sc-title{font-size:14px;line-height:18px}
+.narrow .bn{font-size:11px;column-gap:8px;margin-top:4px}
+.narrow .bn dt{font-size:10px}
+.narrow .rule{margin:8px 0 7px}
+.narrow .caps p{font-size:12.5px;line-height:17px}
+.narrow .track{margin-top:8px}
+.narrow .rail{gap:10px}
+.narrow .ctl button{font-size:10.5px;gap:4px;padding:5px 0}
+.narrow .matters{margin-top:2px;padding-top:7px;font-size:11px;line-height:15px}
+.tiny .rail{gap:7px}
+.tiny .ctl{gap:4px}
+</style>
+</head>
+<body>
+<figure class="sc" id="sc">
+  <div class="caps" id="caps" aria-hidden="true">
+    <p><span class="n">1</span><span class="c">read the car's logs</span></p>
+    <p><span class="n">2</span><span class="c">test six routes</span></p>
+    <p><span class="n">3</span><span class="c">drive, and share it live</span></p>
+    <p><span class="n">4</span><span class="c">friends ride along</span></p>
+    <p><span class="n">5</span><span class="c">the trip</span></p>
+  </div>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+
+  <figcaption class="copy">
+    <p class="sc-title">denver trip planner</p>
+    <ol class="sr">
+      <li>read 20 months of the car's own logs: real battery, highway use by temperature, real charge times.</li>
+      <li>test six routes against the hourly forecast. every stop above 15%, every night a wall charger and a cat-friendly room.</li>
+      <li>on the road, the car reports its position about once a minute. a private page shows the map, the battery and each charge.</li>
+      <li>friends chat and request songs straight into the car's queue. a voice memo jumps the line.</li>
+      <li>2,064 miles, 4 days, 9 states, 16 charges for $257, 59 song requests, 77 messages.</li>
+    </ol>
+    <div class="track" aria-hidden="true"><b id="fill"></b></div>
+    <nav class="ctl" aria-label="steps">
+      <div class="rail" id="rail">
+        <button type="button" aria-label="step 1, car" aria-current="step">car</button>
+        <button type="button" aria-label="step 2, plan">plan</button>
+        <button type="button" aria-label="step 3, drive">drive</button>
+        <button type="button" aria-label="step 4, ride along">ride along</button>
+        <button type="button" aria-label="step 5, recap">recap</button>
+      </div>
+      <button type="button" class="play" id="play" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg><span id="playlbl">pause</span></button>
+    </nav>
+    <p class="matters"><span>why it matters:</span> one driver and a cat, 2,064 miles in late november. no range scares, and nobody had to ask "where are you?"</p>
+  </figcaption>
+</figure>
+<noscript><style>.caps p:last-child{opacity:1}</style></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- data: towns only. the map is a sketch, not a survey. ---------- */
+const STOPS = [                               // [town, east-west, north-south] in rough degrees, only to shape the ribbon
+  ['boston, ma',-71.1,42.4], ['framingham, ma',-71.4,42.3], ['guilderland, ny',-73.9,42.7], ['utica, ny',-75.2,43.1],
+  ['batavia, ny',-78.2,43.0], ['erie, pa',-80.1,42.1], ['genoa, oh',-83.4,41.5], ['howe, in',-85.4,41.7], ['south bend, in',-86.3,41.7],
+  ['peru, il',-89.1,41.3], ['walcott, ia',-90.8,41.6], ['west des moines, ia',-93.7,41.6], ['omaha, ne',-96.0,41.3],
+  ['lincoln, ne',-96.7,40.8], ['kearney, ne',-99.1,40.7], ['north platte, ne',-100.8,41.1], ['ogallala, ne',-101.7,41.1], ['sterling, co',-103.2,40.6],
+  ['brighton, co',-104.8,40.0], ['denver, co',-105.0,39.7],
+];
+const NS = STOPS.length - 1;
+const NIGHT = [5, 10, 15];                     // erie, walcott, north platte
+const LABELS = [[0,'boston','r'], [5,'erie','e'], [8,'south bend','c'], [12,'omaha','e'], [19,'denver','l']];
+/* battery on arriving at and leaving each stop. a sketch of the rule, not the logged values:
+   never under 15% (20% in nebraska and colorado), every morning starts at 90%. */
+const ARR = [90,85,28,52,30,24,22,48,50,28,36,38,40,52,22,38,70,40,28,46];
+const DEP = [90,92,80,85,75,90,80,62,80,70,90,80,70,66,75,90,85,75,55,46];
+const MID = NIGHT[1];                          // the drive step ends at the second night
+/* the five roads not taken, as loose sketches */
+const GHOSTS = [
+  [[-71.1,42.4],[-73.9,41.2],[-76.9,40.3],[-80.5,40.0],[-83.0,39.9],[-86.2,39.8],[-90.2,38.7],[-94.6,39.1],[-99.3,38.9],[-102.5,39.3],[-105,39.7]],
+  [[-71.1,42.4],[-73.0,41.6],[-75.7,41.3],[-78.8,41.1],[-81.5,41.2],[-84.5,41.1],[-88,41.0],[-92,41.0],[-96.7,40.8],[-100.5,40.4],[-103,40.1],[-105,39.7]],
+  [[-71.1,42.4],[-74.5,43.0],[-78.9,42.9],[-82,41.7],[-85,41.9],[-87.6,42.0],[-89.4,43.1],[-93,43.7],[-96.7,43.5],[-100,42.6],[-103,41.2],[-105,39.7]],
+  [[-71.1,42.4],[-73.2,42.0],[-76,42.1],[-79.5,42.2],[-81.7,41.5],[-85,41.6],[-88.5,41.6],[-92,41.8],[-96,41.5],[-99.5,41.4],[-102.5,41.3],[-104.6,41.1],[-105,39.7]],
+  [[-71.1,42.4],[-74,40.9],[-77.5,40.6],[-80.2,40.4],[-83,40.0],[-86.2,39.8],[-89.6,40.6],[-91.5,41.3],[-93.6,41.4],[-95.9,41.0],[-98.5,40.5],[-102,40.3],[-105,39.7]],
+];
+const TEMPS = [['below 32°f',348,'#6f9cc4'], ['32–45°f',310,'#79b06c'], ['45–60°f',279,'#dfa635'], ['above 75°f',256,'#d96f5a']];
+const FACTS = [['73 kwh','usable battery'], ['319 mi','range at 100%'], ['31 min','charge 10–80%']];
+const TOTALS = [['2,064','miles',[240,171,156]], ['4','days',null], ['9','states',null], ['16','charges',[188,220,180]], ['$257','to charge',[188,220,180]], ['59','song requests',[244,213,144]], ['77','messages',[186,208,226]]];
+const SONGS = [['rocky mountain high','john denver'], ['gold soundz','pavement'], ['oh! tengo suerte','masayoshi takanaka']];
+const CHAT = [['cosmic otter','safe travels'], ['jolly comet','is tot driving?'], [null,'yes tot is driving']];
+const CLAY = [244,242,237], SHADE = [70,52,34], AMBER = [244,213,144], CORAL = [240,171,156];
+
+/* ---------- clock ---------- */
+const S = [0, 4800, 11200, 18000, 24800, 29800]; // step starts; the last is the loop length
+const T = S[5];
+const X = T - 900;                            // where the last step starts to clear
+const REST = [S[1]-400, S[2]-400, S[3]-400, S[4]-400, X-200]; // a settled frame for each step
+
+/* ---------- tiny timeline: every value is a pure function of time ---------- */
+const E = {
+  lin: p => p,
+  inQ: p => p*p,
+  outQ: p => 1-(1-p)*(1-p),
+  out3: p => 1-Math.pow(1-p,3),
+  out5: p => 1-Math.pow(1-p,5),
+  io2: p => .5 - .5*Math.cos(Math.PI*p),
+  io3: p => p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2,
+  back: p => { const c=1.9; return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2); },
+};
+const tracks = Object.create(null), hits = Object.create(null);
+const init = (k,v) => { tracks[k] = {v, segs:[]}; };
+const to = (k,t0,dur,v,e=E.out3) => {
+  const tr = tracks[k] || (tracks[k] = {v:0, segs:[]});
+  tr.segs.push({t0, t1:t0+dur, a:0, b:v, e});
+};
+const seal = () => { for (const k in tracks) { const tr = tracks[k]; tr.segs.sort((x,y) => x.t0 - y.t0); let a = tr.v; for (const s of tr.segs) { s.a = a; a = s.b; } } };
+const at = (k,t) => {
+  const tr = tracks[k]; if (!tr) return 0;
+  let v = tr.v;
+  for (const s of tr.segs) { if (t < s.t0) break; v = t >= s.t1 ? s.b : s.a + (s.b-s.a)*s.e((t-s.t0)/(s.t1-s.t0)); }
+  return v;
+};
+/* a hit is a damped wobble: clay that gives, then recovers */
+let calm = false;                             // settled frames skip the wobble
+const hit = (k,t0,amp) => { (hits[k] || (hits[k] = [])).push({t0, amp}); };
+const wob = (k,t) => {
+  const h = hits[k]; if (!h || calm) return 0;
+  let v = 0;
+  for (const x of h) { const d = t - x.t0; if (d > 0 && d < 800) v += x.amp*1.35*Math.exp(-d/125)*Math.sin(d*Math.PI*2/300); }
+  return v;
+};
+const drop = (k,t0,amp=.13) => { to(k+'.o', t0, 140, 1); to(k+'.p', t0, 300, 1, E.inQ); hit(k, t0+300, amp); };
+
+/* the drive: legs and charge stops, one after another. also a pure function of time. */
+const DRIVE = [];
+function legs(t0, t1, from, upto) {
+  let ws = 0, ps = 0;
+  const w = i => 1 + Math.abs(STOPS[i+1][1] - STOPS[i][1])*.8, pause = i => NIGHT.includes(i) ? 320 : 190;
+  for (let i = from; i < upto; i++) { ws += w(i); if (i+1 < upto) ps += pause(i+1); }
+  const per = (t1 - t0 - ps)/ws; let t = t0;
+  for (let i = from; i < upto; i++) {
+    DRIVE.push({t0:t, t1:t + w(i)*per, i, go:true}); t += w(i)*per;
+    hit('car', t - 40, .09);
+    if (i+1 < upto) { DRIVE.push({t0:t, t1:t + pause(i+1), i:i+1, go:false}); t += pause(i+1); }
+  }
+}
+function drive(t) {
+  let pos = 0, batt = DEP[0], charging = false;
+  for (const k of DRIVE) {
+    if (t < k.t0) break;
+    const f = Math.min(1, (t - k.t0)/(k.t1 - k.t0));
+    if (k.go) { const e = E.io2(f); pos = k.i + e; batt = DEP[k.i] + (ARR[k.i+1] - DEP[k.i])*e; charging = false; }
+    else { pos = k.i; batt = ARR[k.i] + (DEP[k.i] - ARR[k.i])*E.outQ(f); charging = f < 1; }
+  }
+  return {pos, batt, charging};
+}
+
+function build() {
+  /* 1 · car: the logs land. four bars are pressed out of them, one at a time, then three numbers. */
+  drop('s1car', 200);
+  to('s1hd', 900, 400, 1);
+  TEMPS.forEach((x,i) => { to(`row${i}.o`, 1150 + i*300, 300, 1); to(`row${i}.v`, 1230 + i*300, 950, 1, E.out5); });
+  FACTS.forEach((x,j) => drop(`f${j}`, 2750 + j*300));
+
+  /* 2 · plan: six ribbons are drawn, five fade, one stays. then its battery is walked leg by leg. */
+  const a = S[1];
+  to('s1car.o', a, 240, 0); to('s1hd', a, 240, 0); to('s1.y', a, 280, 1, E.inQ);
+  TEMPS.forEach((x,i) => to(`row${i}.o`, a, 240, 0));
+  FACTS.forEach((x,j) => to(`f${j}.o`, a + j*30, 240, 0));
+  to('map', a+160, 300, 1);
+  [0,1,3,4,5].forEach((n,i) => { to(`g${i}.o`, a+260 + n*150, 200, 1); to(`g${i}.d`, a+260 + n*150, 1000, 1, E.io3); to(`g${i}.o`, a+2300 + i*90, 520, 0); });
+  to('r.o', a+260 + 2*150, 200, 1); to('r.d', a+260 + 2*150, 1000, 1, E.io3);
+  to('r.w', a+2300, 600, 1, E.back);
+  to('rcA', a+500, 300, 1); to('rcA', a+2300, 240, 0); to('rcB', a+2560, 320, 1);
+  to('lbl', a+2700, 400, 1);
+  to('chart', a+1300, 400, 1);
+  to('saw', a+3300, 2100, 1, E.io2);
+  to('nchip', a+5250, 340, 1, E.back);
+
+  /* 3 · drive: the car sets off. it pings home, and the page keeps up. */
+  const c = S[2];
+  to('chart', c, 240, 0); to('nchip', c, 220, 0); to('rcB', c, 240, 0);
+  init('fc.y', 1);
+  to('fc.o', c+200, 340, 1); to('fc.y', c+200, 700, 0, E.out5);
+  drop('car', c+400, .14);
+  to('pct', c+720, 280, 1);
+  to('ping', c+1000, 240, 1); to('ping', c+5800, 240, 0);
+  legs(c+1000, c+5800, 0, MID);
+  DRIVE.push({t0:c+5800, t1:c+6200, i:MID, go:false});
+
+  /* 4 · ride along: chat on one side, the queue on the other. a memo lands last and hops to the front. */
+  const d = S[3];
+  to('fc.o', d, 240, 0); to('fc.y', d, 280, .5, E.inQ);
+  to('ping', d+500, 240, 1); to('ping', d+5700, 240, 0);
+  legs(d+500, d+5700, MID, NS);
+  to('qhd', d+240, 320, 1);
+  drop('sA', d+400, .12); drop('sB', d+650, .12);
+  to('b0', d+1150, 380, 1, E.back); to('b1', d+2000, 380, 1, E.back); to('b2', d+2850, 380, 1, E.back);
+  init('sM.p', 1);
+  to('sM.o', d+3500, 180, 1); to('sM.in', d+3500, 700, 1, E.io3);
+  to('sM.l', d+3500, 280, 1, E.outQ); to('sM.l', d+3880, 320, 0, E.inQ);
+  hit('sM', d+4200, .1);
+  to('sM.l', d+4700, 260, 1, E.outQ); to('sM.l', d+5400, 300, 0, E.inQ);
+  to('sM.s', d+4820, 700, 1, E.io3); to('sA.s', d+4900, 580, 1, E.io3); to('sB.s', d+4980, 580, 1, E.io3);
+  hit('sM', d+5520, .12); hit('sA', d+5480, .05); hit('sB', d+5560, .05);
+  to('sM.tag', d+5520, 300, 1);
+
+  /* 5 · recap: the road is done. seven tiles settle under it. */
+  const e = S[4];
+  to('qhd', e, 240, 0); ['sA','sB','sM'].forEach((k,i) => to(k+'.o', e + i*50, 240, 0)); [0,1,2].forEach(i => to('b'+i, e + i*50, 240, 0));
+  to('pct', e, 240, 0);
+  TOTALS.forEach((x,j) => { drop(`t${j}`, e+400 + j*190); to(`t${j}.o`, X + j*50, 240, 0); });
+  to('map', X+380, 300, 0); to('car.o', X+380, 260, 0); to('lbl', X+380, 260, 0);
+  seal();
+}
+
+/* ---------- dom ---------- */
+const sc = document.getElementById('sc'), stage = document.getElementById('stage');
+const el = (cls, html='') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.appendChild(d); return d; };
+const slabEl = (cls, inner) => { const e = el('card ' + cls, `<div class="slab">${inner}</div>`); return {e, slab:e.firstChild}; };
+const SVG = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs, parent) => { const n = document.createElementNS(SVG, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const lerp = (a,b,k) => a + (b-a)*k;
+const mix = (a,b,k) => `rgb(${Math.round(lerp(a[0],b[0],k))},${Math.round(lerp(a[1],b[1],k))},${Math.round(lerp(a[2],b[2],k))})`;
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const tint = (slab, c) => { slab.style.setProperty('--c', mix(c,c,0)); slab.style.setProperty('--edge', mix(c, SHADE, .17)); };
+
+/* the map: one svg. roads cast one soft shadow. each road is an edge, a body and a lit line. */
+const map = svg('svg', {class:'map'}); stage.appendChild(map);
+const roads = svg('g', {class:'roads'}, map);
+const ribbon = (edge, body, lit) => ({
+  g: null,
+  e: svg('polyline', {stroke:edge, transform:'translate(0,1.6)'}, roads),
+  b: svg('polyline', {stroke:body}, roads),
+  h: svg('polyline', {stroke:lit, 'stroke-width':1.2, transform:'translate(0,-1.3)'}, roads),
+});
+const ghosts = GHOSTS.map(() => ribbon('#c2bcb0', '#dedad2', 'rgba(255,255,255,.8)'));
+const road = ribbon('#c9c3b8', '#e6e3dc', 'rgba(255,255,255,.85)');
+const trail = ribbon('#c2634e', '#e58a76', 'rgba(255,255,255,.45)');
+const setRibbon = (r, pts, o, len, L, w) => {
+  for (const p of [r.e, r.b, r.h]) {
+    if (pts) p.setAttribute('points', pts);
+    p.style.opacity = o;
+    p.setAttribute('stroke-dasharray', `${Math.max(0, len).toFixed(2)} ${(L + 20).toFixed(2)}`);
+  }
+  r.e.setAttribute('stroke-width', w + .6); r.b.setAttribute('stroke-width', w);
+};
+/* the plan chart shares the map's east-west positions, so each tooth sits under its pin */
+const chart = svg('svg', {class:'map'}); stage.appendChild(chart);
+const guides = NIGHT.map(() => svg('line', {stroke:'rgba(70,52,34,.3)', 'stroke-width':1, 'stroke-dasharray':'.1 4', 'stroke-linecap':'round'}, chart));
+const floor = svg('line', {stroke:'rgba(70,52,34,.42)', 'stroke-width':1, 'stroke-dasharray':'3 3'}, chart);
+const sawG = svg('g', {class:'roads'}, chart);
+const saw = [svg('polyline', {stroke:'#5c9650', 'stroke-width':3, transform:'translate(0,1.1)'}, sawG), svg('polyline', {stroke:'#8fc082', 'stroke-width':2.4}, sawG)];
+
+const s1car = slabEl('s1car', `<i class="cg"><svg viewBox="0 0 24 12"><path d="M1.6 8.7V7.4c0-1 .7-1.6 1.8-1.8l3.3-.5 2.4-2.8c.5-.6 1.1-.9 1.9-.9h4.2c.9 0 1.6.3 2.2.9L20 5l1.4.4c.9.3 1.4.9 1.4 1.8v1.5c0 .5-.3.8-.8.8H2.4c-.5 0-.8-.3-.8-.8z" fill="rgba(70,52,34,.2)"/><circle cx="6.6" cy="9.4" r="2" fill="#f4f2ed" stroke="rgba(70,52,34,.34)" stroke-width="1"/><circle cx="18" cy="9.4" r="2" fill="#f4f2ed" stroke="rgba(70,52,34,.34)" stroke-width="1"/></svg></i><div class="txt"><b>20 months of logs</b><i>from the car itself</i></div>`);
+const s1hdL = el('colhd', 'highway use by temperature'), s1hdR = el('colhd', 'wh/mi');
+const rows = TEMPS.map(x => el('met', `<span class="ml">${x[0]}</span><i class="bar" style="--p:${x[2]}"><b></b></i><span class="mv">0</span>`));
+const rowFill = rows.map(e => e.querySelector('.bar b')), rowVal = rows.map(e => e.querySelector('.mv'));
+const facts = FACTS.map(x => slabEl('tile', `<b>${x[0]}</b><i>${x[1]}</i>`));
+
+const pins = STOPS.map((s,i) => el(NIGHT.includes(i) ? 'pin night' : 'pin', '<b></b>'));
+const lbls = LABELS.map(x => el('lbl', x[1]));
+const rcA = el('keychip', '<b>6 routes</b>'), rcB = el('keychip', '<b>1 kept</b>: 4 days');
+const chHd = el('colhd chhd', 'battery on each leg, with the hourly forecast'), floorLbl = el('axl', 'above 15%');
+const nightLbls = NIGHT.map(() => el('axl', 'night'));
+const nchip = el('keychip', 'nights: <b>wall charger</b> + <b>cat-friendly room</b>');
+
+const ring = el('ring');
+const car = slabEl('car', '<i></i><u></u>');
+const pct = el('keychip pct', '90%');
+
+const fc = el('sheet', `<div class="fc-hd"><span>private follow page</span><span><i class="live"></i>live</span></div>
+<div class="fc-town"><b></b><span></span></div>
+<div class="met"><span class="ml">battery</span><i class="bar" style="--p:#5c9650"><b></b></i><span class="mv"></span></div>
+<div class="fc-st"><span class="pill"></span><span>updates each minute</span></div>`);
+const fcTown = fc.querySelector('.fc-town b'), fcDay = fc.querySelector('.fc-town span'), fcBar = fc.querySelector('.bar b'), fcVal = fc.querySelector('.mv'), fcPill = fc.querySelector('.pill'), fcLive = fc.querySelector('.live');
+
+const chatHd = el('colhd', 'chat'), queueHd = el('colhd', "the car's queue");
+const bubs = CHAT.map(x => el(x[0] ? 'bub' : 'bub me', (x[0] ? `<span class="who">${x[0]}</span>` : '') + `<p>${x[1]}</p>`));
+const songs = SONGS.map((x,i) => slabEl('song', `<i class="glyph"></i><div class="txt"><b>${x[0]}</b><i>${x[1]}</i></div>` + (i === 2 ? '<span class="tag">voice memo</span>' : '')));
+songs.forEach((s,i) => tint(s.slab, [lerp(CLAY[0],AMBER[0],i === 2 ? 1 : .55), lerp(CLAY[1],AMBER[1],i === 2 ? 1 : .55), lerp(CLAY[2],AMBER[2],i === 2 ? 1 : .55)]));
+const memoTag = songs[2].e.querySelector('.tag');
+const totals = TOTALS.map(x => { const s = slabEl('tile', `<b>${x[0]}</b><i>${x[1]}</i>`); if (x[2]) tint(s.slab, [lerp(CLAY[0],x[2][0],.8), lerp(CLAY[1],x[2][1],.8), lerp(CLAY[2],x[2][2],.8)]); return s; });
+
+const capBox = document.getElementById('caps'), caps = [...capBox.querySelectorAll('p')];
+const fill = document.getElementById('fill'), dots = [...document.querySelectorAll('#rail button')];
+const playBtn = document.getElementById('play'), playLbl = document.getElementById('playlbl');
+
+/* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
+let G = null;
+const place = (e,x,y) => { e.style.transform = `translate3d(${(+x).toFixed(2)}px,${(+y).toFixed(2)}px,0)`; };
+const size = (e,w,h) => { e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; };
+const NSEG = 10;
+/* a smooth line through points, as many short straight pieces */
+function smooth(P) {
+  const out = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0,i-1)], p1 = P[i], p2 = P[i+1], p3 = P[Math.min(P.length-1,i+2)];
+    for (let n = 0; n < NSEG; n++) {
+      const u = n/NSEG, u2 = u*u, u3 = u2*u;
+      out.push([.5*(2*p1[0] + (p2[0]-p0[0])*u + (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*u2 + (3*p1[0]-p0[0]-3*p2[0]+p3[0])*u3),
+                .5*(2*p1[1] + (p2[1]-p0[1])*u + (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*u2 + (3*p1[1]-p0[1]-3*p2[1]+p3[1])*u3)]);
+    }
+  }
+  out.push(P[P.length-1]);
+  return out;
+}
+const measure = pts => { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1])); return cum; };
+const str = pts => pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+
+function layout() {
+  const cwid = sc.clientWidth, wide = cwid >= 480;
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide); sc.classList.toggle('tiny', cwid < 330);
+  capBox.style.height = Math.max(17, ...caps.map(e => e.offsetHeight)) + 'px';
+  const W = stage.clientWidth, H = stage.clientHeight;
+  if (!W || !H) return;
+
+  /* the map. towns keep their order and rough spacing, but never crowd closer than a pin apart. */
+  const ys = Math.max(10, Math.min(26, (H - 250)/4.2));
+  const mapH = Math.round(34 + 4.2*ys), lowTop = mapH + 12, lowH = H - lowTop;
+  const span = STOPS[0][1] - STOPS[NS][1], minGap = 8.5, k = (W - 14 - NS*minGap)/span;
+  const px = [W - 7];
+  for (let i = 1; i <= NS; i++) px.push(px[i-1] - minGap - k*(STOPS[i-1][1] - STOPS[i][1]));
+  const lonX = lon => { let i = 0; while (i < NS - 1 && lon < STOPS[i+1][1]) i++; return lerp(px[i], px[i+1], (STOPS[i][1] - lon)/(STOPS[i][1] - STOPS[i+1][1])); };
+  const latY = lat => 6 + (43.9 - lat)*ys;
+  const P = STOPS.map((s,i) => [px[i], latY(s[2])]);
+  const line = smooth(P), cum = measure(line), L = cum[cum.length-1];
+  const gh = GHOSTS.map(g => { const pts = smooth(g.map(q => [lonX(q[0]), latY(q[1])])); return {pts:str(pts), L:measure(pts).pop()}; });
+  map.setAttribute('width', W); map.setAttribute('height', H);
+  chart.setAttribute('width', W); chart.setAttribute('height', H);
+  const lineStr = str(line);
+  pins.forEach((e,i) => { e._x = P[i][0]; e._y = P[i][1]; });
+  lbls.forEach((e,n) => {
+    const [i,,al] = LABELS[n], w = e.offsetWidth;
+    const x = al === 'r' ? Math.min(W - w, P[i][0] - w + 6) : al === 'l' ? Math.max(0, P[i][0] - 5) : al === 'e' ? P[i][0] - 6 : P[i][0] - w/2;
+    place(e, x, P[i][1] + (NIGHT.includes(i) ? 13 : 11));
+  });
+  const rcY = mapH - 22;
+  [rcA, rcB].forEach(e => { e._x = W - e.offsetWidth; e._y = rcY; });
+
+  /* 1 · car */
+  const cw = Math.min(W, 340), cx = (W - cw)/2, carH = 46, tileH = 50;
+  const rowH = Math.max(20, Math.min(32, (H - carH - 12 - 18 - 12 - tileH - 8)/4));
+  const s1top = Math.max(0, (H - (carH + 12 + 18 + 4*rowH + 12 + tileH))*.42);
+  size(s1car.e, cw, carH); s1car.x = cx; s1car.y = s1top;
+  const hdY = s1top + carH + 12;
+  s1hdL._x = cx + 2; s1hdL._y = hdY; s1hdR._x = cx + cw - s1hdR.offsetWidth - 1; s1hdR._y = hdY;
+  rows.forEach((e,i) => { size(e, cw - 3, rowH); e._x = cx + 2; e._y = hdY + 18 + i*rowH; });
+  const tg = 7, tw = (cw - 2*tg)/3, fy = hdY + 18 + 4*rowH + 12;
+  facts.forEach((f,j) => { size(f.e, tw, tileH); f.x = cx + j*(tw + tg); f.y = fy; });
+
+  /* 2 · plan: the chart */
+  const ph = Math.max(44, Math.min(112, lowH - 16 - 6 - 15 - 9 - 22));
+  const chTop = lowTop + Math.max(0, (lowH - (16 + 6 + ph + 15 + 9 + 22))*.45), plotTop = chTop + 22;
+  const by = p => plotTop + (1 - p/100)*ph;
+  const tooth = [[px[0], by(DEP[0])]];
+  for (let i = 1; i <= NS; i++) { tooth.push([px[i], by(ARR[i])]); if (i < NS) tooth.push([px[i], by(DEP[i])]); }
+  const tcum = measure(tooth), TL = tcum[tcum.length-1];
+  const reach = STOPS.map((s,i) => i ? tcum[2*i-1]/TL : 0);        // how far the line has run when it gets to each town
+  saw.forEach(p => p.setAttribute('points', str(tooth)));
+  for (const [k2,v] of Object.entries({x1:0, x2:W, y1:by(15), y2:by(15)})) floor.setAttribute(k2, v);
+  guides.forEach((g,n) => { const i = NIGHT[n]; for (const [k2,v] of Object.entries({x1:px[i], x2:px[i], y1:P[i][1] + 9, y2:plotTop + ph + 3})) g.setAttribute(k2, v); });
+  place(chHd, 1, chTop); place(floorLbl, W - floorLbl.offsetWidth - 1, by(15) - 14);
+  nightLbls.forEach((e,n) => place(e, px[NIGHT[n]] - e.offsetWidth/2, plotTop + ph + 5));
+  nchip._x = (W - nchip.offsetWidth)/2; nchip._y = plotTop + ph + 15 + 9;
+
+  /* 3 · drive: the follow page */
+  size(fc, W); const fcH = fc.offsetHeight;
+  const fcTop = lowTop + Math.max(0, (lowH - fcH)*.42);
+
+  /* 4 · ride along */
+  const gapC = W < 290 ? 8 : 12, chatW = Math.round(Math.max(104, W*.38)), qx = chatW + gapC, qw = W - qx;
+  const sh = lowH > 230 ? 42 : 38, sg = lowH > 230 ? 10 : 7, qH = 28 + 3*sh + 2*sg, qTop = lowTop + Math.max(0, (lowH - qH)*.45);
+  songs.forEach(s => size(s.e, qw, sh));
+  place(chatHd, 1, qTop); place(queueHd, qx + 2, qTop);
+  let cy = qTop + 24;
+  bubs.forEach((e,i) => { e._x = CHAT[i][0] ? 0 : Math.max(0, chatW - e.offsetWidth); e._y = cy; cy += e.offsetHeight + (lowH > 230 ? 13 : 9); });
+
+  /* 5 · recap */
+  const th5 = lowH > 230 ? 58 : tileH, t5top = lowTop + Math.max(0, (lowH - (2*th5 + 8))*.45), tg5 = 6;
+  totals.forEach((s,j) => {                   // four short ones on top, three wider ones under them
+    const r = j < 4 ? 0 : 1, n = r ? 3 : 4, c5 = r ? j - 4 : j, w5 = (W - (n-1)*tg5)/n;
+    size(s.e, w5, th5); s.x = c5*(w5 + tg5); s.y = t5top + r*(th5 + 8);
+  });
+
+  G = {W, H, P, line, cum, L, lineStr, gh, mapH, lowTop, TL, reach, fcTop, qx, qTop, sh, sg, fresh:true};
+}
+
+/* ---------- render ---------- */
+function slabAt(key, s, x, y, t, mul=1, sc2=1) {
+  const o = at(key+'.o', t)*mul;
+  s.e.style.opacity = o;
+  if (o <= 0) return;
+  const p = at(key+'.p', t), w = wob(key, t);
+  s.e.style.transform = `translate3d(${x.toFixed(2)}px,${(y - (1-p)*30).toFixed(2)}px,0) scale(${sc2.toFixed(4)})`;
+  s.slab.style.transform = `scale(${(1 + w*.42).toFixed(4)},${(1 - w).toFixed(4)})`;
+  s.slab.style.setProperty('--lift', at(key+'.l', t).toFixed(3));
+}
+function onLine(pos) {                        // a point on the kept road, by stop number
+  const f = Math.max(0, Math.min(NS, pos))*NSEG, n = Math.min(Math.floor(f), G.line.length - 2), u = f - n, a = G.line[n], b = G.line[n+1];
+  return {x:lerp(a[0],b[0],u), y:lerp(a[1],b[1],u), len:lerp(G.cum[n],G.cum[n+1],u)};
+}
+let shownStep = -1, shown = {};
+const text = (e, k, v) => { if (shown[k] !== v) { shown[k] = v; e.textContent = v; } };
+function render(t, crisp) {
+  if (!G) return;
+  const fresh = G.fresh; G.fresh = false;
+
+  /* 1 · car */
+  const sy = at('s1.y', t)*8;
+  slabAt('s1car', s1car, s1car.x, s1car.y + sy, t);
+  const hd = at('s1hd', t);
+  s1hdL.style.opacity = s1hdR.style.opacity = hd; place(s1hdL, s1hdL._x, s1hdL._y + sy); place(s1hdR, s1hdR._x, s1hdR._y + sy);
+  rows.forEach((e,i) => {
+    const o = at(`row${i}.o`, t); e.style.opacity = o; place(e, e._x, e._y + sy);
+    const v = at(`row${i}.v`, t);
+    rowFill[i].style.width = (v*(TEMPS[i][1] - 120)/(348 - 120)*100).toFixed(1) + '%';
+    text(rowVal[i], 'rv'+i, String(Math.round(v*TEMPS[i][1])));
+  });
+  facts.forEach((f,j) => slabAt(`f${j}`, f, f.x, f.y + sy, t));
+
+  /* the map */
+  const mo = at('map', t), D = drive(t), here = onLine(D.pos), carO = at('car.o', t);
+  map.style.opacity = mo;
+  const rw = at('r.w', t);
+  G.gh.forEach((g,i) => setRibbon(ghosts[i], fresh ? g.pts : null, at(`g${i}.o`, t), at(`g${i}.d`, t)*g.L, g.L, 3.4));
+  setRibbon(road, fresh ? G.lineStr : null, at('r.o', t), at('r.d', t)*G.L, G.L, lerp(3.4, 5.6, rw));
+  setRibbon(trail, fresh ? G.lineStr : null, carO > 0 && here.len > .5 ? 1 : 0, here.len, G.L, 5.6);
+  const front = at('saw', t)*1.08, lo = at('lbl', t);
+  pins.forEach((e,i) => {
+    const pv = clamp((front - G.reach[i])/.05), on = carO > 0 ? clamp((D.pos - i)/.12 + 1) : 0;
+    e.style.opacity = mo*clamp(pv*3);
+    e.style.transform = `translate3d(${e._x.toFixed(2)}px,${e._y.toFixed(2)}px,0) scale(${(pv <= 0 ? 0 : E.back(pv)).toFixed(3)})`;
+    e.firstChild.style.transform = `scale(${on.toFixed(3)})`;
+    e._pv = pv;
+  });
+  lbls.forEach((e,n) => { e.style.opacity = lo; e.style.color = n === LABELS.length - 1 && D.pos >= NS ? '#1a1a1a' : ''; });
+  [[rcA,'rcA'],[rcB,'rcB']].forEach(([e,k]) => { const v = at(k, t); e.style.opacity = clamp(v*1.6); place(e, e._x, e._y + (1 - Math.min(1, v))*5); });
+
+  /* 2 · plan */
+  const co = at('chart', t);
+  chart.style.opacity = co; chHd.style.opacity = floorLbl.style.opacity = co;
+  saw.forEach(p => p.setAttribute('stroke-dasharray', `${(at('saw', t)*G.TL).toFixed(2)} ${(G.TL + 20).toFixed(2)}`));
+  sawG.style.opacity = at('saw', t) > 0 ? 1 : 0;
+  NIGHT.forEach((i,n) => { const v = clamp(pins[i]._pv); guides[n].style.opacity = v; nightLbls[n].style.opacity = co*v; });
+  const nc = at('nchip', t);
+  nchip.style.opacity = clamp(nc*2.5);
+  nchip.style.transform = `translate3d(${nchip._x.toFixed(2)}px,${nchip._y.toFixed(2)}px,0) scale(${(.8 + .2*nc).toFixed(3)})`;
+
+  /* 3 · drive */
+  const beat = calm ? 1 : ((t - S[2]) % 1000)/1000, po = at('ping', t)*(calm ? 0 : 1);
+  car.e.style.zIndex = 6;
+  slabAt('car', car, here.x, here.y, t);
+  ring.style.opacity = po*carO*(1 - beat)*.7;
+  ring.style.transform = `translate3d(${here.x.toFixed(2)}px,${here.y.toFixed(2)}px,0) scale(${(.45 + beat*1.25).toFixed(3)})`;
+  const pv = at('pct', t), b = Math.round(D.batt);
+  pct.style.opacity = pv*carO;
+  if (pv > 0) {
+    text(pct, 'pct', b + '%');
+    const pw = pct.offsetWidth;
+    place(pct, Math.max(0, Math.min(G.W - pw, here.x - pw/2)), here.y - 33 + (1 - pv)*4);
+  }
+  const fo = at('fc.o', t), fy = at('fc.y', t);
+  fc.style.opacity = fo; fc.style.visibility = fo > 0 ? 'visible' : 'hidden';
+  fc.style.transform = `translate3d(0,${(G.fcTop + fy*40).toFixed(2)}px,0) scale(${(1 - fy*.035).toFixed(4)})`;
+  if (fo > 0) {
+    const town = Math.min(MID, Math.round(D.pos)), day = 1 + NIGHT.filter(n => D.pos > n + .001).length;
+    text(fcTown, 'town', STOPS[town][0]); text(fcDay, 'day', 'day ' + day);
+    fcBar.style.width = D.batt.toFixed(1) + '%'; text(fcVal, 'fcv', b + '%');
+    const st = D.charging ? 'charging' : D.pos > 0 && D.pos < MID ? 'driving' : D.pos >= MID ? 'parked for the night' : 'ready';
+    if (shown.st !== st) { shown.st = st; fcPill.textContent = st; fcPill.style.setProperty('--pb', D.charging ? '#e7f1e3' : '#f4f2ed'); fcPill.style.setProperty('--fg', D.charging ? '#3f7335' : '#6f6a62'); }
+    fcLive.style.transform = `scale(${(1 + po*.7*Math.exp(-beat*5)).toFixed(3)})`;
+  }
+
+  /* 4 · ride along */
+  const qo = at('qhd', t);
+  chatHd.style.opacity = queueHd.style.opacity = qo;
+  bubs.forEach((e,i) => { const v = at('b'+i, t); e.style.opacity = clamp(v*2.5); e.style.transform = `translate3d(${e._x.toFixed(2)}px,${(e._y + (1 - Math.min(1,v))*6).toFixed(2)}px,0) scale(${(.7 + .3*v).toFixed(3)})`; });
+  const slotY = s => G.qTop + 28 + s*(G.sh + G.sg);
+  slabAt('sA', songs[0], G.qx, slotY(at('sA.s', t)), t);
+  slabAt('sB', songs[1], G.qx, slotY(1 + at('sB.s', t)), t);
+  const mi = at('sM.in', t), ms = at('sM.s', t), ml = at('sM.l', t);
+  songs[2].e.style.zIndex = ml > .01 ? 5 : 1;
+  slabAt('sM', songs[2], lerp(-8, G.qx, mi) + Math.sin(Math.PI*ms)*-9, lerp(slotY(2) + 30, slotY(2), mi) - Math.sin(Math.PI*mi)*14 - ms*2*(G.sh + G.sg), t, 1, lerp(.86, 1, mi));
+  const tg2 = at('sM.tag', t);
+  text(memoTag, 'tag', tg2 > .5 ? 'voice memo: first' : 'voice memo');
+  memoTag.style.setProperty('--tb', mix([255,255,255], [26,26,26], tg2)); memoTag.style.setProperty('--tf', mix([138,98,16], [255,255,255], tg2));
+
+  /* 5 · recap */
+  totals.forEach((s,j) => slabAt(`t${j}`, s, s.x, s.y, t));
+
+  /* caption, hairline, step dots */
+  let step = 0; while (step < 4 && t >= S[step+1]) step++;
+  caps.forEach((e,i) => {
+    if (crisp) { e.style.opacity = i === step ? 1 : 0; e.style.transform = 'none'; return; }
+    const a = clamp((t - S[i])/320), b2 = clamp((S[i+1] - t)/240), o = Math.min(E.out3(a), b2);
+    e.style.opacity = o; e.style.transform = `translate3d(0,${((1 - E.out3(a))*5).toFixed(2)}px,0)`;
+  });
+  fill.style.transform = `scaleX(${(still ? S[step+1]/T : t/T).toFixed(4)})`;
+  if (step !== shownStep) {
+    shownStep = step;
+    dots.forEach((e,i) => { if (i === step) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
+  }
+}
+
+/* ---------- player ---------- */
+build();
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const frozen = new URLSearchParams(location.search).get('t');
+let now = 0, last = 0, raf = 0, seen = true, playing = true, still = false;
+
+function halt() { cancelAnimationFrame(raf); raf = 0; }
+function tick(ts) {
+  const dt = Math.min(64, ts - last); last = ts;
+  now = (now + dt) % T; render(now, false);
+  raf = requestAnimationFrame(tick);
+}
+function hold(t, settled) {                   // show one frame and stay on it
+  halt(); now = ((t % T) + T) % T; calm = !!settled; layout(); render(now, true);
+}
+function run() {
+  halt();
+  still = mq.matches;
+  sc.classList.toggle('still', still);
+  sc.classList.toggle('paused', !playing);
+  playLbl.textContent = playing ? 'pause' : 'play';
+  playBtn.setAttribute('aria-pressed', String(!playing));
+  if (frozen !== null) { hold(+frozen, false); return; }
+  if (still) { hold(REST[4], true); return; }
+  if (!playing) { hold(now, calm); return; }
+  calm = false; layout();
+  if (!seen) { render(now, false); return; }
+  last = performance.now(); raf = requestAnimationFrame(tick);
+}
+function jump(i) {
+  if (still || !playing) { hold(REST[i], true); return; }
+  now = S[i]; calm = false; render(now, false);
+  if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); }
+}
+dots.forEach((e,i) => e.addEventListener('click', () => jump(i)));
+playBtn.addEventListener('click', () => { playing = !playing; if (playing && calm) { let i = 0; while (i < 4 && now >= S[i+1]) i++; now = S[i]; } run(); });   // from a settled frame, play that step from its start
+
+new ResizeObserver(() => { layout(); if (!raf) render(now, true); }).observe(stage);
+new IntersectionObserver(es => {
+  seen = es[0].isIntersecting;
+  if (!seen) halt(); else if (!raf && playing && !still && frozen === null) { last = performance.now(); raf = requestAnimationFrame(tick); }
+}).observe(sc);
+mq.addEventListener('change', run);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); if (!raf) render(now, true); });
+layout(); run();
+window.__showcase = { T, S, REST, seek(t) { hold(t, false); }, play() { playing = true; run(); }, get now() { return now; }, get playing() { return playing && !!raf; } };
+})();
+</script>
+</body>
+</html>
