@@ -1,0 +1,50 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const S = 768;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(S, S); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+// clay: soft matte, slight noise bump
+const noise = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 118 + Math.random() * 20; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })();
+const clay = (color, rough = 0.85) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, bumpMap: noise, bumpScale: 2.2 });
+const root = new THREE.Group(); scene.add(root);
+const page = new THREE.Mesh(new RoundedBoxGeometry(8.5, 11, 0.7, 8, 0.32), clay(0xf1e9d8)); page.castShadow = true; page.receiveShadow = true; root.add(page);
+const bar = (w, h, x, y, color, z = 0.3) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.22, 4, h / 2.2), clay(color)); m.position.set(x, y, z); m.castShadow = true; root.add(m); return m; };
+// photo circle + name
+const photo = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.28, 48), clay(0x7d9cc0)); photo.rotation.x = Math.PI / 2; photo.position.set(-2.55, 3.75, 0.3); photo.castShadow = true; root.add(photo);
+bar(3.9, 0.62, 0.9, 4.15, 0x3a3532); bar(2.6, 0.38, 0.25, 3.3, 0x9a948a);
+// sections
+let y = 1.7;
+for (const [w, n] of [[2.2, 3], [2.2, 3], [2.2, 2]]) {
+  bar(w, 0.42, -4.25 + w / 2 + 0.55, y, 0xc9503f); y -= 0.75;
+  for (let k = 0; k < n; k++) { const ww = 6.6 - (k === n - 1 ? 2.2 : Math.random() * 0.8); bar(ww, 0.26, -4.25 + ww / 2 + 0.55, y, 0xa9a196); y -= 0.52; }
+  y -= 0.35;
+}
+// a little gold star sticker: "hire me"
+const star = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 0.45 : 1.0; const p = [Math.cos(a) * rr, Math.sin(a) * rr]; i ? star.lineTo(...p) : star.moveTo(...p); }
+const st = new THREE.Mesh(new THREE.ExtrudeGeometry(star, { depth: 0.25, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 4 }), clay(0xf2b632, 0.6));
+st.position.set(3.1, -4.3, 0.25); st.castShadow = true; root.add(st);
+// floor shadow catcher
+
+const sun = new THREE.DirectionalLight(0xfff4e6, 3.2); sun.position.set(-8, 12, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 14; sun.shadow.blurSamples = 20;
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc4b0, 0.7));
+const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 200); cam.position.set(9, 7, 36); cam.lookAt(0, -0.3, 0);
+root.position.y = -0.2;
+window.frame = (lift, tilt, starSpin) => {
+  root.rotation.set(-0.18 + tilt * 0.06, -0.42 + tilt * 0.14, 0.05 - tilt * 0.06);
+  root.position.y = -0.4 + lift; st.rotation.z = starSpin;
+  r.render(scene, cam); return r.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>

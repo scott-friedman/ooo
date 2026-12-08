@@ -40,8 +40,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .tile .lbl{display:block;height:2.9em;color:var(--ink);opacity:0;transition:opacity .2s}
 .tile .lbl i{display:block;font-style:normal;color:var(--mute)}
 .tile:hover .lbl,.tile:focus-visible .lbl,.show-labels .tile .lbl{opacity:1}
+/* spotlight (resume, until first opened): a warm pool of light behind it and its label showing */
+.tile.spot{isolation:isolate}
+.tile.spot::before{content:"";position:absolute;left:-8%;right:-8%;top:-6%;aspect-ratio:1;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,110,.38),rgba(255,206,110,.12) 55%,rgba(255,206,110,0));animation:spot-breathe 3.6s ease-in-out infinite}
+@keyframes spot-breathe{50%{opacity:.6;transform:scale(.96)}}
+.tile.spot .lbl{opacity:1}
+.tile.spot .lbl i{color:#b7791f}
+@media (prefers-reduced-motion:reduce){.tile.spot::before{animation:none}}
 /* touch screens never show the hover label, so don't hold space for it */
-@media (hover:none){.tile .lbl{height:0;overflow:hidden}}
+@media (hover:none){.tile:not(.spot) .lbl{height:0;overflow:hidden}}
 .tile:hover .icon{scale:1.07}
 @media (hover:none){.tile .lbl{opacity:1}}
 
@@ -241,6 +248,15 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .pg-role{color:var(--ink)}
 .pg-org{display:block;color:var(--mute);font-size:12px}
 .pg-when{flex:0 0 auto;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.pg-open{margin:-28px 0 44px;color:var(--ink)}
+.d-panel .pg-open a{color:var(--ink)}
+/* resume panel */
+.rs-open{margin:0 0 18px;color:var(--ink);font-size:13px}
+.d-panel .rs-open a{color:var(--ink);padding:0}
+.rs .pg-job{display:grid;grid-template-columns:1fr auto;gap:2px 16px}
+.rs .pg-job ul{grid-column:1/-1;margin:6px 0 2px;padding:0 0 0 14px;color:var(--mute);font-size:12px;line-height:1.55}
+.rs .pg-job li+li{margin-top:2px}
+.rs .pg-hd{margin-top:22px}
 .pg-out{list-style:none;margin:0;padding:0}
 .pg-out li:first-child{border-top:0;padding-top:4px}
 .pg-out li{padding:12px 0;border-top:1px solid var(--line)}

@@ -952,6 +952,7 @@ function renderAbout(root) {
   );
   root.replaceChildren(
     bio,
+    el('p', { class: 'pg-open' }, 'He’s open to work. ', el('a', { href: 'mailto:scott@foobos.net' }, 'Get in touch.')),
     el('section', { class: 'pg-sec' }, el('h3', { class: 'pg-hd' }, 'work'), resume),
   );
 }
@@ -982,9 +983,35 @@ const renderBirds = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
 });
 
+// Resume, as on Scott's 2026 resume (no address or phone on the site).
+function renderResume(root) {
+  root.classList.add('rs');
+  const job = (role, org, when, bullets = []) => el('li', { class: 'pg-job' },
+    el('span', { class: 'pg-role' }, role, el('span', { class: 'pg-org' }, org)),
+    el('span', { class: 'pg-when' }, when),
+    bullets.length ? el('ul', null, ...bullets.map(b => el('li', null, b))) : null,
+  );
+  root.replaceChildren(
+    el('p', { class: 'rs-open' }, el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net')),
+    el('span', { class: 'pg-hd' }, 'experience'),
+    el('ul', { class: 'pg-list' },
+      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.']),
+      job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026'),
+      job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
+        'helped open the norwell, ma delivery center.',
+        'held 99%+ delivery yield and 91%+ customer satisfaction.',
+        'launched self-guided test drives, which doubled test drive volume.',
+        'built a python tool in 2021 that matched customers to delivery appointments.',
+      ]),
+    ),
+    el('span', { class: 'pg-hd' }, 'education'),
+    el('ul', { class: 'pg-list' }, job('BA, Philosophy and Economics', 'UMass Amherst', '2016')),
+  );
+}
+
 function renderContact(root, myGen) {
   root.classList.add('pg');
-  const intro = el('p', { class: 'pg-lede' }, 'Say hello, ask about a project, or tell Scott about a show he should see.');
+  const intro = el('p', { class: 'pg-lede' }, 'Say hello, talk about a role, ask about a project, or tell Scott about a show he should see.');
   const mail = el('p', { class: 'pg-mail' },
     el('span', { class: 'pg-hd' }, 'email'),
     el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'),
@@ -1097,6 +1124,7 @@ export function renderPanel(kind, root, item) {
   if (kind === 'birds') return renderBirds(root);
   if (kind === 'denver') return renderDenver(root);
   if (kind === 'boston') return renderBoston(root);
+  if (kind === 'resume') return renderResume(root);
   if (kind === 'contact') return renderContact(root, myGen);
   setEmpty(root);
 }

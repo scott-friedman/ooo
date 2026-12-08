@@ -19,8 +19,13 @@ const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches; // a mous
 const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.localeCompare(a.date));
 
 // ---------- tiles ----------
+// A spotlight item (the resume) sits first in the grid with a soft glow and its label showing,
+// until this browser has opened it once; then it shuffles like the rest.
+const seenKey = it => `seen:${it.id}`;
+const spotOn = it => it.spotlight && !localStorage.getItem(seenKey(it));
+const pinSpot = list => { const s = list.find(spotOn); return s ? [s, ...list.filter(x => x !== s)] : list; };
 const tile = (it, opts = {}) => {
-  const sub = it.kind === 'place' ? it.where : ''; // same as the open view: name, then place
+  const sub = it.kind === 'place' ? it.where : it.spotlight ? 'open to work' : ''; // same as the open view: name, then place
   const art = it.pickup
     ? `<span class="icon flat fig-icon" style="background-image:url('${esc(it.png)}')"></span>`
     : it.anim
@@ -31,7 +36,7 @@ const tile = (it, opts = {}) => {
     ? `<span class="icon flat" style="background-image:url('${esc(it.png)}')"></span>`
     : `<span class="icon" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></span>`;
   const name = it.pickup && FINE ? 'pick him up' : it.name;
-  return `<button class="tile${it.pickup ? ' pickup' : ''}" data-id="${esc(it.id)}"${opts.style ? ` style="${opts.style}"` : ''}>${art}<span class="lbl">${esc(name)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></button>`;
+  return `<button class="tile${it.pickup ? ' pickup' : ''}${spotOn(it) ? ' spot' : ''}" data-id="${esc(it.id)}"${opts.style ? ` style="${opts.style}"` : ''}>${art}<span class="lbl">${esc(name)}${sub ? `<i>${esc(sub)}</i>` : ''}</span></button>`;
 };
 const grid = list => `<div class="grid">${list.map(i => tile(i)).join('')}</div>`;
 
@@ -114,12 +119,12 @@ function layoutAtlas() {
 }
 
 const shuffle = a => a.map(i => [Math.random(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-let shuffled = shuffle([...ITEMS]);
+let shuffled = pinSpot(shuffle([...ITEMS]));
 // shuffle button: reorder the tiles in place and glide each one to its new spot (FLIP)
 $('#shuffle').addEventListener('click', () => {
   const g = view.querySelector('.grid'); if (!g) return;
   const tiles = [...g.children], before = new Map(tiles.map(t => [t, t.getBoundingClientRect()]));
-  shuffled = shuffle(shuffled);
+  shuffled = pinSpot(shuffle(shuffled));
   shuffled.forEach(it => g.appendChild(g.querySelector(`.tile[data-id="${CSS.escape(it.id)}"]`)));
   if (reduce) return;
   for (const t of tiles) {
@@ -308,6 +313,7 @@ function open(i) {
   const it = ITEMS.find(x => x.id === order[idx]);
   const seq = ++panelSeq;
   detailMode = 'item';
+  if (spotOn(it)) { localStorage.setItem(seenKey(it), '1'); view.querySelector(`.tile[data-id="${CSS.escape(it.id)}"]`)?.classList.remove('spot'); }
   det.classList.remove('is-page');
   panelsMod?.stopPanels();
   panelEl.textContent = '';
