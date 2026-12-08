@@ -327,7 +327,7 @@ function open(i) {
   dNext.hidden = false;
   dKind.textContent = it.kind === 'place' ? 'place' : 'me';
   dName.textContent = it.title || it.name; // the resume opens as a resume: his name, not 'resume'
-  det.classList.toggle('is-resume', it.panel === 'resume');
+  det.classList.toggle('is-resume', it.panel === 'resume'); if (it.panel === 'resume') avSpin();
   dMeta.textContent = it.kind === 'place' ? it.where : '';
   dLine.textContent = it.line || '';
   for (const [text, mark] of it.jobs || []) { // earlier roles, one per line, each with a spinning mark
@@ -374,6 +374,9 @@ function openPage(kind) {
   mountPanel(kind, null, seq);
 }
 // ---------- LEGO tools showcase (resume only) ----------
+// Scott's avatar: the Gemini turnaround (icons/scott-avatar-spin.webp, tools/avatar_spin.py) once it exists, else the relief turn
+let avTried = false;
+function avSpin() { if (avTried) return; avTried = true; const im = new Image(); im.onload = () => det.classList.add('av-spin'); im.src = 'icons/scott-avatar-spin.webp'; }
 const dShow = $('#d-show');
 let scMod = null;
 function showcase(id) {

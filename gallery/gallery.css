@@ -271,6 +271,9 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .detail.is-resume .d-info h2{position:relative}
 .detail.is-resume .d-info h2::before{content:'';position:absolute;left:-54px;top:-9px;width:48px;height:48px;background:url(icons/scott-avatar-turn.webp) 0 0/1728px 48px no-repeat;animation:av-turn 5s steps(36) infinite}
 @keyframes av-turn{to{background-position:-1728px 0}}
+/* once the Gemini turnaround exists (tools/avatar_spin.py -> 8 real views), it replaces the relief: a stop-motion spin */
+.detail.is-resume.av-spin .d-info h2::before{background-image:url(icons/scott-avatar-spin.webp);background-size:384px 48px;animation:av-spin 2.4s steps(8) infinite}
+@keyframes av-spin{to{background-position:-384px 0}}
 @media (prefers-reduced-motion:reduce){.detail.is-resume .d-info h2::before{animation:none}}
 .d-panel a.rs-co{display:inline;padding:0;color:var(--mute)}
 .d-panel a.rs-co:hover{color:var(--ink)}
