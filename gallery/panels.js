@@ -1103,7 +1103,7 @@ function renderResume(root) {
     bullets.length ? el('ul', null, ...bullets.map(b => el('li', null, b))) : null,
   );
   root.replaceChildren(
-    el('p', { class: 'rs-mail' }, el('span', { class: 'rs-loc' }, 'Denver, Colorado · open to remote'), el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'), el('span', { class: 'rs-open' }, 'open to work')),
+    el('p', { class: 'rs-mail' }, el('span', { class: 'rs-loc' }, 'Denver, Colorado'), el('a', { href: 'mailto:scott@foobos.net' }, 'scott@foobos.net'), el('span', { class: 'rs-open' }, 'open to work')),
     el('p', { class: 'rs-bio' }, 'An operations person who builds his own tools. Seven years running delivery and sales operations at Tesla, through its biggest growth years in Massachusetts, then three years running retail order flow at LEGO, where I built the Excel tools below to turn manual work into one-click steps. Lately building foobos, a live music guide, solo with AI. Based in Denver and open to work.'),
     el('span', { class: 'pg-hd' }, 'experience'),
     el('ul', { class: 'pg-list' },

@@ -197,7 +197,7 @@ const tileIO = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) live.set(e.target, live.get(e.target) || { f: MID, t: 0, ty: 0 }); else live.delete(e.target);
   kick();
 }), { rootMargin: '100px' });
-function watchTiles() { live.clear(); tileIO.disconnect(); view.querySelectorAll('.tile .icon').forEach(el => tileIO.observe(el)); watchAnims(); watchAmbient(); }
+function watchTiles() { requestAnimationFrame(() => typeof placeBeam === 'function' && placeBeam()); live.clear(); tileIO.disconnect(); view.querySelectorAll('.tile .icon').forEach(el => tileIO.observe(el)); watchAnims(); watchAmbient(); }
 function tick() {
   let moving = false;
   for (const [el, s] of live) {
@@ -655,6 +655,41 @@ if (FINE) {
   document.documentElement.addEventListener('mouseleave', () => fig.classList.add('off'));
   document.documentElement.addEventListener('mouseenter', () => { if (carrying) fig.classList.remove('off'); });
 }
+
+// ---------- the spotlight: a beam from the "open to work" pill down onto the resume (Scott 12/8) ----------
+// One soft SVG cone, apex at the pill, opening onto the resume tile's floor. It breathes in step
+// with the pill's glow, fades out as the page scrolls, and is drawn again whenever the layout moves.
+const beam = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+beam.classList.add('spot-beam'); beam.setAttribute('aria-hidden', 'true');
+beam.innerHTML = '<defs><linearGradient id="bm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".42"/><stop offset="1" stop-color="#ffd27f" stop-opacity=".5"/></linearGradient>'
+  + '<filter id="bm-f" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g class="bm-breathe"><polygon fill="url(#bm-g)" filter="url(#bm-f)"/></g>';
+document.body.append(beam);
+function placeBeam() {
+  const pill = document.querySelector('.top-open'), tile = view.querySelector('.tile.spot');
+  const icon = tile?.querySelector('.icon') || tile;
+  if (!pill || !tile || !pill.offsetParent) { beam.style.display = 'none'; return; }
+  beam.style.display = '';
+  const sy = scrollY, p = pill.getBoundingClientRect(), t = icon.getBoundingClientRect();
+  const ax = p.left + p.width / 2, ay = p.bottom - 6 + sy;          // apex: just inside the pill's lower edge
+  const fy = t.top + t.height * 0.9 + sy, half = t.width * 0.48;    // the floor, under the icon
+  const cx = t.left + t.width / 2, top = Math.min(ax - 10, cx - half), pad = 24;
+  const x0 = Math.min(ax, cx - half) - pad, y0 = ay - pad, w = Math.max(ax, cx + half) - x0 + pad, h = fy - y0 + pad;
+  Object.assign(beam.style, { left: `${x0}px`, top: `${y0}px`, width: `${w}px`, height: `${h}px` });
+  beam.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const pw = Math.min(p.width * 0.32, 24);
+  beam.querySelector('polygon').setAttribute('points', [[ax - pw - x0, ay - y0], [ax + pw - x0, ay - y0], [cx + half - x0, fy - y0], [cx - half - x0, fy - y0]].map(q => q.map(v => v.toFixed(1)).join(',')).join(' '));
+  fadeBeam();
+}
+const fadeBeam = () => { beam.style.opacity = Math.max(0, 1 - scrollY / 160).toFixed(3); };
+addEventListener('scroll', fadeBeam, { passive: true });
+addEventListener('resize', placeBeam);
+new ResizeObserver(placeBeam).observe(view);
+document.fonts?.ready.then(placeBeam);
+// breathe with the pill: start the beam's cycle at the pill's current phase
+requestAnimationFrame(() => {
+  const a = document.querySelector('.top-open')?.getAnimations?.()[0];
+  if (a && a.currentTime != null) beam.querySelector('.bm-breathe').style.animationDelay = `${-(a.currentTime % 4000)}ms`;
+});
 
 addEventListener('hashchange', render);
 render();

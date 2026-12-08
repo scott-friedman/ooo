@@ -60,22 +60,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .tile .lbl{display:block;height:2.9em;color:var(--ink);opacity:0;transition:opacity .2s}
 .tile .lbl i{display:block;font-style:normal;color:var(--mute)}
 .tile:hover .lbl,.tile:focus-visible .lbl,.show-labels .tile .lbl{opacity:1}
-/* spotlight (resume): a literal stage light, kept soft (Scott 12/8): a warm beam from above with feathered
-   edges and a pool of light on the floor. It warms up once when the page opens, then breathes very slowly. */
+/* spotlight (resume): a beam of light from the "open to work" pill down onto the resume (Scott 12/8: "more
+   obvious and radiating from the open to work button"). The beam is an SVG cone (gallery.js placeBeam) that
+   warms up once and breathes with the pill's glow; a pool of light sits on the floor under the icon. */
+.spot-beam{position:absolute;z-index:6;pointer-events:none;overflow:visible;mix-blend-mode:multiply}
+.spot-beam polygon{animation:spot-on 1.6s ease-out both}
+.spot-beam .bm-breathe{animation:beam-breathe 4s ease-in-out infinite}
+@keyframes beam-breathe{0%,100%{opacity:.72}50%{opacity:1}}
 .tile.spot{isolation:isolate}
-.tile.spot::before,.tile.spot::after{content:"";position:absolute;z-index:-1;pointer-events:none}
-.tile.spot::before{left:-6%;right:-6%;top:-12%;bottom:12%;
-  background:conic-gradient(from 158deg at 50% -18%,rgba(255,210,130,0) 0deg,rgba(255,210,130,.36) 13deg,rgba(255,210,130,.36) 31deg,rgba(255,210,130,0) 44deg);
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 82%,transparent);
-  animation:spot-on 1.6s ease-out both,spot-breathe 6s ease-in-out 1.6s infinite}
-.tile.spot::after{left:6%;right:6%;bottom:9%;height:15%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,198,105,.5),rgba(255,206,120,.18) 62%,rgba(255,206,120,0));
+.tile.spot::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:2%;right:2%;bottom:8%;height:17%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,190,90,.62),rgba(255,204,115,.24) 62%,rgba(255,206,120,0));
   animation:spot-on 1.6s ease-out .25s both}
-@keyframes spot-on{0%{opacity:0}35%{opacity:.55}45%{opacity:.35}100%{opacity:1}}
-@keyframes spot-breathe{50%{opacity:.78}}
+@keyframes spot-on{0%{opacity:0}35%{opacity:.6}45%{opacity:.35}100%{opacity:1}}
 .tile.spot .lbl{opacity:1}
 .tile.spot .lbl i{color:#b7791f}
-@media (prefers-reduced-motion:reduce){.tile.spot::before,.tile.spot::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.tile.spot::after,.spot-beam polygon,.spot-beam .bm-breathe{animation:none}}
 /* touch screens never show the hover label, so don't hold space for it */
 @media (hover:none){.tile:not(.spot) .lbl{height:0;overflow:hidden}}
 .tile:hover .icon{scale:1.07}
