@@ -7,9 +7,9 @@
 <style>
 /*
 VOICE   quiet, gallery-plain. the clay slabs are the only colour.
-IDEA    a calendar with a launch day. every order for a new item is a trip: sent on one day, arriving on another.
+IDEA    a calendar with a release day. every order for a new item is a trip: sent on one day, arriving on another.
         before: a hand picks each send day from memory. one lands on a weekend, one arrives late.
-        now: a card of rules dates every order, weekends move to friday, and every trip ends on launch day.
+        now: a card of rules dates every order, weekends skipped, and every trip ends on release day.
 WORDS   plain ones, for someone who has never done this job. one short line at a time, always in the same place.
 SCORE   top of the stage: two clocks. the left one fills while the work is done by hand, the right one while the tool does it.
         next to each, how much got done in that time.
@@ -192,7 +192,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
       </div>
       <button type="button" class="play" id="play" aria-label="pause" aria-pressed="false"><svg class="i-pause" viewBox="0 0 7 8" aria-hidden="true"><rect width="2.2" height="8" rx=".6"/><rect x="4.8" width="2.2" height="8" rx=".6"/></svg><svg class="i-play" viewBox="0 0 7 8" aria-hidden="true"><path d="M.6.5v7a.4.4 0 0 0 .6.35l5.5-3.5a.4.4 0 0 0 0-.7L1.2.15A.4.4 0 0 0 .6.5z"/></svg></button>
     </div>
-    <p class="sr">the animation: orders for a new item must each be sent on the right day to arrive on launch day. before, each order was dated by hand from rules kept in people’s heads, and some landed late or on a weekend. the tool uses one rule per customer type, moves weekend dates to friday, and every order arrives on launch day. bars then compare orders with the plan for each group.</p>
+    <p class="sr">the animation: orders for a new item must each be sent on the right day to arrive on release day. before, each order was dated by hand from rules kept in people’s heads, and some landed late or on a weekend. the tool uses one rule per customer type, skips weekends, and every order arrives on release day. bars then compare orders with the plan for each group.</p>
   </figcaption>
 </figure>
 
@@ -325,11 +325,11 @@ const METER = {total: ORD.length};
 const S = [0, 10100, 16100, 20700, 26700, 34300];       // before, rules, weekends, arrive, plan; the last is the loop length
 const REST = [9500, 15600, 20200, 26200, 33100];
 const CAPS = [
-  ['goal: arrive on launch day', 600, 2700],
+  ['goal: arrive on release day', 600, 2700],
   ['send days picked by hand', 3100, S[1]-450],
   ['one rule per customer type', S[1]+350, S[2]-350],
-  ['weekends move to friday', S[2]+350, S[3]-350],
-  ['all arrive on launch day', S[3]+350, S[4]-350],
+  ['weekends skipped', S[2]+350, S[3]-350],
+  ['all arrive on release day', S[3]+350, S[4]-350],
   ['orders against the plan', S[4]+350, S[4]+3500],
   ['one group is short', S[4]+3900, S[5]-700],
 ];
@@ -406,7 +406,7 @@ function build() {
 const dotOf = g => `<i class="dot" style="--d:${rgb(g.deep)}"></i>`;
 const wkEls = [[5,2],[12,1]].map(() => el('wkend'));
 const dayh = el('dayh', DAYS.map(d => `<span>${d}</span>`).join('')), dayL = [...dayh.children];
-const lline = el('lline'), llbl = el('llbl', 'launch day'), ohd = el('blbl', 'orders');
+const lline = el('lline'), llbl = el('llbl', 'release day'), ohd = el('blbl', 'orders');
 const star = el('star', '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L9 13.2l-4.7 2.6 1-5.3L1.4 6.8l5.3-.7z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/></svg>'), starP = star.querySelector('path');
 const lanes = ORD.map(o => el('lane', `${dotOf(TYPES[o.g])}<span>${TYPES[o.g].one}</span>`));
 const socks = ORD.map(() => el('socks'));
