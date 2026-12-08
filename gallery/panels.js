@@ -961,7 +961,7 @@ const renderFoobos = root => renderOut(root, {
   ],
 });
 const renderDenver = root => renderOut(root, {
-  links: [['the drive west, a trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785']],
+  links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785']],
 });
 const renderBirds = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
