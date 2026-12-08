@@ -462,6 +462,7 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 @media(max-width:700px){.rs-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* the four tools as a tab row over the playing showcase */
 .sc-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 6px 20px;max-width:560px}
+.sc-tabs[hidden]{display:none}
 .sc-tabs button{padding:7px 12px;text-align:left;line-height:1.3;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--mute);background:transparent;transition:color .2s,border-color .2s,background .2s}
 .sc-tabs button:hover{color:var(--ink);border-color:var(--mute)}
 .sc-tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}

@@ -78,7 +78,7 @@ export const SHOWCASES = [
 // the left, with prev / back to resume / next under it.
 const FILES = { match: 'match', launch: 'launch', upload: 'upload', emails: 'emails', foobos: 'foobos', trip: 'trip' };
 // two groups share the left side: the LEGO tools, and the things built on his own (resume: 'something i built')
-const GROUPS = [['tools i built at lego', ['match', 'launch', 'upload', 'emails']], ['something i built', ['foobos', 'trip']]];
+const GROUPS = [['tools i built at lego', ['match', 'launch', 'upload', 'emails']], ['something i built', ['trip']]];
 
 export const stopShowcase = root => { root._fit?.disconnect(); root._fit = null; root.querySelector('iframe')?.remove(); };
 
@@ -111,7 +111,7 @@ export function renderShowcase(root, id, { onPick, onClose }) {
   root.innerHTML = `
     <div class="sc sc-frame-wrap">
       <div class="sc-top"><p class="sc-kicker">${kicker}</p><button type="button" class="sc-x" data-a="close">${matchMedia('(max-width:700px)').matches ? 'back to resume' : 'close ×'}</button></div>
-      <div class="sc-tabs" role="tablist">${ids.map(x => `<button type="button" role="tab" data-id="${x}" aria-selected="${x === sid}">${TOOLS[x][0]}</button>`).join('')}</div>
+      <div class="sc-tabs" role="tablist"${ids.length < 2 ? ' hidden' : ''}>${ids.map(x => `<button type="button" role="tab" data-id="${x}" aria-selected="${x === sid}">${TOOLS[x][0]}</button>`).join('')}</div>
       <p class="sc-line">${TOOLS[sid][1]}</p>
       <div class="sc-fit"><iframe class="sc-frame" src="showcases/${FILES[sid]}.html" title="${TOOLS[sid][0]}: how it works" loading="eager"></iframe></div>
     </div>`;

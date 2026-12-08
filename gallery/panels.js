@@ -1130,7 +1130,7 @@ function renderResume(root) {
     el('ul', { class: 'pg-list' },
       (() => {
         const li = job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net');
-        li.append(toolCards('see how they work', [['foobos', 'foobos'], ['trip', 'boston to denver trip planner']]));
+        li.append(toolCards('see how it works', [['trip', 'boston to denver trip planner']])); // foobos demo left off the resume (Scott 12/8: not helpful); it stays in the foobos panel
         return li;
       })()),
     el('span', { class: 'pg-hd' }, 'education'),
