@@ -27,7 +27,6 @@ const places = ITEMS.filter(i => i.kind === 'place').sort((a, b) => b.date.local
 // ---------- tiles ----------
 // A spotlight item (the resume) sits first in the grid with a soft glow and its label showing,
 // until this browser has opened it once; then it shuffles like the rest.
-const playedIds = new Set(); // icons that have played their one pass this visit (they show their rest frame)
 const seenKey = it => `seen:${it.id}`;
 const spotOn = it => it.spotlight && !localStorage.getItem(seenKey(it));
 const pinSpot = list => { const s = list.find(spotOn); return s ? [s, ...list.filter(x => x !== s)] : list; };
@@ -36,7 +35,7 @@ const tile = (it, opts = {}) => {
   const art = it.pickup
     ? `<span class="icon flat fig-icon" style="background-image:url('${esc(it.png)}')"></span>`
     : it.anim
-    ? (f0 => `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" ${k && k !== it.anim.rest ? 'data-' : ''}src="${esc(v)}" style="opacity:${k === f0 ? 1 : 0}">`).join('')}</span>`)(playedIds.has(it.id) ? it.anim.rest : 0)
+    ? (r => `<span class="icon views anim">${it.anim.frames.map((v, k) => `<img alt="" ${k !== r ? 'data-' : ''}src="${esc(v)}" style="opacity:${k === r ? 1 : 0}">`).join('')}</span>`)(it.anim.rest || 0)
     : it.views
     ? `<span class="icon views" data-n="${it.views.length}">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</span>`
     : it.png
@@ -229,10 +228,12 @@ function tick() {
 kick();
 
 // ---------- stop-motion loops ----------
-// An item with anim is a stop-motion loop: anim.frames are the distinct images (frame 0 =
-// the resting icon) and anim.seq is the timeline, a list of [frame, ms]. Each plays ONCE
-// (Scott 12/8): in the grid the first time its tile comes on screen, and in the detail view
-// when it opens and again on each click of the big icon; then it rests on anim.rest (items.js).
+// An item with anim is a stop-motion loop: anim.frames are the distinct images and anim.seq
+// is the timeline, a list of [frame, ms]. Each icon sits still on its idle frame (anim.rest,
+// items.js), and only that frame loads with the page (Scott 12/8). Hovering an icon plays it
+// once; in the big view a click plays it once. Either way it lands back on the idle frame.
+// Phones have no hover: their icons play only in the big view. The other frames download
+// quietly once the page has loaded and gone idle, so a first hover doesn't wait.
 const seqOf = a => a.seq || a.frames.map((_, k) => [k, 1000 / (a.fps || 8)]);
 const seqLen = q => q.reduce((t, [, d]) => t + d, 0);
 function frameAt(q, t) {
@@ -250,16 +251,19 @@ const framesReady = imgs => Promise.all([...imgs].map(img => {
   if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
   return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
 }));
-// one pass: skip the opening rest (the hold between cycles), run the timeline to its end, land on frame 0
-function playOnce(el, it, delay = 0) {
-  if (reduce || !it?.anim) return;
-  const q = seqOf(it.anim), entry = { q, t0: null, end: 0, rest: it.anim.rest || 0 };
-  playing.set(el, entry); setViews(el.children, 0);
-  framesReady(el.children).then(() => setTimeout(() => {
+// where one pass starts: just after the opening hold. An icon that idles on a later frame
+// (a finished build) first shows frame 0 for a beat, so the pass reads as building it again.
+const passStart = (q, rest) => q[0][1] - (rest ? Math.min(260, q[0][1]) : 0);
+// one pass: from passStart to the end of the timeline, then back on the idle frame
+function playOnce(el, it) {
+  if (reduce || !it?.anim || playing.has(el)) return; // a pass already running finishes as it is
+  const q = seqOf(it.anim), rest = it.anim.rest || 0, entry = { q, t0: null, end: 0, rest };
+  playing.set(el, entry);
+  framesReady(el.children).then(() => {
     if (playing.get(el) !== entry) return;
-    entry.t0 = performance.now() - q[0][1]; entry.end = entry.t0 + seqLen(q);
-    if (playing.size && !playRaf) playRaf = requestAnimationFrame(playTick);
-  }, delay));
+    entry.t0 = performance.now() - passStart(q, rest); entry.end = entry.t0 - passStart(q, rest) + seqLen(q);
+    if (!playRaf) playRaf = requestAnimationFrame(playTick);
+  });
 }
 let playRaf = 0;
 function playTick(now) {
@@ -272,20 +276,22 @@ function playTick(now) {
   if ([...playing.values()].some(e => e.t0 !== null)) playRaf = requestAnimationFrame(playTick);
 }
 const itemOf = el => ITEMS.find(x => x.id === el.closest('.tile').dataset.id);
-// each icon plays once per visit, the first time it is on screen (a reshuffle doesn't replay it);
-// icons that come into view together start a beat apart
-let ioBatch = 0;
-const animIO = new IntersectionObserver(es => {
-  ioBatch = 0;
-  for (const e of es) {
-    if (!e.isIntersecting) continue;
-    animIO.unobserve(e.target);
-    const it = itemOf(e.target); if (!it || playedIds.has(it.id)) continue;
-    playedIds.add(it.id);
-    playOnce(e.target, it, 250 + 180 * ioBatch++);
-  }
-}, { threshold: 0.6 });
-const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').forEach(el => animIO.observe(el)); };
+view.addEventListener('pointerover', e => {
+  if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return; // touch: no hover play
+  const t = e.target.closest('.tile'); if (!t || t.contains(e.relatedTarget)) return;
+  const el = t.querySelector('.anim'); if (el) playOnce(el, itemOf(el));
+});
+// after the page has loaded and gone idle, fetch the rest of every icon's frames at low priority
+const idle = window.requestIdleCallback || (f => setTimeout(f, 600));
+let prefetched = false;
+function prefetchFrames() {
+  if (prefetched || reduce) return; prefetched = true;
+  const imgs = [...view.querySelectorAll('.anim img[data-src]')];
+  const next = () => { const img = imgs.shift(); if (!img) return; if (img.dataset.src) { img.fetchPriority = 'low'; img.src = img.dataset.src; img.removeAttribute('data-src'); } idle(next); };
+  idle(next);
+}
+if (document.readyState === 'complete') setTimeout(prefetchFrames, 800); else addEventListener('load', () => setTimeout(prefetchFrames, 800));
+const watchAnims = () => { if (prefetched) { prefetched = false; prefetchFrames(); } }; // a re-render brings new tiles: fetch theirs too
 
 // A small 3D mark that turns beside a job: a pre-rendered spin (icons/<name>-mark.webp, 36
 // frames of 120px side by side; tools/marks/ renders them from the real logo with three.js).
@@ -488,29 +494,29 @@ addEventListener('keydown', e => {
 // The detail view is the same icon, big. With angle shots, it turns as you drag across
 // it or move the cursor; a placeholder sprite strip turns the same way. No 3D models.
 let detailItem = null, dragX = null, dAngle = 0.5, dTarget = 0.5;
-let detailT0 = null, detailEnd = 0; // the open item's single pass: starts when its frames are ready, then rests on frame 0
+let detailT0 = null, detailEnd = 0; // the big view's pass: runs only after a click, then rests on the idle frame
 function showDetail(it) {
   detailItem = it; dAngle = dTarget = 0.5; detailT0 = null;
   if (!detailRaf) detailRaf = requestAnimationFrame(detailTick);
   stage.innerHTML = it.anim
-    ? `<div class="d-views d-anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k ? 0 : 1}">`).join('')}</div>`
+    ? `<div class="d-views d-anim">${it.anim.frames.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.anim.rest || 0) ? 1 : 0}">`).join('')}</div>`
     : it.views
     ? `<div class="d-views">${it.views.map((v, k) => `<img alt="" src="${esc(v)}" style="opacity:${k === (it.views.length - 1) / 2 ? 1 : 0}">`).join('')}</div>`
     : it.png ? `<img alt="" src="${esc(it.png)}">`
     : `<div class="d-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></div>`;
-  if (it.anim) detailPlay(it);
 }
 function detailPlay(it) {
   const q = seqOf(it.anim), v = stage.querySelector('.d-anim'); if (!v || reduce) return;
   detailT0 = null;
-  framesReady(v.children).then(() => { if (detailItem === it) { detailT0 = performance.now() - q[0][1]; detailEnd = detailT0 + seqLen(q); } });
+  const rest = it.anim.rest || 0, st = passStart(q, rest);
+  framesReady(v.children).then(() => { if (detailItem === it) { detailT0 = performance.now() - st; detailEnd = detailT0 - st + seqLen(q); } });
 }
 let downX = 0;
 stage.addEventListener('pointerdown', e => { dragX = downX = e.clientX; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointerup', e => {
   dragX = null;
-  // a click (not a drag) on a looping icon plays it once more, unless it is mid-pass
-  if (Math.abs(e.clientX - downX) < 5 && detailItem?.anim && detailT0 !== null && performance.now() >= detailEnd) detailPlay(detailItem);
+  // a click (not a drag) on the big icon plays it once, unless it is mid-pass
+  if (Math.abs(e.clientX - downX) < 5 && detailItem?.anim && (detailT0 === null || performance.now() >= detailEnd)) detailPlay(detailItem);
 });
 stage.addEventListener('pointermove', e => {
   if (dragX === null) return;
@@ -523,7 +529,7 @@ function detailTick() {
     if (dragX === null && !coarse) dTarget = Math.max(0, Math.min(1, px / innerWidth)); // follows the cursor until you drag
     dAngle += (dTarget - dAngle) * 0.08;
     const v = stage.querySelector('.d-views'), sp = stage.querySelector('.d-sprite'), flat = stage.querySelector(':scope > img');
-    if (v && v.classList.contains('d-anim')) { const n = performance.now(); if (!reduce) setViews(v.children, detailT0 === null ? 0 : n >= detailEnd ? detailItem.anim.rest || 0 : frameAt(seqOf(detailItem.anim), n - detailT0)); }
+    if (v && v.classList.contains('d-anim')) { const n = performance.now(); if (!reduce) setViews(v.children, detailT0 === null || n >= detailEnd ? detailItem.anim.rest || 0 : frameAt(seqOf(detailItem.anim), n - detailT0)); }
     else if (v) setViews(v.children, dAngle * (v.children.length - 1));
     if (sp) sp.style.backgroundPosition = `${Math.round(dAngle * (FRAMES - 1)) / (FRAMES - 1) * 100}% 0`;
     if (flat) flat.style.transform = `perspective(900px) rotateY(${(dAngle - 0.5) * 16}deg)`;
