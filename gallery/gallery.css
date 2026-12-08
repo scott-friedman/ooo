@@ -39,6 +39,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:16px;padding:18px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
 .name{font-size:13px}
+.top-loc{font-size:13px;color:var(--mute)}   /* where he lives, beside the name (Scott 12/8) */
+@media (max-width:700px){.top-loc{flex-basis:100%;margin-top:-12px;font-size:12px}}   /* phones: name + pill on one line, location under */
 .layouts,.menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
 .layouts a,.menu a{color:var(--mute);padding:10px 0}
 .layouts a[aria-current]{color:var(--ink)}
@@ -283,8 +285,9 @@ textarea.dp-field{resize:vertical;min-height:84px}
 /* resume: name (the h2), email + open-to-work, short bio, then sections */
 .detail.is-resume .d-info h2{margin-bottom:2px}
 .detail.is-resume .d-panel{border-top:0;padding-top:0;margin-top:0}
-.rs-mail{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.rs-mail{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 14px}
 .d-panel .rs-mail a{padding:0;color:var(--mute)}
+.rs-loc{color:var(--mute)}
 .rs-open{font-size:11px;color:#9a5b00;background:rgba(255,206,110,.28);border-radius:20px;padding:2px 9px}
 .rs-bio{margin:0 0 6px;color:var(--ink);font-size:13px;line-height:1.55;max-width:46ch}
 .rs .pg-job{display:grid;grid-template-columns:1fr auto;gap:2px 16px}
