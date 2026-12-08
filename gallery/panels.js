@@ -1128,11 +1128,8 @@ function renderResume(root) {
     // foobos sits on its own, under the jobs (Scott: "a separate section ... for something i built")
     el('span', { class: 'pg-hd' }, 'something i built'),
     el('ul', { class: 'pg-list' },
-      (() => {
-        const li = job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net');
-        li.append(toolCards('see how it works', [['trip', 'boston to denver trip planner']])); // foobos demo left off the resume (Scott 12/8: not helpful); it stays in the foobos panel
-        return li;
-      })()),
+      // no demos here (Scott 12/8): foobos and the trip planner play only behind their panels' "see how it works" buttons
+      job('Founder', 'foobos', '2026 – now', ['a live music and comedy guide for boston, denver, san francisco, nashville and new york, built and run solo.'], 'foobos', 'https://foobos.net')),
     el('span', { class: 'pg-hd' }, 'education'),
     el('ul', { class: 'pg-list' }, job('BA, Philosophy and Economics', 'UMass Amherst', '2016')),
   );
