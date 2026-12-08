@@ -149,8 +149,21 @@ const setSize = v => {
   r.setProperty('--cols', v < 180 ? 4 : v < 240 ? 3 : v < 300 ? 2 : 1);
   sizeIn.value = v;
 };
-setSize(+localStorage.getItem('cell') || 240); // default: halfway (120–360)
-sizeIn.addEventListener('input', () => { setSize(sizeIn.value); localStorage.setItem('cell', sizeIn.value); });
+// Default (Scott 12/8): 2 across on a phone, 4 across on a computer, sized to the window.
+// Stored under 'cell2' so the new default reaches people who moved the old slider.
+const PHONE = matchMedia('(max-width:700px)');
+const fourAcross = () => {
+  const cs = getComputedStyle(view), w = (view.clientWidth || innerWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const gap = Math.min(24, Math.max(8, innerWidth * .016));
+  return Math.floor((w - 3 * gap) / 4) - 1;
+};
+const defaultCell = () => PHONE.matches ? 240 : fourAcross();
+const stored = +localStorage.getItem('cell2');
+const v0 = stored || defaultCell();
+sizeIn.max = Math.max(360, Math.ceil(v0 / 4) * 4);
+setSize(v0);
+if (!stored) addEventListener('resize', () => { if (!localStorage.getItem('cell2')) { const v = defaultCell(); sizeIn.max = Math.max(360, Math.ceil(v / 4) * 4); setSize(v); } });
+sizeIn.addEventListener('input', () => { setSize(sizeIn.value); localStorage.setItem('cell2', sizeIn.value); });
 let current = 'random', filterKind = 'all';
 function render() {
   const h = location.hash.slice(1);
