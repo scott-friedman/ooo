@@ -253,7 +253,7 @@ const framesReady = imgs => Promise.all([...imgs].map(img => {
 }));
 // where one pass starts: just after the opening hold. An icon that idles on a later frame
 // (a finished build) first shows frame 0 for a beat, so the pass reads as building it again.
-const passStart = (q, rest) => q[0][1] - (rest ? Math.min(260, q[0][1]) : 0);
+const passStart = (q, rest) => q[0][1] - (rest ? Math.min(400, q[0][1]) : 0);
 // one pass: from passStart to the end of the timeline, then back on the idle frame
 function playOnce(el, it) {
   if (reduce || !it?.anim || playing.has(el)) return; // a pass already running finishes as it is
