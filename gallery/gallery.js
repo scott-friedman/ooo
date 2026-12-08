@@ -2,6 +2,7 @@
 // by crossfading angle shots (or stepping a placeholder sprite strip); clicking one
 // opens it big, where dragging turns it.
 import { ITEMS } from './items.js';
+import { track, viewStart, viewEnd } from './track.js';
 {
 const FRAMES = 15, MID = (FRAMES - 1) / 2;
 // Angle shots step like stop motion (Scott's pick): show only the nearest shot, no
@@ -128,6 +129,7 @@ const shuffle = a => a.map(i => [Math.random(), i]).sort((x, y) => x[0] - y[0]).
 let shuffled = pinSpot(shuffle(ITEMS.filter(it => FINE || !it.pickup)));
 // shuffle button: reorder the tiles in place and glide each one to its new spot (FLIP)
 $('#shuffle').addEventListener('click', () => {
+  track('shuffle_clicked');
   const g = view.querySelector('.grid'); if (!g) return;
   const tiles = [...g.children], before = new Map(tiles.map(t => [t, t.getBoundingClientRect()]));
   shuffled = pinSpot(shuffle(shuffled));
@@ -451,6 +453,7 @@ function open(i) {
   }
   dSample.hidden = !it.sample;
   const first = det.hidden;
+  track('item_opened', { item: it.id, from: first ? 'grid' : 'detail' }); viewStart(it.id);
   det.hidden = false; document.body.style.overflow = 'hidden';
   syncStrip(first);
   if (first) $('#d-close').focus();
@@ -481,6 +484,7 @@ function openPage(kind) {
   dMeta.textContent = '';
   dLine.textContent = '';
   dName.textContent = kind;
+  track('item_opened', { item: kind, from: 'menu' }); viewStart(kind);
   det.hidden = false; document.body.style.overflow = 'hidden';
   $('#d-close').focus();
   mountPanel(kind, null, seq);
@@ -492,6 +496,7 @@ function avSpin() { if (avTried) return; avTried = true; const im = new Image();
 const dShow = $('#d-show');
 let scMod = null;
 function showcase(id) {
+  track('showcase_played', { tool: id });
   import('./showcase.js').then(m => {
     scMod = m;
     if (det.hidden || detailItem?.panel !== 'resume') return;
@@ -509,6 +514,7 @@ document.addEventListener('showcase', e => showcase(e.detail));
 stage.addEventListener('click', () => { if (det.classList.contains('sc-on')) endShowcase(); });
 
 function close() {
+  viewEnd();
   endShowcase();
   panelSeq++;
   detailItem = null;
@@ -622,6 +628,7 @@ function figFly(from, to, ms, done) {
 }
 const atPointer = () => ({ x: fx - HX, y: fy - HY, s: 1 });
 function figToggle(t) {
+  track('figurine_toggled');
   if (flying) return;
   if (!carrying) {
     const from = figBox(t);

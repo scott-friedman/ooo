@@ -1,6 +1,7 @@
 // Detail-dialog live panels. Each panel starts with a loading state, fetches data
 // via live.js, and falls back to a quiet "—" when data is unavailable.
 import { API_BASE, SNAPSHOT, getJSON, rtdb, dash, el } from './live.js';
+import { track } from './track.js';
 
 const FOOBOS_CONCERTS = 'https://foobos.net/api/public/users/scott/concerts';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -1020,7 +1021,7 @@ const howItWorks = (li, src, title, h) => {
   let box = null;
   btn.addEventListener('click', () => {
     const open = !box;
-    if (open) { box = el('div', { class: 'pg-embed-fit' }, el('iframe', { class: 'pg-embed', src, title, style: `height:${h}px` })); btn.after(box); fitEmbed(box, h); }
+    if (open) { track('demo_opened', { demo: title }); box = el('div', { class: 'pg-embed-fit' }, el('iframe', { class: 'pg-embed', src, title, style: `height:${h}px` })); btn.after(box); fitEmbed(box, h); }
     else { embedFit?.disconnect(); box.remove(); box = null; }
     btn.setAttribute('aria-expanded', String(open)); btn.lastChild.textContent = open ? 'hide' : 'see how it works';
   });
