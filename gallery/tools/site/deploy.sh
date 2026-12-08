@@ -13,6 +13,8 @@ cp "$G"/index.html "$G"/*.css "$G"/*.js "$D"/
 cp "$G"/*.webp "$D"/ 2>/dev/null || true
 cp "$G"/favicon.ico "$G"/favicon.png "$G"/apple-touch-icon.png "$G"/og.jpg "$G"/og-resume.jpg "$D"/
 rm -f "$D"/models.js
+# Scott: no PDFs published. Never ship one, whatever gets copied above.
+find "$D" -iname "*.pdf" -delete
 cp -r "$G"/icons "$G"/sprites "$G"/showcases "$D"/
 # Icon names carry no content hash, so they can't be immutable: a browser keeps
 # them a day, then shows the cached copy while it fetches any newer one.
