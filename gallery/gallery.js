@@ -234,6 +234,29 @@ const watchAnims = () => { animIO.disconnect(); view.querySelectorAll('.anim').f
 const det = $('#detail'), stage = $('#d-stage'), panelEl = $('#d-panel');
 const dKind = $('#d-kind'), dName = $('#d-name'), dMeta = $('#d-meta'), dLine = $('#d-line'), dSample = $('#d-sample');
 const dNav = $('.d-nav'), dPrev = $('#d-prev'), dNext = $('#d-next');
+// A row of every icon along the top of an open item, in the grid's current order (so a
+// shuffle carries over), with the open one scrolled to the middle.
+const strip = $('#d-strip');
+let stripKey = '';
+const thumb = it => {
+  const src = it.anim ? it.anim.frames[0] : it.views ? it.views[(it.views.length - 1) >> 1] : it.png;
+  const art = src
+    ? `<img alt="" src="${esc(src)}" loading="lazy" decoding="async">`
+    : `<span class="d-th-sprite" style="background-image:url('sprites/${esc(it.id)}.webp');background-size:${FRAMES * 100}% 100%"></span>`;
+  return `<button class="d-th" data-id="${esc(it.id)}" aria-label="${esc(it.name)}" title="${esc(it.name)}">${art}</button>`;
+};
+function syncStrip(first) {
+  const key = order.join(',');
+  if (key !== stripKey) { strip.innerHTML = order.map(id => thumb(ITEMS.find(x => x.id === id))).join(''); stripKey = key; }
+  strip.hidden = false;
+  let on = null;
+  for (const b of strip.children) { const a = b.dataset.id === order[idx]; b.classList.toggle('on', a); a ? (b.setAttribute('aria-current', 'true'), on = b) : b.removeAttribute('aria-current'); }
+  if (on) strip.scrollTo({ left: on.offsetLeft + on.offsetWidth / 2 - strip.clientWidth / 2, behavior: first || reduce ? 'auto' : 'smooth' });
+}
+strip.addEventListener('click', e => {
+  const b = e.target.closest('.d-th'); if (!b) return;
+  const i = order.indexOf(b.dataset.id); if (i >= 0 && i !== idx) open(i);
+});
 let order = [], idx = 0, lastFocus = null, panelsMod = null, panelSeq = 0, detailMode = 'item';
 view.addEventListener('click', e => {
   const c = e.target.closest('.chip');
@@ -271,8 +294,10 @@ function open(i) {
   dMeta.textContent = it.kind === 'place' ? it.where : '';
   dLine.textContent = it.line || '';
   dSample.hidden = !it.sample;
+  const first = det.hidden;
   det.hidden = false; document.body.style.overflow = 'hidden';
-  $('#d-close').focus();
+  syncStrip(first);
+  if (first) $('#d-close').focus();
   showDetail(it);
   if (it.panel) mountPanel(it.panel, it, seq);
 }
@@ -290,6 +315,7 @@ function openPage(kind) {
   dLine.hidden = true;
   dSample.hidden = true;
   dNav.hidden = true;
+  strip.hidden = true;
   dPrev.hidden = true;
   dNext.hidden = true;
   dKind.textContent = '';

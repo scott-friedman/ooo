@@ -852,14 +852,24 @@ function formatShow(s) {
 // last, next, upcoming (count), and the lists recent: [{ date, artist, venue, city }]
 // (newest first) and upcomingShows: [{ date, artist, venue, city }] (soonest first).
 // Without the lists it falls back to last / next.
+// a show's foobos event page: the endpoint's url when it's a foobos one, else built from its event id
+function showUrl(x) {
+  if (typeof x?.url === 'string' && /^https:\/\/(www\.)?foobos\.net\//.test(x.url)) return x.url;
+  const id = nonEmpty(x?.id) || nonEmpty(x?.eventId);
+  return id && /^[\w-]{4,64}$/.test(id) ? `https://foobos.net/e/?id=${encodeURIComponent(id)}` : null;
+}
 function showList(shows, { weekday } = {}) {
   const items = shows.filter(x => x && typeof x === 'object' && (nonEmpty(x.artist) || nonEmpty(x.venue))).map(x => {
     const d = typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(x.date) ? new Date(x.date.slice(0, 10) + 'T12:00:00') : null;
-    const when = d ? d.toLocaleDateString('en-US', { ...(weekday && { weekday: 'short' }), month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() && !weekday && { year: '2-digit' }) }).toLowerCase().replace(',', '') : '';
-    const place = [nonEmpty(x.venue), nonEmpty(x.city)].filter(Boolean).join(', ');
+    const when = d ? d.toLocaleDateString('en-US', { ...(weekday && { weekday: 'short' }), month: 'short', day: 'numeric' }).toLowerCase().replace(',', '')
+      + (d.getFullYear() !== new Date().getFullYear() && !weekday ? ` ’${String(d.getFullYear()).slice(2)}` : '') : '';
+    const city = nonEmpty(x.city)?.replace(/,\s*[A-Z]{2}$/, '') || null; // "Denver, CO" -> "Denver"
+    const place = [nonEmpty(x.venue), city].filter(Boolean).join(', ');
+    const what = [el('span', { class: 'dp-show-artist' }, nonEmpty(x.artist) || place), place && nonEmpty(x.artist) ? el('span', { class: 'dp-show-venue' }, place) : null];
+    const href = showUrl(x);
     return el('li', { class: 'dp-show' },
       el('span', { class: 'dp-show-date' }, when),
-      el('span', { class: 'dp-show-what' }, el('span', { class: 'dp-show-artist' }, nonEmpty(x.artist) || place), place && nonEmpty(x.artist) ? el('span', { class: 'dp-show-venue' }, place) : null),
+      href ? el('a', { class: 'dp-show-what dp-show-link', href, target: '_blank', rel: 'noopener' }, ...what) : el('span', { class: 'dp-show-what' }, ...what),
     );
   });
   return items.length ? el('ul', { class: 'dp-shows' }, ...items) : null;
@@ -878,6 +888,7 @@ function isDenverShow(x) {
 }
 
 async function renderConcerts(root, myGen) {
+  root.classList.add('dp-cc');
   setLoading(root);
   const data = await getJSON(FOOBOS_CONCERTS);
   if (myGen !== gen) return;

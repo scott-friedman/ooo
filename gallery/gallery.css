@@ -126,6 +126,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .dp-show-date{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
 .dp-show-artist{display:block;color:var(--ink);overflow-wrap:anywhere}
 .dp-show-venue{display:block;color:var(--mute);font-size:11px;overflow-wrap:anywhere}
+/* concerts: one even rhythm, a hairline between blocks */
+.d-panel.dp-cc>*{margin:0;padding:0;border:0}
+.d-panel.dp-cc>*+*{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.d-panel.dp-cc .dp-hd{margin-bottom:8px}
+.d-panel.dp-cc .dp-show{padding:5px 0}
+.d-panel.dp-cc .dp-tally{gap:32px}
+.d-panel.dp-cc .dp-more summary{padding:0}
+.d-panel.dp-cc .dp-more .dp-sec{margin-top:16px;padding-top:0;border-top:0}
+.d-panel.dp-cc .dp-foot-links a{padding:0}
+.d-panel a.dp-show-link{display:block;padding:0;text-decoration:none;color:inherit}
+.d-panel a.dp-show-link .dp-show-artist{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.d-panel a.dp-show-link:hover .dp-show-artist,.d-panel a.dp-show-link:focus-visible .dp-show-artist{text-decoration-color:currentColor}
 .dp-tally{list-style:none;display:flex;gap:28px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
 .dp-tally li{display:flex;flex-direction:column}
 .dp-tally-n{font-size:20px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -170,13 +182,30 @@ textarea.dp-field{resize:vertical;min-height:84px}
 .d-nav[hidden]{display:none}
 .d-nav button,.d-close{padding:12px 0;min-height:44px;color:var(--mute)}
 .d-nav button:hover,.d-close:hover{color:var(--ink)}
-.d-close{position:absolute;top:8px;right:max(3vw,16px);z-index:2}
+.d-close{position:absolute;top:8px;right:max(3vw,16px);z-index:4;background:var(--bg);padding-left:12px}
+/* every icon in a row along the top, in the grid's order; the open one sits in the middle */
+.detail{--strip-h:88px;grid-template-rows:var(--strip-h) minmax(0,1fr)}
+.d-strip{grid-column:1/-1;grid-row:1;align-self:stretch;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 50%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.d-strip::-webkit-scrollbar{display:none}
+.d-strip[hidden]{display:none}
+.d-th{flex:none;width:56px;height:56px;padding:0;opacity:.4;transition:opacity .2s,transform .25s;mix-blend-mode:multiply}
+.d-th img,.d-th-sprite{display:block;width:100%;height:100%;object-fit:contain;background-repeat:no-repeat;background-position:50% 0}
+.d-th:hover,.d-th:focus-visible{opacity:.85}
+.d-th.on{opacity:1;transform:scale(1.3)}
+.d-th:first-child{margin-left:-28px}.d-th:last-child{margin-right:-28px}
+.d-stage,.d-info,.d-nav{grid-row:2}
+.d-stage{height:calc(100vh - var(--strip-h))}
+.d-info{max-height:calc(100vh - var(--strip-h))}
 @media(max-width:700px){
   .layouts{width:100%;justify-content:flex-start;margin-top:-6px}
-  .detail{grid-template-columns:1fr;grid-template-rows:62vh auto;align-items:start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .detail{--strip-h:72px;grid-template-columns:1fr;grid-template-rows:var(--strip-h) 56vh auto;align-items:start;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .detail.is-page:not([hidden]){display:flex;justify-content:center;align-items:flex-start}
-  .d-stage{height:62vh}
-  .d-info{grid-column:1;grid-row:2}
+  .d-stage{height:56vh}
+  .d-info{grid-column:1;grid-row:3}
+  .d-strip{position:sticky;top:0;z-index:3;background:var(--bg)}
+  .d-strip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 72%,transparent 90%);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 72%,transparent 90%)}
+  .d-th{width:46px;height:46px}.d-th:first-child{margin-left:-23px}.d-th:last-child{margin-right:-23px}
   .d-nav{margin-bottom:4px}
   .d-info{padding:0 20px 24px;max-width:none;max-height:none;overflow-y:visible}
   .detail.is-page .d-info{padding:64px 20px 48px}
