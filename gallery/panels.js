@@ -961,7 +961,7 @@ function renderAbout(root) {
 // notes: [[label, [line, ...]], ...] — plain context under the links, set like a colophon:
 // a small caps label, then short lines. A line is a string, or [text, href] for a credit link.
 const noteLine = l => Array.isArray(l)
-  ? el('li', null, ...l.map(p => Array.isArray(p) ? el('a', { href: p[1], target: '_blank', rel: 'noopener' }, p[0]) : p))
+  ? el('li', null, ...l.map(p => Array.isArray(p) && typeof p[0] === 'string' && typeof p[1] === 'string' ? el('a', { href: p[1], target: '_blank', rel: 'noopener' }, p[0]) : p))
   : el('li', null, l);
 function renderOut(root, { links, notes = [] }) {
   root.replaceChildren(
@@ -996,9 +996,11 @@ const renderBirds = root => renderOut(root, {
     ]],
     ['what i changed', [
       'the pi only listens. each bird it hears goes to a small cloud server, which keeps the collage live and draws the e-ink frame.',
-      'a play view: every key on the keyboard sings a bird, and a day of calls becomes a short tune.',
+      ['a play view: every key on the keyboard sings a bird, and a day of calls becomes a short tune.', el('br'),
+        // #play opens the birds site's play tab: the last seven days' songs, one tap each (they're composed live, so they can't play in here)
+        ['▸ play the latest day’s song', 'https://indianridgeroad.com/birds/#play']],
       'night screens and an owl watch for the frame.',
-      'new art for birds the original didn’t have, like the barred owl.',
+      'more ways to read the data: a 24-hour day dial, a ridgeline of when each bird sings, field notes that write themselves, and a song signature drawn from each species’ call.',
     ]],
     ['license', [[['cc by-nc-sa 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'], ', same as the original.']]],
   ],
