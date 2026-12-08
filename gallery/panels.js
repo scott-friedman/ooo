@@ -1071,9 +1071,12 @@ function renderResume(root) {
           'wrote user guides, an interactive training course and nine account handoff guides so teammates could run the tools.',
         ], 'lego');
         const tools = [['match', 'quote-to-order reconciliation'], ['launch', 'new-item order scheduling and plan tracking'], ['upload', 'customer order forms to system upload'], ['emails', 'weekly delivery and backorder emails']];
-        li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'watch the tools i built:'),
+        // preview cards (Scott picked option B): a still of each tool, a play badge, its name
+        li.append(el('div', { class: 'rs-tools-row' }, el('span', { class: 'rs-tools-hd' }, 'see how the tools i built worked'),
           el('ul', { class: 'rs-tools' }, ...tools.map(([id, label]) => el('li', null,
-            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) }, el('i', { class: 'rs-play', 'aria-hidden': 'true' }), label))))));
+            el('button', { type: 'button', 'data-sc': id, 'aria-pressed': 'false', onClick: () => document.dispatchEvent(new CustomEvent('showcase', { detail: id })) },
+              el('span', { class: 'rs-thumb' }, el('img', { src: `showcases/thumbs/${id}-thumb.webp`, alt: '', loading: 'lazy', decoding: 'async' }), el('i', { class: 'rs-play', 'aria-hidden': 'true' })),
+              el('span', { class: 'rs-name' }, label)))))));
         return li;
       })(),
       job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [

@@ -441,18 +441,22 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 .rs-tools li{margin:0}
 .rs-tools-row{grid-column:1/-1;margin:8px 0 2px}
 .rs-tools-hd{display:block;margin:0 0 6px;font-size:11px;color:var(--mute)}
-/* the four tools as clay play buttons: the call to action of the resume */
-.rs-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:520px}
-.d-panel .rs-tools button{text-align:left;line-height:1.3;min-height:36px;height:100%;border-radius:14px}
-.d-panel .rs-tools button{width:100%}
-.d-panel .rs-tools button{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:20px;font-size:12px;color:var(--ink);
-  background:linear-gradient(180deg,#fbfaf7,#f1eee8);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 1px #e2ded6,0 3px 6px -3px rgba(70,52,34,.25);
-  transition:transform .15s,box-shadow .15s,background .2s,color .2s}
-.d-panel .rs-tools button:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 1px #cfc8bc,0 6px 10px -4px rgba(70,52,34,.3)}
-.d-panel .rs-tools button:active{transform:translateY(1px)}
-.rs-play{position:relative;flex:none;width:20px;height:20px;border-radius:50%;background:#c9503f;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.18)}
-.rs-play::after{content:'';position:absolute;left:8px;top:6px;border:4px solid transparent;border-left:6px solid #fff;border-right:0}
-.d-panel .rs-tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+/* the four tools as preview cards: a still of each, a play badge, the name under it */
+.rs-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:580px}
+.d-panel .rs-tools button{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.rs-thumb{position:relative;display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff;
+  box-shadow:0 0 0 1px #ece8e1,0 6px 12px -8px rgba(70,52,34,.35);transition:transform .18s,box-shadow .18s}
+.rs-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.d-panel .rs-tools button:hover .rs-thumb{transform:translateY(-2px);box-shadow:0 0 0 1px #d9d2c6,0 10px 16px -8px rgba(70,52,34,.4)}
+.d-panel .rs-tools button:active .rs-thumb{transform:translateY(0)}
+.d-panel .rs-tools button:focus-visible{outline:none}
+.d-panel .rs-tools button:focus-visible .rs-thumb{box-shadow:0 0 0 2px var(--ink)}
+.rs-name{display:block;margin-top:7px;font-size:11.5px;line-height:1.35}
+.rs-play{position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:#c9503f;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.18),0 2px 4px rgba(70,52,34,.25)}
+.rs-play::after{content:'';position:absolute;left:9px;top:7px;border:5px solid transparent;border-left:7px solid #fff;border-right:0}
+.d-panel .rs-tools button[aria-pressed=true] .rs-thumb{box-shadow:0 0 0 2px var(--ink)}
+.d-panel .rs-tools button[aria-pressed=true] .rs-play{background:var(--ink)}
+@media(max-width:700px){.rs-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* the four tools as a tab row over the playing showcase */
 .sc-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 6px 20px;max-width:560px}
 .sc-tabs button{padding:7px 12px;text-align:left;line-height:1.3;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--mute);background:transparent;transition:color .2s,border-color .2s,background .2s}
