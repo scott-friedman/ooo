@@ -1,7 +1,7 @@
 // Gallery prototype: several layouts over one item list. Icons turn toward the cursor
 // by crossfading angle shots (or stepping a placeholder sprite strip); clicking one
 // opens it big, where dragging turns it.
-import { ITEMS } from './items.js';
+import { ITEMS, ICON_SET } from './items.js';
 {
 const FRAMES = 15, MID = (FRAMES - 1) / 2;
 // Angle shots step like stop motion (Scott's pick): show only the nearest shot, no
@@ -126,6 +126,10 @@ function layoutAtlas() {
 const shuffle = a => a.map(i => [Math.random(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 // the figurine is a cursor toy, so touch screens (no cursor) don't get his tile at all (Scott 12/8)
 let shuffled = pinSpot(shuffle(ITEMS.filter(it => FINE || !it.pickup)));
+// TEMPORARY (Scott 12/8): flip between the old and new icon loops, then reload so every frame comes from the chosen set
+{ const b = $('#iconset');
+  if (b) { b.textContent = `icons: ${ICON_SET}`; b.classList.toggle('on', ICON_SET === 'new');
+    b.addEventListener('click', () => { try { localStorage.setItem('icon-set', ICON_SET === 'new' ? 'old' : 'new'); } catch {} location.reload(); }); } }
 // shuffle button: reorder the tiles in place and glide each one to its new spot (FLIP)
 $('#shuffle').addEventListener('click', () => {
   const g = view.querySelector('.grid'); if (!g) return;
