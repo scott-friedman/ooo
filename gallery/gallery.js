@@ -432,6 +432,7 @@ function open(i) {
   dKind.textContent = it.kind === 'place' ? 'place' : 'me';
   dName.textContent = it.title || it.name; // the resume opens as a resume: his name, not 'resume'
   det.classList.toggle('is-resume', it.panel === 'resume'); if (it.panel === 'resume') avSpin();
+  { const v = new URLSearchParams(location.search).get('rs'); ['a','b','c'].forEach(k => det.classList.toggle('rs-' + k, it.panel === 'resume' && v === k)); } // MOCK: resume layouts to compare
   dMeta.textContent = it.kind === 'place' ? it.where : '';
   dLine.textContent = it.line || '';
   for (const [text, mark] of it.jobs || []) { // earlier roles, one per line, each with a spinning mark

@@ -559,3 +559,37 @@ html.has-fig input:not([type=range]),html.has-fig textarea{cursor:text}
 .pg-how[aria-expanded=true] .rs-play{background:var(--ink)}
 .pg-out li>.pg-how{display:flex;width:max-content}
 @media(max-width:700px){.pg-embed{max-width:none;height:560px}}
+
+/* MOCK (12/8): three ways to reweight the open resume, picked with ?rs=a|b|c */
+@keyframes av-spin-v{0%{background-position:0 0;animation-timing-function:step-end}48%{background-position:0 0;animation-timing-function:steps(8,end)}100%{background-position:calc(-8 * var(--av)) 0}}
+.detail.is-resume[class*="rs-"] .d-info h2::before{width:var(--av);height:var(--av);background:url(icons/scott-avatar-spin.webp) 0 0/calc(8 * var(--av)) var(--av) no-repeat;animation:av-spin-v 5s infinite}
+@media(min-width:701px){
+  /* A: one column, like a page: no big icon, bigger clay you beside the name */
+  .detail.is-resume.rs-a:not(.sc-on){grid-template-columns:minmax(0,1fr)}
+  .detail.is-resume.rs-a:not(.sc-on) .d-stage,.detail.is-resume.rs-a:not(.sc-on) .d-nav{display:none}
+  .detail.is-resume.rs-a:not(.sc-on) .d-info{grid-column:1}
+  .detail.is-resume.rs-a .d-info{--av:84px;justify-self:center;max-width:720px;width:100%;padding-left:104px;margin-left:-104px;padding-top:44px}
+  .detail.is-resume.rs-a .d-info h2{font-size:40px;padding-top:14px}
+  .detail.is-resume.rs-a .d-info h2::before{left:-104px;top:-4px}
+  /* B: clay you is the hero on the left, slowly turning; the resume text on the right */
+  .detail.is-resume.rs-b:not(.sc-on){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+  .detail.is-resume.rs-b:not(.sc-on) .d-stage>*,.detail.is-resume.rs-b:not(.sc-on) .d-nav{visibility:hidden}
+  .detail.is-resume.rs-b:not(.sc-on) .d-stage::after{content:'';position:absolute;left:50%;top:46%;--av:288px;width:var(--av);height:var(--av);margin:-144px 0 0 -144px;background:url(icons/scott-avatar-spin.webp) 0 0/calc(8 * var(--av)) var(--av) no-repeat;animation:av-spin-v 5s infinite}
+  .detail.is-resume.rs-b .d-info{--av:0px}
+  .detail.is-resume.rs-b .d-info h2::before{display:none}
+  /* C: the clay resume shrinks to a small mark in a narrow column; the text gets the room */
+  .detail.is-resume.rs-c:not(.sc-on){grid-template-columns:minmax(0,.5fr) minmax(0,1.5fr)}
+  .detail.is-resume.rs-c:not(.sc-on) .d-stage{height:auto;min-height:320px;align-self:start;margin-top:110px}
+  .detail.is-resume.rs-c:not(.sc-on) .d-stage>img,.detail.is-resume.rs-c:not(.sc-on) .d-stage .d-views,.detail.is-resume.rs-c:not(.sc-on) .d-stage .d-anim{inset:auto;left:50%;top:0;width:200px;height:200px;margin-left:-100px}
+  .detail.is-resume.rs-c:not(.sc-on) .d-nav{align-self:start;margin-top:340px}
+  .detail.is-resume.rs-c .d-info{--av:64px;max-width:760px;padding-left:84px;margin-left:-84px}
+  .detail.is-resume.rs-c .d-info h2::before{left:-80px;top:-12px}
+}
+@media(max-width:700px){
+  /* B on a phone: clay you, big, above your name */
+  .detail.is-resume.rs-b .d-info{--av:150px;padding-left:0}
+  .detail.is-resume.rs-b .d-info h2{padding-top:calc(var(--av) + 8px);text-align:center}
+  .detail.is-resume.rs-b .d-info h2::before{left:50%;top:0;margin-left:-75px}
+  .detail.is-resume.rs-b .rs-mail{justify-content:center}
+  .detail.is-resume.rs-a .d-info,.detail.is-resume.rs-c .d-info{--av:48px}
+}
