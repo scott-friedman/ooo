@@ -23,11 +23,11 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radius:3px}
 
-.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:440px;margin:0 auto;padding:18px 20px 12px}
-.sc.narrow{padding:14px 16px 10px}
+.sc{display:flex;flex-direction:column;width:100%;max-width:560px;height:100%;max-height:640px;min-height:440px;margin:0 auto;padding:18px 20px 10px}
+.sc.narrow{padding:14px 16px 8px}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 6px;user-select:none}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 8px;user-select:none}
 /* the bench holds the whole scene. if the stage is too short, the bench scales down as one piece */
 .bench{position:absolute;left:0;top:0;transform-origin:0 0}
 .bench>*{position:absolute;left:0;top:0}
@@ -127,21 +127,37 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
 .hand svg{display:block;width:22px;height:22px}
 .rip{z-index:19;opacity:0;width:18px;height:18px;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
 
-/* ---------- under the stage: the timeline, cut into sections. nothing below it ---------- */
-.tl{flex:none;display:flex;align-items:flex-start;gap:10px}
-.segs{flex:1 1 0;display:flex;gap:3px}
+/* ---------- under the stage: the player. a hairline, then the timeline cut into sections ---------- */
+.tl{flex:none;display:flex;align-items:center;gap:12px;padding-top:7px;border-top:1px solid var(--line)}
+.narrow .tl{gap:10px}
+.segs{position:relative;flex:1 1 0;display:flex;gap:4px;padding-top:3px}
 /* a section: its piece of the bar, with its label right under it, left edge to left edge */
-.seg{flex:none;display:block;padding:0 0 3px;text-align:left}
-.seg i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.seg{flex:none;display:block;text-align:left;cursor:pointer}
+.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background-color .2s ease}
 .seg b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.seg:hover i{background-color:#d6d6d6}
 /* the first section is the "before". it is hatched, not solid, and stands apart from the rest */
-.seg.was{margin-right:7px}
-.seg.was i{background:repeating-linear-gradient(-45deg,#cfcfcf 0 1.5px,transparent 1.5px 4.5px)}
-.seg.was b{background:repeating-linear-gradient(-45deg,var(--ink) 0 1.5px,transparent 1.5px 4.5px);transform:none;clip-path:inset(0 100% 0 0)}
-.seg svg{display:inline-block;width:10px;height:10px;margin:0 3px -1px 0}
-.seg span{display:block;margin-top:5px;font-size:10.5px;line-height:14px;color:var(--mute);white-space:nowrap;transition:color .2s ease}
-.seg:hover span,.seg[aria-current="step"] span,.pp:hover{color:var(--ink)}
-.pp{flex:none;min-width:2.9em;margin-top:9px;padding:0 0 3px;font-size:10.5px;line-height:14px;color:var(--mute);text-align:right;white-space:nowrap;transition:color .2s ease}
+.seg.was{margin-right:6px}
+.seg.was i{background:repeating-linear-gradient(-45deg,#c9c9c9 0 2px,transparent 2px 5px)}
+.seg.was:hover i{background:repeating-linear-gradient(-45deg,#aeaeae 0 2px,transparent 2px 5px)}
+.seg.was b{background:repeating-linear-gradient(-45deg,var(--ink) 0 2px,transparent 2px 5px);transform:none;clip-path:inset(0 100% 0 0)}
+.seg svg{display:inline-block;width:12px;height:12px;margin:0 3px -1.5px 0}
+.seg span{display:block;margin-top:6px;font-size:14px;line-height:18px;letter-spacing:0;color:var(--mute);white-space:nowrap;transition:color .2s ease}
+.seg:hover span{color:#4a4a4a}
+.seg[aria-current="step"] span{color:var(--ink);font-weight:500}
+.segs.measure span{font-weight:500}
+/* the playhead: a small knob that rides the edge of the fill */
+.knob{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff;pointer-events:none;will-change:transform;
+  box-shadow:0 0 0 1.5px var(--ink),0 2px 4px rgba(var(--shade),.38)}
+/* pause / play: a round clay button */
+.pp{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-top:3px;border-radius:50%;color:var(--ink);cursor:pointer;
+  background:linear-gradient(180deg,#fbfaf8,#efede8 72%);transition:transform .15s ease,box-shadow .2s ease;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2.5px 0 #e0dcd4,0 0 0 .5px #dcd8d0,0 4px 7px -3px rgba(var(--shade),.42)}
+.pp:hover{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2.5px 0 #d8d3ca,0 0 0 .5px #cfcac1,0 5px 9px -3px rgba(var(--shade),.5)}
+.pp:active{transform:translateY(1px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 #e0dcd4,0 0 0 .5px #dcd8d0,0 2px 4px -2px rgba(var(--shade),.42)}
+.pp svg{display:block;width:10px;height:10px}
+.pp .i-play,.pp.paused .i-pause{display:none}
+.pp.paused .i-play{display:block}
 .sc.still .pp{display:none}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important}}
@@ -159,8 +175,9 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:3px;border-radi
       <button type="button" class="seg"><i><b></b></i><span>add</span></button>
       <button type="button" class="seg"><i><b></b></i><span>build</span></button>
       <button type="button" class="seg"><i><b></b></i><span>done</span></button>
+      <i class="knob" id="knob" aria-hidden="true"></i>
     </div>
-    <button type="button" class="pp" id="pp">pause</button>
+    <button type="button" class="pp" id="pp" aria-label="pause"><svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.4" y="1" width="2.6" height="8" rx=".9" fill="currentColor"/><rect x="6" y="1" width="2.6" height="8" rx=".9" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.6 1.3v7.4a.5.5 0 0 0 .76.43l6-3.7a.5.5 0 0 0 0-.86l-6-3.7a.5.5 0 0 0-.76.43z" fill="currentColor"/></svg></button>
   </nav>
 </figure>
 
@@ -395,7 +412,9 @@ const nubs = COLS.map((c,j) => stage.querySelector(`.nub[data-c="${j}"]`));
 const chipSlab = chip.querySelector('.slab'), upFl = upFt.querySelector('.fl'), upFr = upFt.querySelector('.fr');
 const exRows = [...exSheet.querySelectorAll('.row')];
 const bdgs = { rows: upFr.querySelector('.bdg'), exc: exSheet.querySelector('.bdg') };
-const segBox = document.getElementById('segs'), segs = [...segBox.children], pp = document.getElementById('pp');
+const segBox = document.getElementById('segs'), segs = [...segBox.querySelectorAll('.seg')], pp = document.getElementById('pp'), knob = document.getElementById('knob');
+const GAPS = segs.map((e,i) => i === 0 ? 10 : 4);   // the gap after each section. the wide one sets the before apart
+let segX = [], segW = [];
 const segFill = segs.map(e => e.querySelector('b')), segLab = segs.map(e => e.querySelector('span'));
 
 /* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
@@ -404,10 +423,12 @@ const place = (e,x,y) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${
 const size = (e,w,h) => { e.style.width = w + 'px'; e.style.height = h + 'px'; };
 /* each section's piece of the bar is as wide as its share of the loop, but never narrower than its own label */
 function layoutTimeline() {
-  const avail = segBox.clientWidth - 3*(segs.length - 1) - 7;
+  const avail = segBox.clientWidth - GAPS.slice(0,-1).reduce((a,g) => a + g, 0);
   if (avail <= 0) return;
   const textW = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
-  const min = segLab.map(e => Math.ceil(textW(e)) + 5), w = segs.map(() => 0), fixed = segs.map(() => false);
+  segBox.classList.add('measure');             // measure every label at its heaviest, so the current one never crowds its neighbour
+  const min = segLab.map(e => Math.ceil(textW(e)) + 4), w = segs.map(() => 0), fixed = segs.map(() => false);
+  segBox.classList.remove('measure');
   for (let pass = 0; pass < segs.length; pass++) {
     const room = avail - min.reduce((a,m,i) => a + (fixed[i] ? m : 0), 0);
     const span = segs.reduce((a,e,i) => a + (fixed[i] ? 0 : S[i+1] - S[i]), 0);
@@ -415,7 +436,8 @@ function layoutTimeline() {
     segs.forEach((e,i) => { if (fixed[i]) { w[i] = min[i]; return; } w[i] = room*(S[i+1] - S[i])/span; if (w[i] < min[i]) fixed[i] = again = true; });
     if (!again) break;
   }
-  segs.forEach((e,i) => { e.style.width = w[i].toFixed(2) + 'px'; });
+  let x = 0;
+  segs.forEach((e,i) => { e.style.width = w[i].toFixed(2) + 'px'; segX[i] = x; segW[i] = w[i]; x += w[i] + GAPS[i]; });
 }
 function layout() {
   layoutTimeline();
@@ -629,6 +651,7 @@ function render(t) {
   segFill.forEach((e,i) => {
     const f = i < st ? 1 : i > st ? 0 : clamp((t - S[i])/(S[i+1] - S[i]));
     if (i) e.style.transform = `scaleX(${f.toFixed(4)})`; else e.style.clipPath = `inset(0 ${((1 - f)*100).toFixed(2)}% 0 0)`;   // the hatch must not stretch
+    if (i === st && segW.length) knob.style.transform = `translate3d(${(segX[i] + Math.max(4, Math.min(segW[i] - 4, f*segW[i])) - 6).toFixed(2)}px,0,0)`;
   });
   if (st !== curStep) { curStep = st; segs.forEach((b,i) => { if (i === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
 }
@@ -646,7 +669,7 @@ function frame(ts) {
 function sync() {
   cancelAnimationFrame(raf); raf = 0;
   sc.classList.toggle('still', mq.matches);
-  pp.textContent = playing ? 'pause' : 'play';
+  pp.classList.toggle('paused', !playing); pp.setAttribute('aria-label', playing ? 'pause' : 'play');
   layout(); render(now);
   if (playing && seen && !mq.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
 }

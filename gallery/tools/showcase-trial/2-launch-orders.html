@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .sc.narrow{padding:14px 16px 10px}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 2px;user-select:none}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 6px;user-select:none}
 .stage>*{position:absolute;left:0;top:0}
 .colhd{display:flex;align-items:center;gap:5px;height:16px;color:var(--mute);font-size:11px;line-height:16px;white-space:nowrap;opacity:0}
 /* a count badge that ticks as things land */
@@ -112,32 +112,45 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .sum{height:32px;padding:0 12px 2px;border-radius:12px;background:#fff;transform-origin:50% 100%;will-change:transform,opacity;
   box-shadow:0 0 0 1px var(--line),inset 0 -3px 0 #f4f2ed,0 2px 3px rgba(var(--shade),.05),0 14px 18px -16px rgba(var(--shade),.42)}
 
-/* ---------- under the stage: the timeline, and nothing below it ---------- */
-.foot{flex:none;margin:0}
-.rail{display:flex;align-items:flex-start;gap:8px}
+/* ---------- under the stage: the player for the picture above. a hairline, then the timeline, and nothing below it ---------- */
+.foot{flex:none;margin:0;border-top:1px solid var(--line)}
+.rail{display:flex;align-items:center;gap:12px}
+.narrow .rail{gap:8px}
 /* one bar, cut into a segment per section. each segment is as wide as its share of the loop, and its label hangs from its left edge */
-.segs{flex:1;display:flex;gap:3px}
-.seg{flex:1 1 0;display:block;padding:5px 0 3px;text-align:left;color:var(--mute);transition:color .2s ease}
-.seg i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.segs{position:relative;flex:1;display:flex;gap:4px;--fs:14px}
+.seg{flex:1 1 0;display:block;padding:10px 0 2px;text-align:left;color:var(--mute);cursor:pointer;transition:color .2s ease}
+.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background-color .2s ease}
 .seg b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.seg span{display:flex;align-items:center;gap:4px;width:max-content;margin-top:5px;font-size:11px;line-height:14px;white-space:nowrap}
-.seg span svg{flex:none;width:11px;height:11px;opacity:.55;transition:opacity .2s ease}
+.seg span{display:flex;align-items:center;gap:.3em;width:max-content;margin-top:6px;font-size:var(--fs);line-height:18px;white-space:nowrap}
+.seg span svg{flex:none;width:.86em;height:.86em;opacity:.55;transition:opacity .2s ease}
+.seg:hover{color:#4a4a4a}
+.seg:hover i{background-color:#d6d6d6}
+.seg:hover span svg{opacity:.85}
+.seg[aria-current="step"]{color:var(--ink);font-weight:500}
 .seg[aria-current="step"] span svg{opacity:1}
 /* the first segment is the "before": hatched instead of solid, and set apart from the rest by a wider gap */
-.seg.was{margin-right:7px}
-.seg.was i{background:repeating-linear-gradient(135deg,#cfcfcf 0 1.4px,transparent 1.4px 4px)}
-.seg.was b{background:repeating-linear-gradient(135deg,var(--ink) 0 1.6px,transparent 1.6px 4px);transform:none;clip-path:inset(0 100% 0 0)}
-.seg:hover{color:#4a4a4a}
-.seg[aria-current="step"]{color:var(--ink)}
-.narrow .seg span{font-size:10px;gap:3px}
-.narrow .rail{gap:6px}
-.play{flex:none;width:34px;padding:12px 0 3px;font-size:11px;line-height:14px;text-align:right;color:var(--mute);transition:color .2s ease}
-.narrow .play{width:28px;font-size:10px}
-.play:hover{color:var(--ink)}
+.seg.was{margin-right:6px}
+.seg.was i{background:repeating-linear-gradient(135deg,#c4c4c4 0 1.7px,transparent 1.7px 5px)}
+.seg.was:hover i{background:repeating-linear-gradient(135deg,#a9a9a9 0 1.7px,transparent 1.7px 5px)}
+.seg.was b{background:repeating-linear-gradient(135deg,var(--ink) 0 1.9px,transparent 1.9px 5px);transform:none;clip-path:inset(0 100% 0 0)}
+/* the playhead: a small knob that rides the edge of the fill */
+.knob{position:absolute;left:0;top:13px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;pointer-events:none;will-change:transform;
+  box-shadow:0 0 0 1.5px var(--ink),0 2px 4px rgba(var(--shade),.38)}
+/* pause and play: one round clay button, centred on the bar and its labels */
+.play{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-top:8px;border-radius:50%;color:var(--ink);cursor:pointer;
+  background:linear-gradient(180deg,#fff,#f1eee8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(var(--shade),.13),0 0 0 .5px rgba(var(--shade),.2),0 2px 5px -1px rgba(var(--shade),.3);
+  transition:transform .15s ease,box-shadow .2s ease}
+.play:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(var(--shade),.16),0 0 0 .5px rgba(var(--shade),.3),0 3px 7px -1px rgba(var(--shade),.36)}
+.play:active{transform:translateY(1px) scale(.97)}
+.play svg{display:block;width:10px;height:10px}
+.play .i-play{display:none;margin-left:1px}
+.play[data-state="paused"] .i-play{display:block}
+.play[data-state="paused"] .i-pause{display:none}
 .sc.still .play{visibility:hidden}
 
 @media (prefers-reduced-motion:reduce){
-  .seg,.play{transition:none}
+  .seg,.seg i,.seg span svg,.play{transition:none}
 }
 </style>
 </head>
@@ -155,7 +168,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
         <button type="button" class="seg" data-step="4"><i><b></b></i><span>compare</span></button>
         <button type="button" class="seg" data-step="5"><i><b></b></i><span>change</span></button>
       </nav>
-      <button type="button" class="play" id="play">pause</button>
+      <button type="button" class="play" id="play" data-state="playing" aria-label="pause"><svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.4" y="1" width="2.6" height="8" rx=".8" fill="currentColor"/><rect x="6" y="1" width="2.6" height="8" rx=".8" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 1.3v7.4a.5.5 0 0 0 .76.43l6-3.7a.5.5 0 0 0 0-.86l-6-3.7a.5.5 0 0 0-.76.43z" fill="currentColor"/></svg></button>
     </div>
   </figcaption>
 </figure>
@@ -377,6 +390,9 @@ const sumBar = sum.querySelector('.bar b'), sumPct = sum.querySelector('.pct');
 const badges = [[ho,'ord'],[h5a,'ordered'],[h5b,'planned']].map(([e,k]) => ({e: e.querySelector('.cnt'), k, n: -1}));
 const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b')), playBtn = document.getElementById('play');
 const segLbl = segBtns.map(b => b.querySelector('span'));
+const segsBox = document.getElementById('segs'), knob = document.createElement('i');
+knob.className = 'knob'; segsBox.appendChild(knob);
+let segX = [], segW = [];
 segBtns.forEach((b,i) => { b.style.flexGrow = SEG_END[i] - SEG[i]; });
 
 /* ---------- geometry: laid out for the real width, so type never shrinks ---------- */
@@ -386,7 +402,16 @@ function layout() {
   const wide = sc.clientWidth >= 480;
   sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
   /* a segment is never narrower than its own label plus a clear gap, so labels cannot run together */
-  segBtns.forEach((b,i) => { b.style.minWidth = (segLbl[i].offsetWidth + 5) + 'px'; });
+  /* labels are 14 px where they fit. on a narrow panel they step down until every label has its own segment. measured at the heavier weight the current label takes */
+  segBtns.forEach(b => { b.style.minWidth = '0px'; b.style.fontWeight = '500'; });
+  for (const fs of [14, 13, 12.5, 12, 11.5, 11, 10.5, 10]) {
+    segsBox.style.setProperty('--fs', fs + 'px');
+    const need = segLbl.reduce((a,e) => a + e.offsetWidth + 6, 0) + 4*(segBtns.length - 1) + 6;
+    if (need <= segsBox.clientWidth) break;
+  }
+  segBtns.forEach((b,i) => { b.style.minWidth = (segLbl[i].offsetWidth + 6) + 'px'; });
+  segBtns.forEach(b => { b.style.fontWeight = ''; });
+  segX = segBtns.map(b => b.offsetLeft); segW = segBtns.map(b => b.offsetWidth);
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return;
   const headH = 20, lblH = 20, gh = 20, sumH = 30;
@@ -577,6 +602,7 @@ function render(t) {
     else e.style.transform = `scaleX(${fr.toFixed(4)})`;
     if (t >= SEG[i]) step = i;
   });
+  knob.style.transform = `translate3d(${(segX[step] + clamp((t - SEG[step])/(SEG_END[step] - SEG[step]))*segW[step]).toFixed(2)}px,0,0)`;
   if (step !== shown) {
     shown = step;
     segBtns.forEach((b,i) => { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
@@ -599,7 +625,7 @@ function sync() {
   if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
   sc.classList.toggle('still', mq.matches);
-  playBtn.textContent = playing ? 'pause' : 'play';
+  playBtn.dataset.state = playing ? 'playing' : 'paused'; playBtn.setAttribute('aria-label', playing ? 'pause' : 'play');
 }
 function seek(t) { now = ((t % T) + T) % T; last = performance.now(); render(now); }
 playBtn.addEventListener('click', () => { playing = !playing; sync(); });

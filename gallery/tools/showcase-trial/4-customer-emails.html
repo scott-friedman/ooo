@@ -28,7 +28,7 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .sc.narrow{padding:10px 16px 10px}
 
 /* ---------- stage ---------- */
-.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 2px}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:0 0 4px}
 .stage>*{position:absolute;left:0;top:0}
 
 /* the top line reads left to right: rows become drafts */
@@ -124,31 +124,52 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
 .snd{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 9px 0 8px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px #dedcd7;color:var(--mute);font-size:10.5px}
 .snd svg{width:9px;height:9px}
 
-/* ---------- outside the stage: the timeline, directly under it. nothing else. ----------
-   one bar, cut into a segment per section. a segment is as wide as its share of the loop,
-   but never narrower than its own label, so labels line up under their segments and never meet. */
-.card{flex:none}
-.tl{display:flex;align-items:flex-end;gap:12px}
-.segs{flex:1 1 auto;display:flex;gap:3px}
-.tl button{font:inherit;font-size:10.5px;line-height:15px;color:var(--mute);border:0;background:none;margin:0;cursor:pointer;white-space:nowrap;text-align:left;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
-.seg{flex:var(--d) 1 0px;min-width:min-content;padding:5px 0 0}
-.seg i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;transition:background .2s ease}
+/* ---------- outside the stage: its player, directly under it. nothing else. ----------
+   a hairline, then one bar cut into a segment per section. a segment is as wide as its share
+   of the loop, but never narrower than its own label, so labels line up under their segments
+   and never meet. a knob rides the edge of the fill. a round clay button pauses. */
+.card{flex:none;border-top:1px solid var(--line);padding-top:10px}
+.tl{display:flex;align-items:center;gap:12px}
+.segs{position:relative;flex:1 1 auto;display:flex;gap:4px}
+.tl button{font:inherit;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seg{flex:var(--d) 1 0px;min-width:min-content;background:none;font-size:14px!important;line-height:18px!important;color:var(--mute);white-space:nowrap;text-align:left;transition:color .2s ease}
+.seg i{display:block;height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;transition:background .2s ease}
 .seg b{display:block;height:100%;background:var(--ink);clip-path:inset(0 100% 0 0);will-change:clip-path}
-.seg span{display:flex;align-items:center;gap:4px;padding:5px 6px 0 0}
-.seg span svg{flex:none;width:9px;height:10px}
-.seg:hover i{background:#dcdcdc}
+.seg span{display:flex;align-items:center;gap:5px;padding:5px 8px 0 0}
+.seg span svg{flex:none;width:11px;height:12px}
+/* the current label goes medium weight; each label keeps room for that so nothing shifts */
+.seg em{display:inline-flex;flex-direction:column;font-style:normal}
+.seg em::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:500}
+.seg:hover{color:var(--ink)}
+.seg:hover i{background:#d6d6d6}
+.seg.on{color:var(--ink);font-weight:500}
 /* the first segment is the "before": hatched, not solid, and set apart from the tool's own steps */
-.seg.pre{margin-right:7px}
-.seg.pre i,.seg.pre:hover i{border-radius:0;background:repeating-linear-gradient(-45deg,#d2d2d2 0 1.4px,transparent 1.4px 4.5px)}
-.seg.pre b{background:#fff repeating-linear-gradient(-45deg,var(--ink) 0 1.6px,transparent 1.6px 4.5px)}
-.tl button:hover,.seg.on{color:var(--ink)}
-.pp{flex:none;padding:0}
-.tl button:focus-visible{outline:1px solid var(--mute);outline-offset:2px;border-radius:3px}
+.seg.pre{margin-right:6px}
+.seg.pre i{background:repeating-linear-gradient(-45deg,#cdcdcd 0 1.6px,transparent 1.6px 5px)}
+.seg.pre:hover i{background:repeating-linear-gradient(-45deg,#b4b4b4 0 1.6px,transparent 1.6px 5px)}
+.seg.pre b{background:#fff repeating-linear-gradient(-45deg,var(--ink) 0 1.8px,transparent 1.8px 5px)}
+.knob{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff;pointer-events:none;will-change:transform;
+  box-shadow:inset 0 0 0 1.5px var(--ink),0 2px 4px rgba(var(--shade),.38)}
+.pp{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--ink);
+  background:linear-gradient(180deg,#fbfaf8,#efede8);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #e2ded6,0 0 0 .5px #d9d5cd,0 3px 6px -3px rgba(var(--shade),.42);transition:transform .12s ease,box-shadow .12s ease}
+.pp:hover{background:linear-gradient(180deg,#f7f5f1,#e9e6e0)}
+.pp:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #e2ded6,0 0 0 .5px #d9d5cd,0 1px 2px -1px rgba(var(--shade),.4)}
+.pp svg{display:block;width:10px;height:10px}
+.pp .i-play,.pp.paused .i-pause{display:none}
+.pp.paused .i-play{display:block}
+.tl button:focus-visible{outline:1.5px solid var(--mute);outline-offset:2px;border-radius:4px}
+.tl .pp:focus-visible{border-radius:50%}
 .sc.still .pp{display:none}
-.narrow .tl{gap:6px}
-.narrow .seg span{padding-right:4px}
+.narrow .tl{gap:9px}
+.narrow .seg{font-size:12px!important;line-height:16px!important}
+.narrow .seg span{gap:3px;padding-right:3px}
+.narrow .seg span svg{width:9px;height:10px}
+.tight .tl{gap:8px}
+.tight .seg{font-size:11px!important}
+.tight .seg span{padding-right:2px}
 
-@media (prefers-reduced-motion:reduce){.seg i,.tl button{transition:none}}
+@media (prefers-reduced-motion:reduce){.seg,.seg i,.pp{transition:none}}
 </style>
 </head>
 <body>
@@ -157,14 +178,15 @@ body{font:12px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.
   <figcaption class="card">
     <nav class="tl" aria-label="sections">
       <div class="segs" id="segs">
-        <button type="button" class="seg pre"><i><b></b></i><span>before</span></button>
-        <button type="button" class="seg"><i><b></b></i><span>select</span></button>
-        <button type="button" class="seg"><i><b></b></i><span>group</span></button>
-        <button type="button" class="seg"><i><b></b></i><span>contacts</span></button>
-        <button type="button" class="seg"><i><b></b></i><span>table</span></button>
-        <button type="button" class="seg"><i><b></b></i><span>drafts</span></button>
+        <button type="button" class="seg pre"><i><b></b></i><span><em data-t="before">before</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="select">select</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="group">group</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="contacts">contacts</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="table">table</em></span></button>
+        <button type="button" class="seg"><i><b></b></i><span><em data-t="drafts">drafts</em></span></button>
+        <i class="knob" id="knob" aria-hidden="true"></i>
       </div>
-      <button type="button" class="pp" id="pp">pause</button>
+      <button type="button" class="pp" id="pp" aria-label="pause"><svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.6" y="1" width="2.4" height="8" rx=".8" fill="currentColor"/><rect x="6" y="1" width="2.4" height="8" rx=".8" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.6 1.3v7.4a.5.5 0 0 0 .76.43l6-3.7a.5.5 0 0 0 0-.86l-6-3.7a.5.5 0 0 0-.76.43z" fill="currentColor"/></svg></button>
     </nav>
   </figcaption>
 </figure>
@@ -382,7 +404,7 @@ const bL = lblL.querySelector('.bd'), bR = lblR.querySelector('.bd');
 bL.style.setProperty('--b', SELDEEP);
 const slots = [...slip.querySelectorAll('.slot')], curSvg = cur.querySelector('.arrow'), curHand = cur.querySelector('.hand');
 const pp = document.getElementById('pp');
-const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b'));
+const segBtns = [...document.querySelectorAll('#segs .seg')], segFill = segBtns.map(b => b.querySelector('b')), knob = document.getElementById('knob');
 segBtns.forEach((b,i) => b.style.setProperty('--d', S[i+1] - S[i]));
 const Z = (list, z) => list.forEach(e => { if (e) e.style.zIndex = z; });
 Z(trays, 0); Z(dEls, 1); Z(rEls, 2); Z(kEls, 3); Z([...tEls, ...gEls, ...cEls.flat()], 4); Z(lEls, 5);
@@ -396,7 +418,7 @@ function layout() {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return;
   const wide = W >= 440;
-  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide);
+  sc.classList.toggle('wide', wide); sc.classList.toggle('narrow', !wide); sc.classList.toggle('tight', W < 300);
 
   /* two columns: the sheet, and what it becomes */
   const n = ROWS.length;
@@ -450,7 +472,10 @@ function layout() {
     {x:-4, y:rowY(0) - 4}, {x:Lw + 4, y:rowY(PICK-1) + ch + 4},
     {x:sendX - 46, y:sendY + 70}, {x:sendX, y:sendY},
   ];
-  G = {W, H, Rx, Rw, pad, top, ch, cell, dh, rowY, gy, kA, mA, cA, chipW, lnPos, eraX, eraY};
+  /* where each timeline segment's bar is, for the knob */
+  const sr = knob.parentElement.getBoundingClientRect();
+  const seg = segBtns.map(b => { const r = b.firstElementChild.getBoundingClientRect(); return {x:r.left - sr.left, y:r.top - sr.top, w:r.width}; });
+  G = {W, H, Rx, Rw, pad, top, ch, cell, dh, rowY, gy, kA, mA, cA, chipW, lnPos, eraX, eraY, seg};
 }
 
 /* ---------- render ---------- */
@@ -584,6 +609,8 @@ function render(t) {
     if (t >= S[i]) step = i;
     e.style.clipPath = `inset(0 ${(100 - 100*clamp((t - S[i])/(S[i+1] - S[i]))).toFixed(2)}% 0 0)`;
   });
+  const sg = G.seg[step], fr = clamp((t - S[step])/(S[step+1] - S[step]));
+  knob.style.transform = `translate3d(${(sg.x + sg.w*fr - 6).toFixed(2)}px,${sg.y - 3}px,0)`;
   if (step !== stepShown) {
     stepShown = step;
     segBtns.forEach((b,i) => {
@@ -608,7 +635,7 @@ function tick(ts) {
 function sync() {
   cancelAnimationFrame(raf); raf = 0;
   sc.classList.toggle('still', mq.matches);
-  pp.textContent = paused ? 'play' : 'pause';
+  pp.classList.toggle('paused', paused); pp.setAttribute('aria-label', paused ? 'play' : 'pause');
   layout(); render(now);
   if (paused || mq.matches || !seen || frozen !== null || document.hidden) return;
   last = performance.now(); raf = requestAnimationFrame(tick);
