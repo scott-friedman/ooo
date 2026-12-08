@@ -223,6 +223,19 @@ function getAudio() {
   return audio;
 }
 
+// play / pause glyph beside each clip; CSS shows the pause bars while the row is playing
+const SVGNS = 'http://www.w3.org/2000/svg';
+function ppIcon() {
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 12 12'); svg.setAttribute('class', 'dp-pp'); svg.setAttribute('aria-hidden', 'true');
+  const play = document.createElementNS(SVGNS, 'path');
+  play.setAttribute('d', 'M3 1.5v9l7.5-4.5z'); play.setAttribute('class', 'dp-pp-play');
+  const pause = document.createElementNS(SVGNS, 'path');
+  pause.setAttribute('d', 'M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z'); pause.setAttribute('class', 'dp-pp-pause');
+  svg.append(play, pause);
+  return svg;
+}
+
 async function renderGuitar(root, myGen) {
   setLoading(root);
   const raw = await rtdb('content/sounds');
@@ -276,7 +289,7 @@ async function renderGuitar(root, myGen) {
           try { a.currentTime = 0; } catch {}
           a.play().catch(() => {});
         },
-      }, label);
+      }, ppIcon(), el('span', { class: 'dp-clip-name' }, label));
       const li = el('li', { class: 'dp-clip' }, btn, prog);
       return li;
     }),
@@ -643,58 +656,102 @@ async function renderLifting(root, myGen) {
   root.replaceChildren(...nodes);
 }
 
+// Model 3. /tesla/stats (TeslaMate, via the hourly stats job) gives:
+//   odometer_mi, mi_month, drives_month, wh_per_mi_month, wh_per_mi_lifetime, updatedAt
+//   battery_level (%), charging_state ('Charging' | 'Complete' | 'Stopped' | 'Disconnected' | …),
+//     charger_power_kw (while charging), live_at (ms of that reading)
+//   kwh_used_total (energy the car has used driving), since (first month, 'YYYY-MM')
+//   months: [{ m: 'YYYY-MM', mi, kwh }]  kwh = energy charged that month, at the charger
+//   prices: { elec: { 'YYYY-MM': $/kWh }, gas: { 'YYYY-MM': $/gal } }
+//     U.S. city averages from BLS, via FRED: APU000072610 (electricity), APU000074714 (regular gas)
+// Every part is optional: a missing one just drops its row.
+const GAS_MPG = 32, GAS_CAR = '2025 Honda Accord'; // a gas sedan of the same size and class
+function chargeLine(d) {
+  const pct = finiteNum(d.battery_level), kw = finiteNum(d.charger_power_kw);
+  const st = String(d.charging_state || '').toLowerCase();
+  if (pct == null) return null;
+  const parts = [`${Math.round(pct)}%`];
+  if (st === 'charging') parts.push(kw != null && kw > 0 ? `charging at ${kw >= 10 ? Math.round(kw) : kw.toFixed(1)} kW` : 'charging');
+  else if (st === 'complete') parts.push('plugged in, full');
+  else if (st === 'stopped' || st === 'nopower') parts.push('plugged in');
+  return parts.join(' · ');
+}
+function energyCost(d) {
+  const months = Array.isArray(d.months) ? d.months : [];
+  const pe = d.prices?.elec || {}, pg = d.prices?.gas || {};
+  const keys = Object.keys(pe).sort(), gkeys = Object.keys(pg).sort();
+  // a month the price series hasn't published yet uses the latest published price
+  const priceAt = (tbl, ks, m) => { let v = null; for (const k of ks) { if (k <= m) v = tbl[k]; else break; } return finiteNum(v ?? tbl[ks[0]]); };
+  let elec = 0, gas = 0, kwh = 0, mi = 0, n = 0;
+  for (const r of months) {
+    const k = finiteNum(r.kwh), miles = finiteNum(r.mi);
+    const e = priceAt(pe, keys, r.m), g = priceAt(pg, gkeys, r.m);
+    if (k == null || miles == null || e == null || g == null) continue;
+    elec += k * e; gas += (miles / GAS_MPG) * g; kwh += k; mi += miles; n++;
+  }
+  return n ? { elec, gas, kwh, mi, from: months[0]?.m } : null;
+}
+const fmtUsd = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtMonthYr = m => { const [y, mo] = String(m).split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toLowerCase(); };
+
 async function renderTesla(root, myGen) {
   setLoading(root);
   const data = await getJSON(API_BASE + '/tesla/stats');
   if (myGen !== gen) return;
-  if (!data || typeof data !== 'object') {
-    setEmpty(root);
-    return;
-  }
+  if (!data || typeof data !== 'object') { setEmpty(root); return; }
 
   const odo = finiteNum(data.odometer_mi);
   const miMonth = finiteNum(data.mi_month);
-  const miYear = finiteNum(data.mi_year);
   const whMonth = finiteNum(data.wh_per_mi_month);
   const whLife = finiteNum(data.wh_per_mi_lifetime);
   const drivesMonth = finiteNum(data.drives_month);
+  const kwhUsed = finiteNum(data.kwh_used_total);
+  const battery = chargeLine(data);
+  const cost = energyCost(data);
 
-  if (
-    odo == null &&
-    miMonth == null &&
-    miYear == null &&
-    whMonth == null &&
-    whLife == null &&
-    drivesMonth == null
-  ) {
-    setEmpty(root);
-    return;
-  }
+  if ([odo, miMonth, whMonth, whLife, drivesMonth, kwhUsed, battery, cost].every(v => v == null)) { setEmpty(root); return; }
 
   const monthParts = [];
   if (miMonth != null) monthParts.push(`${fmtInt(miMonth)} mi`);
-  if (drivesMonth != null) {
-    monthParts.push(`${fmtInt(drivesMonth)} ${Math.round(drivesMonth) === 1 ? 'drive' : 'drives'}`);
-  }
-
+  if (drivesMonth != null) monthParts.push(`${fmtInt(drivesMonth)} ${Math.round(drivesMonth) === 1 ? 'drive' : 'drives'}`);
   const effParts = [];
   if (whMonth != null) effParts.push(`${fmtInt(whMonth)} Wh/mi this month`);
   if (whLife != null) effParts.push(`${fmtInt(whLife)} Wh/mi lifetime`);
 
   const nodes = [
     el('ul', { class: 'dp-rows' },
+      battery ? row('battery', battery) : null,
       row('odometer', odo != null ? `${fmtInt(odo)} mi` : null),
       row('this month', monthParts.length ? monthParts.join(' · ') : null),
-      row('this year', miYear != null ? `${fmtInt(miYear)} mi` : null),
       row('efficiency', effParts.length ? effParts.join(' · ') : null),
+      kwhUsed != null ? row('energy used', `${fmtInt(kwhUsed)} kWh`) : null,
     ),
   ];
 
-  const updated = formatUpdatedMonDay(data.updatedAt);
-  if (updated) {
-    nodes.push(el('p', { class: 'dp-updated' }, `updated ${updated}`));
+  if (cost) {
+    const saved = cost.gas - cost.elec;
+    const info = el('p', { class: 'dp-info', id: 'dp-ev-info', hidden: true },
+      `Electricity: the energy charged each month, measured at the charger so charging losses count, times that month’s U.S. average residential price per kWh. `,
+      `Gas: the same month’s miles divided by ${GAS_MPG} mpg (a ${GAS_CAR}, EPA combined), times that month’s U.S. average price for regular. `,
+      `Both prices are BLS city averages, via FRED. It assumes every charge was at home rates; Supercharging costs more and free chargers cost nothing.`,
+    );
+    const btn = el('button', { type: 'button', class: 'dp-info-btn', 'aria-expanded': 'false', 'aria-controls': 'dp-ev-info', 'aria-label': 'How this is calculated',
+      onClick: () => { info.hidden = !info.hidden; btn.setAttribute('aria-expanded', String(!info.hidden)); } }, 'i');
+    nodes.push(el('section', { class: 'dp-sec' },
+      el('p', { class: 'dp-hd dp-hd-row' }, `electric vs gas since ${fmtMonthYr(cost.from)}`, btn),
+      el('ul', { class: 'dp-rows' },
+        row('electricity', `${fmtUsd(cost.elec)} · ${fmtInt(cost.kwh)} kWh`),
+        row(`gas, ${GAS_MPG} mpg`, `${fmtUsd(cost.gas)} · ${fmtInt(cost.mi / GAS_MPG)} gal`),
+        row(saved >= 0 ? 'saved' : 'extra', fmtUsd(Math.abs(saved))),
+      ),
+      info,
+    ));
   }
 
+  const live = finiteNum(data.live_at);
+  const updated = formatUpdatedMonDay(live ?? data.updatedAt);
+  const at = live != null ? new Date(live < 1e12 ? live * 1000 : live).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase() : '';
+  if (updated) nodes.push(el('p', { class: 'dp-updated' }, `updated ${updated}${at ? `, ${at}` : ''}`));
   root.replaceChildren(...nodes);
 }
 
