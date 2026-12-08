@@ -25,7 +25,7 @@ export const ITEMS = [
   { id: 'concerts', panel: 'concerts', kind: 'me', name: 'concerts', line: 'live music stats.', anim: A('concerts', 7, '0:1800 1:90 2:380 3:90 4:380 5:90 6:1400'), png: 'icons/concerts-anim-0.webp' },
   { id: 'tot', panel: 'tot', kind: 'me', name: 'tot', line: 'the perfect cat.', anim: A('tot', 4, '0:2000 1:220 2:160 3:900 2:140 1:320'), png: 'icons/tot-anim-0.webp' },
   { id: 'lifting', panel: 'lifting', kind: 'me', name: 'lifting', line: 'follow my fitness journey.', anim: A('lifting', 4, '0:1400 1:380 2:380 3:420 2:1600'), png: 'icons/lifting-anim-0.webp' },
-  { id: 'resume', panel: 'resume', kind: 'me', name: 'resume', title: 'Scott Friedman', spotlight: true, anim: A('resume', 4, '0:2000 1:450 2:550 3:600') },
+  { id: 'resume', panel: 'resume', kind: 'me', name: 'resume', title: 'Scott Friedman', spotlight: true, anim: A('resume-pencil', 4, '0:2000 1:450 2:550 3:600') },
   { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager, 2023 to 2026.', jobs: [['previously: tesla, delivery and sales operations, 2016 to 2023.', 'tesla']], see: ['click here to see my resume', 'resume'], anim: A('lego', 4, '0:1400 1:240 2:520 3:1900'), png: 'icons/lego-anim-0.webp' },
   { id: 'boston', panel: 'boston', kind: 'me', name: 'boston', line: 'lived here from 1994 to 2026.', anim: A('boston', 4, '0:1800 1:420 2:420 3:1500'), png: 'icons/boston-anim-0.webp' },
   { id: 'denver', panel: 'denver', kind: 'me', name: 'denver', line: 'lived here december 2026 to [unknown]', anim: A('denver', 4, '0:1800 1:520 2:520 3:1700'), png: 'icons/denver-anim-0.webp' },
