@@ -4,7 +4,7 @@
 // PostHog also records page views, every click (autocapture), device type, browser,
 // country and referrer on its own. Session replay is a project setting in PostHog, off unless
 // Scott turns it on there.
-const KEY = '';                              // the project's public key (phc_...), safe to ship
+const KEY = 'phc_CaHhbnhh5AAjbHYdEkjDVmnYdxsm7GMt727xP4C8mwcY';                              // the project's public key (phc_...), safe to ship
 const HOST = 'https://us.i.posthog.com';
 const SITES = { 'scottfriedman.ooo': 'prod', 'www.scottfriedman.ooo': 'prod', 'gallery.scottfriedman.ooo': 'test' };
 const site = SITES[location.hostname] || (new URLSearchParams(location.search).has('ph') ? 'local' : '');
