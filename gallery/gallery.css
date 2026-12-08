@@ -204,6 +204,7 @@ textarea.dp-field{resize:vertical;min-height:84px}
   .d-stage{height:56vh}
   .d-info{grid-column:1;grid-row:3}
   .d-strip{position:sticky;top:0;z-index:3;background:var(--bg);margin:0 60px}
+  .d-close{position:fixed}
   .d-th{width:46px;height:46px}
   .d-nav{margin-bottom:4px}
   .d-info{padding:0 20px 24px;max-width:none;max-height:none;overflow-y:visible}

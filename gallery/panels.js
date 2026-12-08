@@ -974,6 +974,10 @@ const renderFoobos = root => renderOut(root, {
 const renderDenver = root => renderOut(root, {
   links: [['denver trip recap', 'https://scottfriedman.ooo/f9133b6c473308ba8bc06d9a801b8785']],
 });
+// the 3D room that was scottfriedman.ooo until the gallery took over, kept at a legacy address
+const renderBoston = root => renderOut(root, {
+  links: [['the old 3d site', 'https://room.scottfriedman.ooo']],
+});
 const renderBirds = root => renderOut(root, {
   links: [['today’s birds', 'https://indianridgeroad.com/birds/']],
 });
@@ -1092,6 +1096,7 @@ export function renderPanel(kind, root, item) {
   if (kind === 'foobos') return renderFoobos(root);
   if (kind === 'birds') return renderBirds(root);
   if (kind === 'denver') return renderDenver(root);
+  if (kind === 'boston') return renderBoston(root);
   if (kind === 'contact') return renderContact(root, myGen);
   setEmpty(root);
 }
