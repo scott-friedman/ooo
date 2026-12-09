@@ -24,9 +24,16 @@ LAYOUT  generous square cells, wide gutters, labels only on hover; detail is one
 /* it simmers (Scott picked C, 12/8): a warm glow swells around the pill every few seconds, then settles */
 .menu a.top-open{animation:open-glow 4s ease-in-out infinite}
 .menu a.top-open:hover{animation:none}
-@keyframes open-glow{0%,100%{box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0d9a8,0 3px 6px -3px rgba(120,80,20,.3),0 0 0 0 rgba(255,176,60,0)}
-  50%{box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0c77e,0 3px 6px -3px rgba(120,80,20,.3),0 5px 24px 6px rgba(255,176,60,.5)}}
-@media (prefers-reduced-motion:reduce){.menu a.top-open{animation:none}}
+@keyframes open-glow{0%,100%{box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0d9a8,0 3px 6px -3px rgba(120,80,20,.3)}
+  50%{box-shadow:inset 0 1px 0 #fffaf0,inset 0 -2px 0 #efd59f,0 0 0 1px #f0c77e,0 3px 6px -3px rgba(120,80,20,.3)}}
+/* the glow is its own layer with the beam cut out of it (Scott 12/9: "it just pulses where the beam isnt"):
+   gallery.js placeBeam sets --bm-* to the beam's edges, so the pulse never doubles up over the spotlight */
+.menu a.top-open{position:relative;z-index:0}
+.menu a.top-open::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  box-shadow:0 0 22px 6px rgba(255,176,60,.55);clip-path:polygon(-60px -60px,calc(100% + 60px) -60px,calc(100% + 60px) calc(100% + 60px),var(--bm-r2,100%) calc(100% + 60px),var(--bm-r1,100%) calc(100% - 3px),var(--bm-l1,0px) calc(100% - 3px),var(--bm-l2,0px) calc(100% + 60px),-60px calc(100% + 60px));opacity:0;animation:open-halo 4s ease-in-out infinite}
+.menu a.top-open:hover::before{animation:none;opacity:0}
+@keyframes open-halo{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.menu a.top-open,.menu a.top-open::before{animation:none}}
 @media(max-width:700px){.top{flex-wrap:nowrap}}
 /* phone: the resume opens on its text, not on the big icon */
 @media(max-width:700px){

@@ -694,6 +694,11 @@ function placeBeam() {
   Object.assign(beam.style, { left: `${x0}px`, top: `${y0}px`, width: `${w}px`, height: `${h}px`, transformOrigin: `${ax - x0}px ${ay - y0}px` });
   beam.setAttribute('viewBox', `0 0 ${w} ${h}`);
   beam.querySelector('polygon').setAttribute('points', [[ax - pw - x0, ay - y0], [ax + pw - x0, ay - y0], [cx + half - x0, fy - y0], [cx - half - x0, fy - y0]].map(q => q.map(v => v.toFixed(1)).join(',')).join(' '));
+  // cut the beam's shape out of the pill's pulsing glow (gallery.css .top-open::before), 60px down its edges
+  const k = 60 / (fy - ay), rel = x => `${(x - p.left).toFixed(1)}px`;
+  // (5px inside the beam's edges, so the glow tucks under the beam's soft edge instead of leaving a seam)
+  pill.style.setProperty('--bm-l1', rel(ax - pw + 5)); pill.style.setProperty('--bm-r1', rel(ax + pw - 5));
+  pill.style.setProperty('--bm-l2', rel(ax - pw + (cx - half - (ax - pw)) * k + 5)); pill.style.setProperty('--bm-r2', rel(ax + pw + (cx + half - (ax + pw)) * k - 5));
   // the pool of light on the floor sits exactly where the beam lands, as wide as the beam's foot
   // (it used to hang from the tile's bottom, under the label: on phones that left a dark gap)
   const tr = tile.getBoundingClientRect(), poolW = half * 2.2, poolH = poolW * 0.2;
