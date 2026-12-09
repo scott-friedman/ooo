@@ -9,11 +9,26 @@ const HOST = 'https://us.i.posthog.com';
 const SITES = { 'scottfriedman.ooo': 'prod', 'www.scottfriedman.ooo': 'prod', 'gallery.scottfriedman.ooo': 'test' };
 const site = SITES[location.hostname] || (new URLSearchParams(location.search).has('ph') ? 'local' : '');
 
+// Scott's own devices (12/9): opening the site once with ?me=1 saves a flag on that browser and
+// PostHog never loads there again, so his visits stay out of the numbers. ?me=0 turns it back on.
+// The flag is per site and per browser (prod and the test copy each need it once).
+const me = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has('me')) {
+      if (q.get('me') === '0') localStorage.removeItem('ooo-me'); else localStorage.setItem('ooo-me', '1');
+      q.delete('me');
+      history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    }
+    return localStorage.getItem('ooo-me') === '1';
+  } catch { return false; }
+})();
+
 export function track(event, props) {
   try { window.posthog?.capture?.(event, props); } catch {}
 }
 
-if (KEY && site) {
+if (KEY && site && !me) {
   // the official loader stub: queues calls until the library arrives
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled getFeatureFlag onFeatureFlags identify setPersonProperties".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
   window.posthog.init(KEY, {
