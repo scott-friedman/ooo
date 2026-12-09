@@ -669,14 +669,14 @@ if (FINE) {
 // with the pill's glow, fades out as the page scrolls, and is drawn again whenever the layout moves.
 const beam = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 beam.classList.add('spot-beam'); beam.setAttribute('aria-hidden', 'true');
-beam.innerHTML = '<defs><linearGradient id="bm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".42"/><stop offset="1" stop-color="#ffd27f" stop-opacity=".5"/></linearGradient>'
+beam.innerHTML = '<defs><linearGradient id="bm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".62"/><stop offset=".5" stop-color="#ffd890" stop-opacity=".4"/><stop offset="1" stop-color="#ffd27f" stop-opacity=".5"/></linearGradient>'
   + '<filter id="bm-f" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g class="bm-breathe"><polygon fill="url(#bm-g)" filter="url(#bm-f)"/></g>';
 document.body.append(beam);
 // The header is sticky, so the pill never moves while the page scrolls. The beam is fixed to the
 // screen with its apex on the pill, and only its floor follows the resume as it scrolls up: a
 // scaleY around the apex (cheap: the blurred cone is drawn once, scrolling only moves a layer).
 // It fades before the resume slides under the header, and comes back the same way.
-let beamH = 0, beamHB = 0, beamFY = 0, beamTick = 0;
+let beamH = 0, beamHB = 0, beamFY = 0, beamTick = 0, beamTile = null;
 function placeBeam() {
   const pill = document.querySelector('.top-open'), tile = view.querySelector('.tile.spot');
   const icon = tile?.querySelector('.icon') || tile;
@@ -684,11 +684,11 @@ function placeBeam() {
   beam.style.display = '';
   const sy = scrollY, p = pill.getBoundingClientRect(), t = icon.getBoundingClientRect();
   const phone = innerWidth <= 700;
-  const pw = phone ? Math.min(p.width * 0.36, 34) : Math.min(p.width * 0.32, 24);
-  const cx = t.left + t.width / 2, half = t.width * (phone ? 0.4 : 0.48);   // the floor, under the icon
-  // apex: just inside the pill's lower edge, as close above the resume as the pill allows (phones put the
-  // pill off to the right of the resume; aiming from its middle made a lopsided, leaning cone)
-  const ax = Math.min(Math.max(cx, p.left + pw + 8), p.right - pw - 8), ay = p.bottom - 6;
+  // the beam leaves the pill's whole flat underside (Scott 12/9: bubble and beam should read as one piece),
+  // so the pill looks like the lamp itself rather than a point light hanging under it
+  const pw = Math.max(p.width / 2 - p.height * 0.45, 12);
+  const cx = t.left + t.width / 2, half = t.width * (phone ? 0.46 : 0.5);   // the floor, under the icon
+  const ax = p.left + p.width / 2, ay = p.bottom - 3;
   const fy = t.top + sy + t.height * 0.9, pad = 24;                     // floor in page terms; the apex never moves
   const x0 = Math.min(ax - pw, cx - half) - pad, y0 = ay - pad, w = Math.max(ax + pw, cx + half) - x0 + pad, h = fy - y0 + pad;
   Object.assign(beam.style, { left: `${x0}px`, top: `${y0}px`, width: `${w}px`, height: `${h}px`, transformOrigin: `${ax - x0}px ${ay - y0}px` });
@@ -701,7 +701,7 @@ function placeBeam() {
   tile.style.setProperty('--pool-w', `${poolW.toFixed(1)}px`);
   tile.style.setProperty('--pool-t', `${(fy - sy - tr.top - poolH / 2).toFixed(1)}px`);
   tile.style.setProperty('--pool-h', `${poolH.toFixed(1)}px`);
-  beamH = fy - ay; beamFY = fy; beamHB = document.querySelector('.top').getBoundingClientRect().bottom;
+  beamTile = tile; beamH = fy - ay; beamFY = fy; beamHB = document.querySelector('.top').getBoundingClientRect().bottom;
   followBeam();
 }
 function followBeam() {
@@ -710,7 +710,9 @@ function followBeam() {
   const sy = Math.max(scrollY, 0), floor = beamFY - sy;                  // where the resume's floor is on screen now
   beam.style.transform = `scaleY(${Math.max(floor - (beamFY - beamH), 1) / beamH})`;
   const room = beamFY - beamHB;                                          // fully faded with ~35% of the way left
-  beam.style.opacity = Math.min(1, Math.max(0, 1 - sy / (room * 0.65))).toFixed(3);
+  const o = Math.min(1, Math.max(0, 1 - sy / (room * 0.65))).toFixed(3);
+  beam.style.opacity = o;
+  beamTile?.style.setProperty('--beam-o', o);                           // the floor pool dims with its beam
 }
 addEventListener('scroll', () => { if (!beamTick) beamTick = requestAnimationFrame(followBeam); }, { passive: true });
 addEventListener('resize', placeBeam);
