@@ -962,7 +962,7 @@ function renderAbout(root) {
   const resume = el('ul', { class: 'pg-list' },
     job('Founder', 'foobos', '2026 – now'),
     job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026'),
-    job('Delivery and Sales Operations', 'Tesla', '2016 – 2023'),
+    job('Tesla Advisor', 'Tesla', '2016 – 2023'),
     job('BA, Philosophy and Economics', 'UMass Amherst', '2016'),
   );
   root.replaceChildren(
@@ -1101,7 +1101,7 @@ function renderResume(root) {
       (() => {
         // the tools built at LEGO open as animated one-pagers on the left (showcase.js)
         const li = job('Supply Execution Manager', 'The LEGO Group', '2023 – 2026', [
-          'ran order flow for north american retail accounts, from launch orders to delivery.',
+          'ran order flow for about 15 north american retail accounts, plus hundreds of small retailers, from launch orders to delivery.',
           'reached 100% fulfillment on locked-volume campaigns.',
           'built excel tools on live order data that turned reconciliation, uploads and customer reports into one click.',
           'cut manual checks down to flagged exceptions and planned new-item orders to land by release day.',
@@ -1111,9 +1111,9 @@ function renderResume(root) {
         li.append(toolCards('try the tools', tools));
         return li;
       })(),
-      job('Delivery and Sales Operations', 'Tesla', '2016 – 2023', [
+      job('Tesla Advisor', 'Tesla', '2016 – 2023', [
         'opened the norwell, ma delivery center: built its processes, trained the team, and held delivery yield above 99% and satisfaction above 91%.',
-        'grew with tesla in massachusetts, from about 900 teslas registered there in 2016 to 15,000+ delivered in 2023 alone.',
+        'ran deliveries end to end, peaks of 100+ a week on a 2–3 person team.',
         'launched solo test drives: volume doubled and satisfaction stayed above 90%.',
       ], 'tesla'),
     ),
