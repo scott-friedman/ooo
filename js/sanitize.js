@@ -61,7 +61,8 @@
      */
     function isSafeUrl(url) {
         if (!url) return true;
-        const normalized = url.toLowerCase().trim();
+        // Browsers ignore control characters and spaces inside a protocol
+        const normalized = String(url).replace(/[\u0000-\u0020\u007f-\u009f]/g, '').toLowerCase();
         return !DANGEROUS_PROTOCOLS.some(proto => normalized.startsWith(proto));
     }
 
@@ -113,7 +114,8 @@
                         node.removeChild(child);
                         continue;
                     }
-                    // For other disallowed tags, unwrap (keep content)
+                    // For other disallowed tags, clean the content, then unwrap it
+                    sanitizeNode(child);
                     while (child.firstChild) {
                         node.insertBefore(child.firstChild, child);
                     }
@@ -222,6 +224,8 @@
         try {
             const parsed = new URL(url);
             const hostname = parsed.hostname.toLowerCase();
+
+            if (parsed.protocol !== 'https:') return '';
 
             if (domains.some(domain => hostname === domain || hostname.endsWith('.' + domain))) {
                 return url;

@@ -436,3 +436,68 @@ test('unknown paths are denied', async () => {
     await assertFails(get(ref(anonDb(), 'somethingelse')));
     await assertFails(set(ref(anonDb(), 'somethingelse/x'), 1));
 });
+
+// ---------- public writes: keys, shapes and deletes ----------
+
+const ODD_KEY = 'a"b';
+
+test('public nodes take only simple keys', async () => {
+    await assertFails(set(ref(anonDb(), `music/bars/${ODD_KEY}`), validBar()));
+    await assertFails(set(ref(anonDb(), `music/songs/${ODD_KEY}`), validSong()));
+    await assertFails(set(ref(anonDb(), `benefits/history/${ODD_KEY}`), { query: 'kiwi', timestamp: Date.now() }));
+    await assertFails(set(ref(anonDb(), `stickynotes/${ODD_KEY}`), validNote()));
+    await assertFails(set(ref(anonDb(), `figurines/${ODD_KEY}`), validFigurine()));
+});
+
+test('a bar as the page saves it is accepted; odd grids are not', async () => {
+    const grid = (rows) => Array.from({ length: rows }, () => Array(16).fill(0));
+    await assertSucceeds(set(ref(anonDb(), 'music/bars/full'), { ...validBar(), drums: grid(6), melody: grid(8) }));
+    await assertFails(set(ref(anonDb(), 'music/bars/odd1'), { ...validBar(), drums: { length: 1e9 } }));
+    await assertFails(set(ref(anonDb(), 'music/bars/odd2'), { ...validBar(), melody: grid(9) }));
+    await assertFails(set(ref(anonDb(), 'music/bars/odd3'), { ...validBar(), extra: 'x' }));
+});
+
+test('song barIds must be a plain list of ids', async () => {
+    await assertFails(set(ref(anonDb(), 'music/songs/odd1'), { ...validSong(), barIds: { length: 'x' } }));
+    await assertFails(set(ref(anonDb(), 'music/songs/odd2'), { ...validSong(), barIds: ['<b>'] }));
+});
+
+test('anon cannot delete or replace drawings, admin can delete one', async () => {
+    const stroke = { points: [{ x: 1, y: 2, c: 'rgba(80, 60, 40, 0.5)' }, { x: 3.5, y: 4 }], width: 5, timestamp: Date.now() };
+    await assertSucceeds(set(ref(anonDb(), 'strokes/index/keep'), stroke));
+    await assertFails(remove(ref(anonDb(), 'strokes/index/keep')));
+    await assertFails(set(ref(anonDb(), 'strokes/index/keep'), { ...stroke, width: 9 }));
+    await assertFails(set(ref(anonDb(), 'strokes/index/odd'), { ...stroke, points: { a: 'x', b: 'y' } }));
+    await assertSucceeds(remove(ref(adminDb(), 'strokes/index/keep')));
+});
+
+test('anon cannot delete search history, admin can', async () => {
+    await set(ref(anonDb(), 'benefits/history/keep'), { query: 'kiwi', timestamp: Date.now() });
+    await assertFails(remove(ref(anonDb(), 'benefits/history/keep')));
+    await assertFails(remove(ref(anonDb(), 'benefits/history')));
+    await assertSucceeds(remove(ref(adminDb(), 'benefits/history')));
+});
+
+test('signed-in non-admins cannot write the cache; only the value true makes an admin', async () => {
+    const entry = { benefits: ['x'], usageTips: ['y'], cachedAt: Date.now() };
+    const user = testEnv.authenticatedContext('someone').database();
+    await assertFails(set(ref(user, 'benefits/cache/x'), entry));
+    await assertFails(set(ref(user, 'benefits/expansions/x'), { expansion: 'x', cachedAt: 1 }));
+    await testEnv.withSecurityRulesDisabled((ctx) => set(ref(ctx.database(), 'admins/someone'), entry));
+    await assertFails(set(ref(user, 'content/title'), 'x'));
+});
+
+test('figurine angle and state are bounded', async () => {
+    await set(ref(anonDb(), 'figurines/fig-b'), validFigurine());
+    await assertFails(update(ref(anonDb(), 'figurines/fig-b'), { rotationY: 1e308 }));
+    await assertFails(update(ref(anonDb(), 'figurines/fig-b'), { state: 'constructor' }));
+    for (const state of ['walking', 'dancing', 'sleeping', 'eating', 'idle'])
+        await assertSucceeds(update(ref(anonDb(), 'figurines/fig-b'), { state, rotationY: -3.14 }));
+});
+
+test('sticky notes as the page saves them pass; extra fields do not', async () => {
+    const note = { ...validNote(), font: 'caveat', rotation: -4.2 };
+    await assertSucceeds(set(ref(anonDb(), 'stickynotes/full'), note));
+    await assertSucceeds(update(ref(anonDb(), 'stickynotes/full'), { x: 12.5, y: 40 }));
+    await assertFails(set(ref(anonDb(), 'stickynotes/odd'), { ...note, extra: 'x' }));
+});

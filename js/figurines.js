@@ -61,6 +61,14 @@
     // exports name clips like "Armature|ymca_dance|baselayer", so an
     // exact-name lookup never found anything. A state with no matching clip
     // renders as a frozen pose + procedural motion (see freezePose).
+    // Anyone can add a figurine, so load only the newest ones
+    const MAX_FIGURINES = 40;
+
+    // Stored angles can be any number: bring them into -PI..PI in one step
+    function wrapAngle(angle) {
+        return Number.isFinite(angle) ? Math.atan2(Math.sin(angle), Math.cos(angle)) : 0;
+    }
+
     const STATE_CLIP_KEYWORDS = {
         idle: ['idle', 'breath'],
         walking: ['walk', 'run', 'jog'],
@@ -447,9 +455,7 @@
             const dz = walk.toZ - walk.fromZ;
             if (progress < 1 && (dx !== 0 || dz !== 0)) {
                 const targetRotation = Math.atan2(dx, dz);
-                let diff = targetRotation - obj.model.rotation.y;
-                while (diff > Math.PI) diff -= 2 * Math.PI;
-                while (diff < -Math.PI) diff += 2 * Math.PI;
+                const diff = wrapAngle(targetRotation - obj.model.rotation.y);
                 obj.model.rotation.y += diff * Math.min(1, delta * 8);
                 obj.baseRotationY = obj.model.rotation.y;
             }
@@ -771,7 +777,8 @@
         });
 
         // Listen for figurines
-        figurinesRef.on('child_added', (snapshot) => {
+        const shown = figurinesRef.limitToLast(MAX_FIGURINES);
+        shown.on('child_added', (snapshot) => {
             const figurine = snapshot.val();
             const id = snapshot.key;
             figurines[id] = figurine;
@@ -781,7 +788,7 @@
             showLoadError();
         });
 
-        figurinesRef.on('child_changed', (snapshot) => {
+        shown.on('child_changed', (snapshot) => {
             const figurine = snapshot.val();
             const id = snapshot.key;
             const oldState = figurines[id]?.state;
@@ -789,7 +796,7 @@
             onFigurineChanged(id, figurine, oldState);
         });
 
-        figurinesRef.on('child_removed', (snapshot) => {
+        shown.on('child_removed', (snapshot) => {
             const id = snapshot.key;
             delete figurines[id];
             removeFigurine3D(id);
@@ -806,7 +813,7 @@
             // Sync facing when idle (walk facing is computed per-frame locally)
             if (figurine.rotationY !== undefined && !activeWalk(figurine, now()) &&
                 !(isDragging && draggedFigurine === id)) {
-                obj.baseRotationY = figurine.rotationY;
+                obj.baseRotationY = wrapAngle(figurine.rotationY);
             }
         }
 
@@ -1022,7 +1029,7 @@
         }
 
         // Use saved rotation from Firebase, or default to facing forward (toward camera)
-        const savedRotation = (figurine.rotationY !== undefined) ? figurine.rotationY : 0;
+        const savedRotation = wrapAngle(figurine.rotationY);
         figurineObjects[id] = makeFigurineObject(id, model, {
             mixer,
             animations,
@@ -1159,7 +1166,8 @@
     // =========================================================================
 
     function findClipForState(obj, state) {
-        const keywords = STATE_CLIP_KEYWORDS[state] || STATE_CLIP_KEYWORDS.idle;
+        const keywords = Object.hasOwn(STATE_CLIP_KEYWORDS, state)
+            ? STATE_CLIP_KEYWORDS[state] : STATE_CLIP_KEYWORDS.idle;
         for (const kw of keywords) {
             for (const name of Object.keys(obj.animations)) {
                 if (name.includes(kw)) return obj.animations[name];

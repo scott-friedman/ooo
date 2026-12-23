@@ -292,6 +292,8 @@
     }
 
     function drawStroke(points, color, width) {
+        // Anyone can add a stroke, so skip points that are not usable
+        points = Object.values(points).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
         if (points.length < 2) return;
 
         const { scale } = getDrawingTransform();
