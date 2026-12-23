@@ -182,10 +182,11 @@ function normalizeQuery(query) {
 // Generate Firebase-safe key from query
 function queryToFirebaseKey(query) {
     // Firebase keys can't contain . $ # [ ] /
-    return normalizeQuery(query)
+    // Encode the rest so the key is always one path segment
+    return encodeURIComponent(normalizeQuery(query)
         .replace(/[.#$\[\]\/]/g, '_')
         .replace(/\s/g, '_')
-        .substring(0, 100);
+        .substring(0, 100));
 }
 
 export default {

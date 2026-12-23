@@ -369,6 +369,8 @@
                 snapshot.forEach(child => {
                     const bar = child.val();
                     bar.id = child.key;
+                    bar.drums = cleanGrid(bar.drums, ADVANCED_DRUMS.length);
+                    bar.melody = cleanGrid(bar.melody, ADVANCED_MELODY.length);
                     allBars[bar.id] = bar;
                     bars.push(bar);
                 });
@@ -376,13 +378,13 @@
                 bars.reverse(); // Newest first
 
                 library.innerHTML = bars.map(bar => `
-                    <div class="bar-card" data-id="${bar.id}">
+                    <div class="bar-card" data-id="${escapeHtml(bar.id)}">
                         <div class="bar-preview">${renderMiniGrid(bar)}</div>
                         <div class="bar-name">${escapeHtml(bar.name)}</div>
                         <div class="bar-creator">by ${escapeHtml(bar.creator)}</div>
                         <div class="bar-actions">
-                            <button class="bar-btn preview" data-id="${bar.id}">▶</button>
-                            <button class="bar-btn add" data-id="${bar.id}">+ Add</button>
+                            <button class="bar-btn preview" data-id="${escapeHtml(bar.id)}">▶</button>
+                            <button class="bar-btn add" data-id="${escapeHtml(bar.id)}">+ Add</button>
                         </div>
                     </div>
                 `).join('');
@@ -413,6 +415,12 @@
                 const library = document.getElementById('bar-library');
                 if (library) library.innerHTML = '<p class="loading">Couldn’t load bars — check your connection and refresh.</p>';
             });
+    }
+
+    // Anyone can write a bar, so rebuild its grid at the fixed size
+    function cleanGrid(grid, rows) {
+        return Array.from({ length: rows }, (_, r) =>
+            Array.from({ length: STEPS }, (_, c) => (grid && grid[r] && grid[r][c] ? 1 : 0)));
     }
 
     function renderMiniGrid(bar) {
@@ -628,12 +636,12 @@
                 songs.reverse();
 
                 songList.innerHTML = songs.map(song => `
-                    <div class="song-item" data-id="${song.id}">
+                    <div class="song-item" data-id="${escapeHtml(song.id)}">
                         <div class="song-info">
                             <div class="song-name">${escapeHtml(song.name)}</div>
-                            <div class="song-meta">by ${escapeHtml(song.creator)} · ${song.barIds ? song.barIds.length : 0} bars</div>
+                            <div class="song-meta">by ${escapeHtml(song.creator)} · ${Array.isArray(song.barIds) ? song.barIds.length : 0} bars</div>
                         </div>
-                        <button class="song-btn" data-id="${song.id}">▶ Play</button>
+                        <button class="song-btn" data-id="${escapeHtml(song.id)}">▶ Play</button>
                     </div>
                 `).join('');
 
@@ -654,7 +662,7 @@
             const song = snapshot.val();
             if (!song) return;
 
-            songBars = song.barIds || [];
+            songBars = Array.isArray(song.barIds) ? song.barIds : [];
             renderSongTimeline();
             playSong();
         }).catch(err => {

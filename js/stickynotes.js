@@ -87,24 +87,26 @@
         }
 
         // Flag the end of the initial load so existing notes don't all animate. (P1-5)
-        notesRef.once('value', () => { initialLoaded = true; });
+        // Anyone can add a note, so cap the download at the newest ones.
+        const shownNotes = notesRef.limitToLast(300);
+        shownNotes.once('value', () => { initialLoaded = true; });
 
         // Listen for notes
-        notesRef.on('child_added', (snapshot) => {
+        shownNotes.on('child_added', (snapshot) => {
             const note = snapshot.val();
             const id = snapshot.key;
             notes[id] = note;
             renderNote(id, note, initialLoaded);
         });
 
-        notesRef.on('child_changed', (snapshot) => {
+        shownNotes.on('child_changed', (snapshot) => {
             const note = snapshot.val();
             const id = snapshot.key;
             notes[id] = note;
             updateNotePosition(id, note);
         });
 
-        notesRef.on('child_removed', (snapshot) => {
+        shownNotes.on('child_removed', (snapshot) => {
             const id = snapshot.key;
             delete notes[id];
             removeNoteElement(id);

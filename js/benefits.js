@@ -558,10 +558,10 @@
 
         // Build HTML
         const html = entries.map(([key, item]) => {
-            const count = item.viewCount || 1;
+            const count = Number(item.viewCount) || 1;
             const countText = count === 1 ? '1 view' : `${count} views`;
             return `
-                <div class="history-item" data-key="${key}" data-query="${escapeHtml(item.query)}">
+                <div class="history-item" data-key="${escapeHtml(key)}" data-query="${escapeHtml(item.query)}">
                     <span class="history-prompt">&gt;</span>
                     <span class="history-query">${escapeHtml(item.query)}</span>
                     <span class="history-count">(${countText})</span>
