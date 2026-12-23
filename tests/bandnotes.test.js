@@ -43,3 +43,37 @@ test('buildTree: arrays become keyed nodes with positional order, files become d
     assert.strictEqual(tree.setlist.s1.parts.bass, '80');
     assert.match(tree.galleryData.img1, /^data:image\/webp;base64,/);
 });
+
+test('moving the band page copies everything, checks it, then removes the old copy', async () => {
+    const { moveBand, newPassword } = await import('../scripts/move-bandnotes.mjs');
+    const { deriveSlug } = await import('../scripts/seed-bandnotes.mjs');
+    const store = new Map();
+    let onPut = () => {};
+    const request = async (url, { method, body }) => {
+        const slug = url.match(/bandnotes\/([0-9a-f]{32})\.json$/)[1];
+        if (method === 'PUT') { store.set(slug, JSON.parse(body)); onPut(slug); }
+        if (method === 'DELETE') store.delete(slug);
+        return Response.json(store.get(slug) ?? null);
+    };
+    const tree = { meta: { bandName: 'x' }, songs: { a: { title: 't', order: 0 } } };
+    const [oldSlug, newSlug] = [deriveSlug('old'), deriveSlug('new')];
+
+    await assert.rejects(moveBand('wrong', 'new', request), /current password/);
+
+    store.set(oldSlug, structuredClone(tree));
+    onPut = () => { store.get(oldSlug).songs.a.title = 'edited'; };
+    await assert.rejects(moveBand('old', 'new', request), /edited the page/);
+    assert.deepStrictEqual([store.has(oldSlug), store.has(newSlug)], [true, false]);
+
+    onPut = (slug) => { store.get(slug).meta = {}; };
+    await assert.rejects(moveBand('old', 'new', request), /old data was kept/);
+    assert.ok(store.has(oldSlug));
+
+    store.clear();
+    store.set(oldSlug, structuredClone(tree));
+    onPut = () => {};
+    await moveBand('old', 'new', request);
+    assert.deepStrictEqual(store.get(newSlug), tree);
+    assert.ok(!store.has(oldSlug));
+    assert.match(newPassword(), /^([a-z2-9]{4}-){4}[a-z2-9]{4}$/);
+});
