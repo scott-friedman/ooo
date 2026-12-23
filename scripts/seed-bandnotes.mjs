@@ -187,6 +187,10 @@ async function main() {
     const seed = JSON.parse(readFileSync(seedPath, 'utf8'));
     const password = process.env.BANDNOTES_PASSWORD || seed.password;
     if (!password) { console.error('no password: set "password" in the seed JSON or BANDNOTES_PASSWORD'); process.exit(1); }
+    if (password.length < 16 && !flags.has('--delete')) {
+        console.error('password too short: use at least 16 random characters (scripts/move-bandnotes.mjs makes one)');
+        process.exit(1);
+    }
     const slug = deriveSlug(password);
 
     if (flags.has('--delete')) {
