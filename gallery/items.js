@@ -36,6 +36,7 @@ export const ITEMS = [
   { id: 'lego', kind: 'me', name: 'lego', line: 'supply execution manager, 2023 to 2026.', jobs: [['previously: tesla, delivery and sales operations, 2016 to 2023.', 'tesla']], see: ['resume →', 'resume'], anim: A('lego-build', 5, '0:1800 1:260 2:520 3:260 4:1800', 4), png: 'icons/lego-build-anim-4.webp' },
   { id: 'boston', panel: 'boston', kind: 'me', name: 'boston', line: '1994 to 2026.', anim: A('boston', 4, '0:1800 1:460 2:460 3:1700 2:320 1:320 0:500'), png: 'icons/boston-anim-0.webp' },
   { id: 'denver', panel: 'denver', kind: 'me', name: 'denver', line: 'since december 2026.', anim: A('denver', 4, '0:1800 1:500 2:500 3:1800 2:600', 2), png: 'icons/denver-anim-0.webp' },
+  { id: 'family-tree', kind: 'me', name: 'family tree', line: 'a family history site you can make for your own family. the demo is the family from dune.', link: ['open the demo →', 'https://scottfriedman.ooo/dune/'], anim: A('family-tree', 8, '0:700 1:240 2:240 3:240 4:240 5:240 6:240 7:2600', 7), png: 'icons/family-tree-anim-7.webp' },
   { id: 'birds', panel: 'birds', kind: 'me', name: 'barry’s birds', line: 'a raspberry pi that listens for birds in barry’s backyard.', anim: A('birds', 4, '0:1800 1:180 2:300 3:950 0:350'), png: 'icons/birds-anim-0.webp' },
 
   { id: 'sphere', kind: 'place', name: 'sphere', where: 'las vegas', date: '2026-05-01', when: 'may 1–2', line: '', png: 'icons/sphere.webp', anim: A('sphere', 5, '0:2000 1:100 2:130 1:100 0:650 3:680 0:240 4:680 0:260'), ll: [36.1209, -115.1622], group: 'las vegas' },

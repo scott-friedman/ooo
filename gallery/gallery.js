@@ -451,6 +451,11 @@ function open(i) {
     a.addEventListener('click', e => { e.preventDefault(); const k = order.indexOf(id); if (k >= 0) open(k); });
     dLine.append(a);
   }
+  if (it.link) { // a link out to a page of its own (family tree -> the dune demo)
+    const [label, href] = it.link, a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.className = 'd-see'; a.textContent = label;
+    dLine.append(a);
+  }
   dSample.hidden = !it.sample;
   const first = det.hidden;
   track('item_opened', { item: it.id, from: first ? 'grid' : 'detail' }); viewStart(it.id);
